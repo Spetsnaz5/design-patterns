@@ -1,0 +1,235 @@
+# 生成器模式 (Builder)
+
+![生成器](https://refactoring.guru/images/patterns/content/builder/builder-en.png)
+
+## 意圖 (Intent)
+
+**生成器**是一種創建型設計模式，使你能夠分步驟建立複雜物件。該模式允許你使用相同的生成程式碼建立不同類型和表示形式的物件。
+
+---
+
+## 問題 (Problem)
+
+假設有一個複雜物件，在對其進行初始化時需要邁出許多繁瑣的步驟，這些步驟往往涉及許多相鄰物件。這種初始化程式碼通常被埋藏在一個包含眾多參數的巨型構造函數中，或者更糟糕的是，散落在客戶端程式碼各處。
+
+
+例如，考慮如何建立一個 `House`（房屋）物件。建造一棟簡單的房子，你需要建造四面牆、地板、安裝門窗並蓋好屋頂。但如果你想要一棟更寬敞、更明亮的房子，帶有花園和其他設施（如暖氣、排水和電氣設備）呢？
+
+![問題示意圖 1](https://refactoring.guru/images/patterns/diagrams/builder/problem1.png)
+
+1.  **解決方案 A (繼承)**：為每種組合建立子類別。這會導致子類別數量爆炸。
+
+![問題示意圖 2](https://refactoring.guru/images/patterns/diagrams/builder/problem2.png)
+
+2.  **解決方案 B (巨型構造函數)**：在基礎類別中建立一個包含所有可能參數的構造函數。這會導致構造函數調用變得非常醜陋，因為大部分參數在多數情況下都用不到。
+
+---
+
+## 解決方案 (Solution)
+
+生成器模式建議將物件構造程式碼從產品類別中抽取出來，並將其放在名為**生成器**的獨立物件中。
+
+![解決方案示意圖](https://refactoring.guru/images/patterns/diagrams/builder/solution1.png)
+
+該模式將物件構造過程劃分為一組步驟（例如 `buildWalls`、`buildDoor` 等）。每次建立物件時，你都在生成器物件上執行這些步驟。重點在於，你無需調用所有步驟，只需調用建立特定配置所需的步驟即可。
+
+**主管 (Director)**
+你可以進一步將用於構造產品的一系列生成器步驟調用抽取到一個名為「主管」的獨立類別中。主管類別定義了執行構造步驟的**順序**，而生成器則提供這些步驟的具體實作。
+
+![解決方案示意圖](https://refactoring.guru/images/patterns/content/builder/builder-comic-2-en-1.5x.png)
+
+---
+
+## 結構 (Structure)
+
+![結構圖](https://refactoring.guru/images/patterns/diagrams/builder/structure.png)
+
+1.  **生成器 (Builder)**：介面宣告在所有類型生成器中通用的產品構造步驟。
+2.  **具體生成器 (Concrete Builders)**：提供構造過程的不同實作。具體生成器也可以構造不遵循通用介面的產品。
+3.  **產品 (Products)**：是最終生成的物件。由不同生成器構造的產品無需屬於同一類別層次結構或介面。
+4.  **主管 (Director)**：類別定義調用構造步驟的順序，這樣你就可以建立和重用特定的產品配置。
+5.  **客戶端 (Client)**：必須將某個生成器物件與主管類別關聯。
+
+---
+
+## 虛擬碼 (Pseudocode)
+
+此範例展示了如何使用生成器模式建立不同配置的汽車（Car）和汽車手冊（Manual）。
+
+![範例圖](https://refactoring.guru/images/patterns/diagrams/builder/example-en-1.5x.png)
+
+```php
+<?php
+
+/**
+ * 產品 1：汽車
+ */
+class Car
+{
+    public $seats;
+    public $engine;
+    public $tripComputer;
+    public $gps;
+
+    public function __construct() { }
+}
+
+/**
+ * 產品 2：手冊（注意：產品不需要有共同介面）
+ */
+class Manual
+{
+    public $content = "";
+
+    public function setSeats($count) { $this->content .= "座位數: $count\n"; }
+    public function setEngine($engine) { $this->content .= "引擎類型: $engine\n"; }
+    public function setGPS($gps) { $this->content .= "GPS 功能: " . ($gps ? "有" : "無") . "\n"; }
+}
+
+/**
+ * 生成器介面宣告了建立產品物件不同部分的方法。
+ */
+interface Builder
+{
+    public function reset();
+    public function setSeats(int $number);
+    public function setEngine(string $engine);
+    public function setTripComputer(bool $hasTripComputer);
+    public function setGPS(bool $hasGPS);
+}
+
+/**
+ * 具體生成器 1：生產汽車
+ */
+class CarBuilder implements Builder
+{
+    private $car;
+
+    public function __construct() { $this->reset(); }
+
+    public function reset() { $this->car = new Car(); }
+
+    public function setSeats(int $number) { $this->car->seats = $number; }
+
+    public function setEngine(string $engine) { $this->car->engine = $engine; }
+
+    public function setTripComputer(bool $hasTripComputer) { $this->car->tripComputer = $hasTripComputer; }
+
+    public function setGPS(bool $hasGPS) { $this->car->gps = $hasGPS; }
+
+    public function getProduct(): Car
+    {
+        $product = $this->car;
+        $this->reset();
+        return $product;
+    }
+}
+
+/**
+ * 具體生成器 2：生產手冊
+ */
+class CarManualBuilder implements Builder
+{
+    private $manual;
+
+    public function __construct() { $this->reset(); }
+
+    public function reset() { $this->manual = new Manual(); }
+
+    public function setSeats(int $number) { $this->manual->setSeats($number); }
+
+    public function setEngine(string $engine) { $this->manual->setEngine($engine); }
+
+    public function setTripComputer(bool $hasTripComputer) { /* ... */ }
+
+    public function setGPS(bool $hasGPS) { $this->manual->setGPS($hasGPS); }
+
+    public function getProduct(): Manual
+    {
+        $product = $this->manual;
+        $this->reset();
+        return $product;
+    }
+}
+
+/**
+ * 主管負責按特定順序執行建築步驟。
+ */
+class Director
+{
+    public function makeSportsCar(Builder $builder)
+    {
+        $builder->reset();
+        $builder->setSeats(2);
+        $builder->setEngine("V12 運動型引擎");
+        $builder->setTripComputer(true);
+        $builder->setGPS(true);
+    }
+
+    public function makeSUV(Builder $builder)
+    {
+        $builder->reset();
+        $builder->setSeats(5);
+        $builder->setEngine("2.5L 柴油引擎");
+        $builder->setTripComputer(false);
+        $builder->setGPS(true);
+    }
+}
+
+/**
+ * 客戶端程式碼。
+ */
+$director = new Director();
+
+// 建造汽車
+$builder = new CarBuilder();
+$director->makeSportsCar($builder);
+$car = $builder->getProduct();
+echo "汽車引擎：" . $car->engine . "\n";
+
+// 建造對應的手冊
+$manualBuilder = new CarManualBuilder();
+$director->makeSportsCar($manualBuilder);
+$manual = $manualBuilder->getProduct();
+echo "手冊內容：\n" . $manual->content;
+```
+
+---
+
+## 適用範圍 (Applicability)
+
+*   **消除「重疊構造函數 (Telescoping Constructor)」**：當你有一個包含十個可選參數的構造函數時，使用生成器可以讓你分步驟構建物件，只調用你需要的步驟。
+*   **建立產品的不同表示形式**：例如，使用相同的構造過程來建造木屋或石屋。
+*   **構造組合樹或其他複雜物件**：生成器讓你可以在構造步驟運行期間不暴露未完成的產品，這能防止客戶端獲取到不完整的結果。
+
+---
+
+## 如何實現 (How to Implement)
+
+1.  清晰地定義通用的構造步驟。
+2.  在基礎生成器介面中宣告這些步驟。
+3.  為每個產品表示建立具體生成器類別，並實作其構造步驟。
+4.  實作獲取結果的方法（注意：不同產品可能沒有共同介面，因此此方法通常不在生成器介面中）。
+5.  考慮建立主管類別來封裝構造產品的多種方式。
+6.  客戶端建立生成器和主管物件，並將生成器傳遞給主管進行構造。
+
+---
+
+## 優缺點 (Pros and Cons)
+
+| 優點 | 缺點 |
+| :--- | :--- |
+| ✓ 可以分步構造物件，暫緩步驟或遞迴運行步驟。 | ✗ 由於該模式需要編寫多個新類別，程式碼的整體複雜度會增加。 |
+| ✓ 生成不同表示形式的產品時，可以重用相同的構造程式碼。 | |
+| ✓ **單一職責原則**。可以將複雜的構造程式碼從產品的業務邏輯中分離出來。 | |
+
+---
+
+## 與其他模式的關係 (Relations with Other Patterns)
+
+*   許多設計從**工廠方法**（較簡單，可透過子類別進行客製化）開始，隨後演化為**抽象工廠**、**原型模式**或**生成器模式**（更靈活，但更複雜）。
+*   **抽象工廠 (Abstract Factory)** 專注於建立一系列相關物件家族並立即返回產品；**生成器** 專注於分步構造複雜物件，並在最後一步才返回產品。
+*   你可以使用**生成器**來構建**組合模式 (Composite)** 樹，因為構造步驟可以遞迴執行。
+*   可以結合使用**生成器**和**橋接模式 (Bridge)**：主管類別充當抽象部分（Abstraction），而不同的生成器充當實作部分（Implementation）。
+*   **抽象工廠**、**生成器**和**原型模式**都可以實作為**單例模式 (Singleton)**。
+*   **生成器**模式可以返回一個**疊代器 (Iterator)**，以便客戶端在構造過程中遍歷產品的元件。

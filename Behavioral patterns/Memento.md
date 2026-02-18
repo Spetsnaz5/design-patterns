@@ -1,0 +1,149 @@
+# 備忘錄模式 (Memento)
+
+![備忘錄模式](https://refactoring.guru/images/patterns/content/memento/memento-en.png)
+
+## 意圖 (Intent)
+
+**備忘錄**是一種行為設計模式，允許在不暴露物件實作細節的情況下保存和恢復物件之前的狀態。
+
+---
+
+## 問題 (Problem)
+
+假設你正在開發一款文字編輯器。除了基本的編輯功能外，你還想實作「撤銷 (Undo)」功能。
+
+在執行任何操作之前，你計畫擷取編輯器的所有狀態並將其儲存在歷史記錄中。但是，編輯器的狀態（如文字內容、游標位置、滾動條位置等）通常包含許多私有欄位。如果你讓其他物件直接存取這些欄位，就會破壞編輯器的封裝性。
+
+而且，如果以後你修改了編輯器的內部結構，你還必須修改所有負責儲存備份的類別。
+
+![問題示意圖](https://refactoring.guru/images/patterns/diagrams/memento/example.png)
+
+---
+
+## 解決方案 (Solution)
+
+備忘錄模式將建立狀態快照的權力委派給狀態的所有者，即**原發器 (Originator)**。
+
+原發器類別建立一個名為**備忘錄**的受限制物件。備忘錄物件儲存了原發器的狀態快照。除了建立它的原發器外，其他物件都不能存取備忘錄的內部數據。
+
+**負責人 (Caretaker)**（如歷史記錄物件）負責儲存備忘錄，但它永遠不會修改備忘錄，也無法看到其中的數據。當需要撤銷操作時，負責人將備忘錄傳回給原發器，由原發器自行恢復狀態。
+
+---
+
+## 結構 (Structure)
+
+![結構圖](https://refactoring.guru/images/patterns/diagrams/memento/example.png)
+
+1.  **原發器 (Originator)**：可以產生自身狀態的快照，也可以從快照中恢復狀態。
+2.  **備忘錄 (Memento)**：是儲存原發器狀態的唯讀物件。
+3.  **負責人 (Caretaker)**：知道「何時」以及「為何」需要捕捉原發器的狀態，以及何時需要恢復狀態。負責人透過儲存備忘錄棧來追蹤原發器的歷史記錄。
+4.  在此實作中，備忘錄類別通常嵌套在原發器內部。這讓原發器能存取備忘錄的欄位，即使這些欄位宣告為私有。
+
+---
+
+## 虛擬碼 (Pseudocode)
+
+此範例展示了如何結合使用命令模式與備忘錄模式，來實作複雜的撤銷功能。
+
+```php
+<?php
+
+/**
+ * 備忘錄類別儲存編輯器的過往狀態。
+ */
+class Memento
+{
+    private $text, $curX, $curY, $selectionWidth;
+
+    public function __construct(string $text, int $x, int $y, int $width)
+    {
+        $this->text = $text;
+        $this->curX = $x;
+        $this->curY = $y;
+        $this->selectionWidth = $width;
+    }
+
+    // 原發器使用此方法恢復狀態。
+    public function getState(): array
+    {
+        return [
+            'text' => $this->text,
+            'x' => $this->curX,
+            'y' => $this->curY,
+            'width' => $this->selectionWidth
+        ];
+    }
+}
+
+/**
+ * 原發器：編輯器類別。
+ */
+class Editor
+{
+    private $text, $curX, $curY, $selectionWidth;
+
+    public function setText(string $text) { $this->text = $text; }
+
+    public function createBackup(): Memento
+    {
+        return new Memento($this->text, $this->curX, $this->curY, $this->selectionWidth);
+    }
+
+    public function restore(Memento $memento): void
+    {
+        $state = $memento->getState();
+        $this->text = $state['text'];
+        $this->curX = $state['x'];
+        $this->curY = $state['y'];
+        $this->selectionWidth = $state['width'];
+    }
+}
+
+/**
+ * 負責人：命令物件儲存備忘錄。
+ */
+class Command
+{
+    private $backup;
+    private $editor;
+
+    public function __construct(Editor $editor) { $this->editor = $editor; }
+
+    public function makeBackup()
+    {
+        $this->backup = $this->editor->createBackup();
+    }
+
+    public function undo()
+    {
+        if ($this->backup) {
+            $this->editor->restore($this->backup);
+        }
+    }
+}
+```
+
+---
+
+## 適用範圍 (Applicability)
+
+*   **當你需要建立物件狀態快照以便恢復之前狀態時（例如「撤銷」）。**
+*   **當直接存取物件的欄位會破壞其封裝性時。**
+
+---
+
+## 優缺點 (Pros and Cons)
+
+| 優點 | 缺點 |
+| :--- | :--- |
+| ✓ 可以在不破壞物件封裝性的情況下建立快照。 | ✗ 如果用戶端過於頻繁地建立備忘錄，程式將消耗大量記憶體。 |
+| ✓ 可以簡化原發器的代碼，讓其無需管理備份歷史。 | ✗ 負責人必須追蹤原發器的生命週期，才能銷毀棄用的備忘錄。 |
+| | ✗ 在大多數動態語言（如 PHP）中，無法保證備忘錄中的狀態不被修改。 |
+
+---
+
+## 與其他模式的關係 (Relations with Other Patterns)
+
+*   你可以將**命令模式 (Command)** 與**備忘錄**結合使用。命令負責執行操作，而備忘錄則負責儲存該操作之前的狀態快照。
+*   你可以將**疊代器 (Iterator)** 與**備忘錄**結合使用，以擷取當前遍歷狀態，並在需要時進行回退。
+*   有時**原型模式 (Prototype)** 可以作為備忘錄的簡化替代方案。

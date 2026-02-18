@@ -1,0 +1,144 @@
+# 策略模式 (Strategy)
+
+![策略模式](https://refactoring.guru/images/patterns/content/strategy/strategy-2x.png)
+
+## 意圖 (Intent)
+
+**策略**是一種行為設計模式，它能讓你定義一系列演算法，並將每種演算法分別封裝在獨立的類別中，以使它們可以相互替換。
+
+---
+
+## 問題 (Problem)
+
+假設你正在開發一款導航應用程式。最初版本僅支援路線規劃功能，讓使用者能快速找到開車前往目的地的最快路徑。
+
+但隨著時間的推移，你計畫在應用程式中加入「步行」、「騎車」和「搭乘大眾運輸」等導航選項。
+
+每次新增一種路徑規劃演算法，導航類別的體積就會增加一倍。最終，該類別將變得非常臃腫且難以維護。而且，在開發過程中，對某個演算法的修改可能會影響到其他不相關的演算法。
+
+![問題示意圖](https://refactoring.guru/images/patterns/diagrams/strategy/example.png)
+
+---
+
+## 解決方案 (Solution)
+
+策略模式建議將完成某項特定任務的所有不同演算法抽取到各自的類別中，這些類別被稱為**策略 (Strategy)**。
+
+原始類別（稱為**上下文 Context**）不再直接實作演算法，而是儲存一個指向策略物件的引用。上下文不負責選擇演算法，而是由用戶端將所需的策略物件傳遞給它。
+
+如此一來，上下文類別就變得與具體演算法無關。它僅透過通用介面與策略物件進行互動。這讓你可以隨時新增或修改演算法，而無需修改上下文。
+
+---
+
+## 結構 (Structure)
+
+![結構圖](https://refactoring.guru/images/patterns/diagrams/strategy/structure.png)
+
+1.  **上下文 (Context)**：儲存指向具體策略物件的引用，並透過策略介面與之通訊。
+2.  **策略 (Strategy)**：介面宣告了所有具體策略都必須實作的演算法方法。
+3.  **具體策略 (Concrete Strategies)**：實作演算法的不同變體。
+4.  **用戶端 (Client)**：建立特定的策略物件並將其傳遞給上下文。
+
+---
+
+## 虛擬碼 (Pseudocode)
+
+此範例展示了如何使用策略模式，讓計算機根據當前選取的策略（加法、減法、乘法）執行不同的操作。
+
+```php
+<?php
+
+/**
+ * 策略介面。
+ */
+interface Strategy
+{
+    public function execute(int $a, int $b): int;
+}
+
+/**
+ * 具體策略：加法。
+ */
+class ConcreteStrategyAdd implements Strategy
+{
+    public function execute(int $a, int $b): int { return $a + $b; }
+}
+
+/**
+ * 具體策略：減法。
+ */
+class ConcreteStrategySubtract implements Strategy
+{
+    public function execute(int $a, int $b): int { return $a - $b; }
+}
+
+/**
+ * 具體策略：乘法。
+ */
+class ConcreteStrategyMultiply implements Strategy
+{
+    public function execute(int $a, int $b): int { return $a * $b; }
+}
+
+/**
+ * 上下文。
+ */
+class Context
+{
+    private $strategy;
+
+    public function setStrategy(Strategy $strategy): void
+    {
+        $this->strategy = $strategy;
+    }
+
+    public function executeStrategy(int $a, int $b): int
+    {
+        return $this->strategy->execute($a, $b);
+    }
+}
+
+/**
+ * 用戶端程式碼。
+ */
+$context = new Context();
+
+$action = 'add'; // 假設從使用者輸入獲取
+
+if ($action == 'add') {
+    $context->setStrategy(new ConcreteStrategyAdd());
+} elseif ($action == 'subtract') {
+    $context->setStrategy(new ConcreteStrategySubtract());
+}
+
+$result = $context->executeStrategy(10, 5);
+echo "結果：" . $result;
+```
+
+---
+
+## 適用範圍 (Applicability)
+
+*   **當你想在一個物件內部使用多種演算法變體，並想在執行時切換演算法時。**
+*   **當你有許多僅在執行某些行為時略有不同的相似類別時。**
+*   **如果演算法中包含不應讓用戶端知道的敏感數據或實作細節。**
+*   **當類別中包含大量條件語句用於在多個演算法變體之間進行切換時。**
+
+---
+
+## 優缺點 (Pros and Cons)
+
+| 優點 | 缺點 |
+| :--- | :--- |
+| ✓ 可以在執行時切換演算法。 | ✗ 如果演算法極少發生改變，那麼應用該模式可能會顯得過度設計。 |
+| ✓ **開閉原則**。無需修改上下文即可引入新策略。 | ✗ 用戶端必須了解不同策略之間的區別，才能選擇合適的策略。 |
+| ✓ 可以將演算法的實作細節與使用演算法的程式碼隔離。 | ✗ 現代程式語言（如 PHP）支援函數指標或匿名函數，這通常能以更簡單的方式實作策略模式。 |
+
+---
+
+## 與其他模式的關係 (Relations with Other Patterns)
+
+*   **橋接模式 (Bridge)**、**狀態模式 (State)**、**策略**（在某種程度上還包括**適配器 (Adapter)**）模式的結構非常相似。但是，它們在解決不同的問題。
+*   **策略**與**命令模式 (Command)** 看起来很像，但它們的意圖不同。你可以使用命令將任何操作轉換為物件，而策略則通常用於描述完成某件事的不同演算法。
+*   **裝飾模式 (Decorator)** 可讓你更改物件的外表，**策略**則可讓你更改物件的本質。
+*   **範本方法模式 (Template Method)** 基於繼承機制：它讓你在子類別中擴展演算法的部分內容。**策略**基於組合機制：你可以透過提供不同的策略來改變物件的部分行為。

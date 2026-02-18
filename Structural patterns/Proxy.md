@@ -1,0 +1,159 @@
+# 代理模式 (Proxy)
+
+![代理模式](https://refactoring.guru/images/patterns/content/proxy/proxy.png)
+
+## 意圖 (Intent)
+
+**代理**是一種結構型設計模式，讓你能夠提供物件的替代品或其佔位符。代理控制著對於原物件的存取，並允許在將請求提交給物件前後進行一些處理。
+
+---
+
+## 問題 (Problem)
+
+為什麼要控制對於某個物件的存取呢？舉個例子：有一個消耗大量系統資源的巨型物件，你只是偶爾需要使用它，並非總是需要。
+
+你可以實現延遲初始化：在實際需要時才建立該物件。但這會導致所有用戶端程式碼都需要包含延遲初始化邏輯，從而產生大量重複程式碼。
+
+![問題示意圖](https://refactoring.guru/images/patterns/diagrams/proxy/problem-en-1.5x.png)
+
+---
+
+## 解決方案 (Solution)
+
+代理模式建議新建一個與原服務物件介面相同的代理類別，然後更新應用程式以將代理物件傳遞給所有原始物件用戶端。代理類別接收到用戶端請求後會建立實際的服務物件，並將所有工作委派給它。
+
+![解決方案示意圖](https://refactoring.guru/images/patterns/content/proxy/proxy.png)
+
+這有什麼好處呢？如果需要在類別的主要業務邏輯前後執行某些操作，代理讓你在無需修改該類別的情況下就能完成。由於代理與服務實作了相同的介面，因此它可以傳遞給任何預期接收服務物件的用戶端。
+
+---
+
+## 結構 (Structure)
+
+![結構圖](https://refactoring.guru/images/patterns/diagrams/proxy/structure.png)
+
+1.  **服務介面 (Service Interface)**：宣告了服務的介面。代理必須遵循該介面才能偽裝成服務物件。
+2.  **服務 (Service)**：類別提供了具體的業務邏輯。
+3.  **代理 (Proxy)**：類別包含一個引用欄位，指向服務物件。在代理完成其任務（如延遲初始化、日誌記錄、存取控制、快取等）後，會將請求傳遞給服務物件。
+4.  **用戶端 (Client)**：能透過同一介面與服務或代理進行互動，所以你可以在任何預期使用服務物件的程式碼中傳遞代理。
+
+---
+
+## 虛擬碼 (Pseudocode)
+
+此範例展示了如何使用代理模式為第三方影片服務（如 YouTube）添加快取和延遲初始化功能。
+
+```php
+<?php
+
+/**
+ * 遠端服務介面。
+ */
+interface ThirdPartyTVLib
+{
+    public function listVideos(): array;
+    public function getVideoInfo(int $id): string;
+    public function downloadVideo(int $id): void;
+}
+
+/**
+ * 服務連接的具体實作。
+ */
+class ThirdPartyTVClass implements ThirdPartyTVLib
+{
+    public function listVideos(): array
+    {
+        // 向服務發送一個 API 請求。
+        return ["video1", "video2"];
+    }
+
+    public function getVideoInfo(int $id): string
+    {
+        // 獲取某個影片的元數據。
+        return "Video info for $id";
+    }
+
+    public function downloadVideo(int $id): void
+    {
+        // 下載影片檔案。
+        echo "正在下載影片 $id...
+";
+    }
+}
+
+/**
+ * 代理類別：用於快取請求結果。
+ */
+class CachedTVClass implements ThirdPartyTVLib
+{
+    private $service;
+    private $listCache = null;
+    private $videoCache = [];
+
+    public function __construct(ThirdPartyTVLib $service)
+    {
+        $this->service = $service;
+    }
+
+    public function listVideos(): array
+    {
+        if ($this->listCache == null) {
+            $this->listCache = $this->service->listVideos();
+        }
+        return $this->listCache;
+    }
+
+    public function getVideoInfo(int $id): string
+    {
+        if (!isset($this->videoCache[$id])) {
+            $this->videoCache[$id] = $this->service->getVideoInfo($id);
+        }
+        return $this->videoCache[$id];
+    }
+
+    public function downloadVideo(int $id): void
+    {
+        if (!$this->downloadExists($id)) {
+            $this->service->downloadVideo($id);
+        }
+    }
+
+    private function downloadExists(int $id): bool { return false; }
+}
+
+/**
+ * 用戶端程式碼。
+ */
+$aService = new ThirdPartyTVClass();
+$aProxy = new CachedTVClass($aService);
+// 用戶端與代理互動...
+$info = $aProxy->getVideoInfo(1);
+```
+
+---
+
+## 適用範圍 (Applicability)
+
+*   **延遲初始化 (虛擬代理)**：如果你有一個偶爾使用的重量級服務物件，一直保持該物件執行會消耗系統資源時。
+*   **存取控制 (保護代理)**：如果你只希望特定用戶端使用服務物件。
+*   **本地執行遠端服務 (遠端代理)**：適用於服務物件位於遠端伺服器上的情形。
+*   **快取請求結果 (快取代理)**：適用於需要快取客戶端請求結果並對快取生命週期進行管理時。
+
+---
+
+## 優缺點 (Pros and Cons)
+
+| 優點 | 缺點 |
+| :--- | :--- |
+| ✓ 你可以在用戶端察覺不到的情況下控制服務物件。 | ✗ 程式碼可能會變得複雜，因為需要新增許多類別。 |
+| ✓ 如果用戶端不關心服務物件的生命週期，代理可以幫助管理它。 | ✗ 服務的回應可能會延遲。 |
+| ✓ 即使服務物件還未準備好或不存在，代理也可以正常運作。 | |
+| ✓ **開閉原則**。你可以在不修改服務或用戶端的情況下新增代理。 | |
+
+---
+
+## 與其他模式的關係 (Relations with Other Patterns)
+
+*   **適配器 (Adapter)** 能為被封裝物件提供不同的介面，**代理**能為物件提供相同的介面，**裝飾 (Decorator)** 則能為物件提供加強的介面。
+*   **外觀模式 (Facade)** 與代理的相似之處在於它們都快取了一個複雜實體並自行對其進行初始化。但與代理不同，外觀僅能提供簡化的介面。
+*   **裝飾**與**代理**有著相似的結構，但是目的不同。兩者都是基於組合原則，其中一個物件將部分工作委派給另一個物件。但是，代理通常自行管理其服務物件的生命週期，而裝飾的組合則始終由用戶端控制。

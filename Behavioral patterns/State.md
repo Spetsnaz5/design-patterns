@@ -1,0 +1,131 @@
+# 狀態模式 (State)
+
+![狀態模式](https://refactoring.guru/images/patterns/content/state/state-en.png)
+
+## 意圖 (Intent)
+
+**狀態**是一種行為設計模式，讓你能在一個物件的內部狀態變化時改變其行為，使其看上去就像改變了自身所屬的類別一樣。
+
+---
+
+## 問題 (Problem)
+
+狀態模式與**有限狀態機 (Finite State Machine)** 的概念緊密相關。
+
+假設你有一個 `Document` (文件) 類別。文件可以處於 `Draft` (草稿)、`Moderation` (審閱) 和 `Published` (已發布) 三種狀態之一。文件的 `publish` 方法在不同狀態下的行為截然不同：
+*   在 `Draft` 狀態下，它會將文件轉移到 `Moderation`。
+*   在 `Moderation` 狀態下，如果目前使用者是管理員，它會將文件轉移到 `Published`。
+*   在 `Published` 狀態下，它什麼都不做。
+
+如果狀態很多，你的類別中將充斥著大量的 `if-else` 或 `switch-case` 語句。
+
+![問題示意圖](https://refactoring.guru/images/patterns/diagrams/state/example.png)
+
+---
+
+## 解決方案 (Solution)
+
+狀態模式建議為物件的所有可能狀態新建一個類別，然後將所有特定狀態的行為抽取到這些類別中。
+
+原始物件（稱為**上下文 Context**）不再直接實作行為，而是儲存一個指向當前狀態物件的引用，並將所有與狀態相關的工作委派給該物件。
+
+當需要切換狀態時，只需將上下文中的狀態物件替換為另一個即可。這讓行為的改變看起來就像是物件更換了類別。
+
+---
+
+## 結構 (Structure)
+
+![結構圖](https://refactoring.guru/images/patterns/diagrams/state/structure-en.png)
+
+1.  **上下文 (Context)**：儲存指向具體狀態物件的引用，並將所有與狀態相關的工作委派給它。
+2.  **狀態 (State)**：介面宣告了特定狀態相關的方法。
+3.  **具體狀態 (Concrete States)**：為特定狀態相關的行為提供自己的實作。
+4.  上下文和具體狀態都可以設定上下文的下一個狀態，並修改其引用。
+
+---
+
+## 虛擬碼 (Pseudocode)
+
+此範例展示了如何使用狀態模式，根據播放器當前的狀態（播放、暫停）來改變按鈕的行為。
+
+```php
+<?php
+
+/**
+ * 狀態基底類別。
+ */
+abstract class State
+{
+    protected $player;
+
+    public function __construct(AudioPlayer $player) { $this->player = $player; }
+
+    abstract public function clickLock(): void;
+    abstract public function clickPlay(): void;
+    abstract public function clickNext(): void;
+    abstract public function clickPrevious(): void;
+}
+
+/**
+ * 具體狀態：鎖定中。
+ */
+class LockedState extends State
+{
+    public function clickLock(): void { $this->player->changeState(new ReadyState($this->player)); }
+    public function clickPlay(): void { /* 什麼都不做 */ }
+    public function clickNext(): void { /* 什麼都不做 */ }
+    public function clickPrevious(): void { /* 什麼都不做 */ }
+}
+
+/**
+ * 具體狀態：準備就緒。
+ */
+class ReadyState extends State
+{
+    public function clickLock(): void { $this->player->changeState(new LockedState($this->player)); }
+    public function clickPlay(): void { $this->player->startPlayback(); $this->player->changeState(new PlayingState($this->player)); }
+    public function clickNext(): void { $this->player->nextSong(); }
+    public function clickPrevious(): void { $this->player->previousSong(); }
+}
+
+/**
+ * 上下文：播放器。
+ */
+class AudioPlayer
+{
+    private $state;
+
+    public function __construct() { $this->state = new ReadyState($this); }
+
+    public function changeState(State $state): void { $this->state = $state; }
+
+    // UI 委派給狀態物件
+    public function clickLock(): void { $this->state->clickLock(); }
+    public function clickPlay(): void { $this->state->clickPlay(); }
+}
+```
+
+---
+
+## 適用範圍 (Applicability)
+
+*   **當物件行為隨狀態改變而改變，且狀態數量多、程式碼頻繁變更時。**
+*   **當類別中充斥著大量與物件狀態相關的巨型條件分支語句時。**
+*   **當相似狀態和基於條件的狀態機轉換中存在許多重複程式碼時。**
+
+---
+
+## 優缺點 (Pros and Cons)
+
+| 優點 | 缺點 |
+| :--- | :--- |
+| ✓ **單一職責原則**。將特定狀態相關的程式碼放在獨立類別中。 | ✗ 如果狀態機只有很少的幾個狀態，或者很少發生改變，那麼應用該模式可能會顯得過度設計。 |
+| ✓ **開閉原則**。無需修改現有狀態類別或上下文即可引入新狀態。 | |
+| ✓ 簡化上下文代碼，消除臃腫的狀態機條件語句。 | |
+
+---
+
+## 與其他模式的關係 (Relations with Other Patterns)
+
+*   **橋接模式 (Bridge)**、**狀態**、**策略模式 (Strategy)**（在某種程度上還包括**適配器 (Adapter)**）模式的結構非常相似。但是，它們在解決不同的問題。
+*   **狀態**可被視為**策略**的擴展。兩者都基於組合機制：它們都透過將部分工作委派給「幫手」物件來改變其行為。策略讓這些物件完全獨立且互不感知。但狀態模式不限制具體狀態之間的依賴關係，允許它們自行改變上下文的狀態。
