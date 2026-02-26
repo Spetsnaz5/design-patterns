@@ -233,3 +233,285 @@ echo "手冊內容：\n" . $manual->content;
 *   可以結合使用**生成器**和**橋接模式 (Bridge)**：主管類別充當抽象部分（Abstraction），而不同的生成器充當實作部分（Implementation）。
 *   **抽象工廠**、**生成器**和**原型模式**都可以實作為**單例模式 (Singleton)**。
 *   **生成器**模式可以返回一個**疊代器 (Iterator)**，以便客戶端在構造過程中遍歷產品的元件。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\Builder\Conceptual;
+
+/**
+ * 生成器介面宣告了建立產品物件不同部分的方法。
+ */
+interface Builder
+{
+    public function producePartA(): void;
+
+    public function producePartB(): void;
+
+    public function producePartC(): void;
+}
+
+/**
+ * 具體生成器類別遵循生成器介面，並提供建築步驟的具體實作。
+ * 你的程式可以有多個不同的生成器變體。
+ */
+class ConcreteBuilder1 implements Builder
+{
+    private $product;
+
+    /**
+     * 一個新的生成器實例應包含一個空白產品物件，用於後續組裝。
+     */
+    public function __construct()
+    {
+        $this->reset();
+    }
+
+    public function reset(): void
+    {
+        $this->product = new Product1();
+    }
+
+    /**
+     * 所有生產步驟都使用同一個產品實例。
+     */
+    public function producePartA(): void
+    {
+        $this->product->parts[] = "PartA1";
+    }
+
+    public function producePartB(): void
+    {
+        $this->product->parts[] = "PartB1";
+    }
+
+    public function producePartC(): void
+    {
+        $this->product->parts[] = "PartC1";
+    }
+
+    /**
+     * 具體生成器通常會提供自己的方法來獲取結果。
+     * 這是因為不同類型的生成器可能會建立完全不同且不遵循相同介面的產品。
+     */
+    public function getProduct(): Product1
+    {
+        $result = $this->product;
+        $this->reset();
+
+        return $result;
+    }
+}
+
+/**
+ * 只有當產品非常複雜且需要大量配置時，使用生成器模式才有意義。
+ */
+class Product1
+{
+    public $parts = [];
+
+    public function listParts(): void
+    {
+        echo "產品零件: " . implode(', ', $this->parts) . "\n\n";
+    }
+}
+
+/**
+ * 主管僅負責按特定順序執行建築步驟。
+ */
+class Director
+{
+    private $builder;
+
+    public function setBuilder(Builder $builder): void
+    {
+        $this->builder = $builder;
+    }
+
+    public function buildMinimalViableProduct(): void
+    {
+        $this->builder->producePartA();
+    }
+
+    public function buildFullFeaturedProduct(): void
+    {
+        $this->builder->producePartA();
+        $this->builder->producePartB();
+        $this->builder->producePartC();
+    }
+}
+
+/**
+ * 客戶端程式碼建立生成器物件，將其傳遞給主管，然後啟動建築過程。
+ */
+function clientCode(Director $director)
+{
+    $builder = new ConcreteBuilder1();
+    $director->setBuilder($builder);
+
+    echo "標準基礎產品：\n";
+    $director->buildMinimalViableProduct();
+    $builder->getProduct()->listParts();
+
+    echo "標準全功能產品：\n";
+    $director->buildFullFeaturedProduct();
+    $builder->getProduct()->listParts();
+
+    echo "自定義產品：\n";
+    $builder->producePartA();
+    $builder->producePartC();
+    $builder->getProduct()->listParts();
+}
+
+$director = new Director();
+clientCode($director);
+```
+
+#### Output.txt: 執行結果
+
+```text
+標準基礎產品：
+產品零件: PartA1
+
+標準全功能產品：
+產品零件: PartA1, PartB1, PartC1
+
+自定義產品：
+產品零件: PartA1, PartC1
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+from __future__ import annotations
+from abc import ABC, abstractmethod
+from typing import Any
+
+
+class Builder(ABC):
+    """
+    生成器介面宣告了建立產品物件不同部分的方法。
+    """
+    @property
+    @abstractmethod
+    def product(self) -> None:
+        pass
+
+    @abstractmethod
+    def produce_part_a(self) -> None:
+        pass
+
+    @abstractmethod
+    def produce_part_b(self) -> None:
+        pass
+
+    @abstractmethod
+    def produce_part_c(self) -> None:
+        pass
+
+
+class ConcreteBuilder1(Builder):
+    """
+    具體生成器類別遵循生成器介面，並提供建築步驟的具體實作。
+    """
+    def __init__(self) -> None:
+        self.reset()
+
+    def reset(self) -> None:
+        self._product = Product1()
+
+    @property
+    def product(self) -> Product1:
+        product = self._product
+        self.reset()
+        return product
+
+    def produce_part_a(self) -> None:
+        self._product.add("零件 A1")
+
+    def produce_part_b(self) -> None:
+        self._product.add("零件 B1")
+
+    def produce_part_c(self) -> None:
+        self._product.add("零件 C1")
+
+
+class Product1():
+    """
+    只有當產品非常複雜且需要大量配置時，使用生成器模式才有意義。
+    """
+    def __init__(self) -> None:
+        self.parts = []
+
+    def add(self, part: Any) -> None:
+        self.parts.append(part)
+
+    def list_parts(self) -> None:
+        print(f"產品零件: {', '.join(self.parts)}", end="")
+
+
+class Director:
+    """
+    主管僅負責按特定順序執行建築步驟。
+    """
+    def __init__(self) -> None:
+        self._builder = None
+
+    @property
+    def builder(self) -> Builder:
+        return self._builder
+
+    @builder.setter
+    def builder(self, builder: Builder) -> None:
+        self._builder = builder
+
+    def build_minimal_viable_product(self) -> None:
+        self.builder.produce_part_a()
+
+    def build_full_featured_product(self) -> None:
+        self.builder.produce_part_a()
+        self.builder.produce_part_b()
+        self.builder.produce_part_c()
+
+
+if __name__ == "__main__":
+    director = Director()
+    builder = ConcreteBuilder1()
+    director.builder = builder
+
+    print("標準基礎產品：")
+    director.build_minimal_viable_product()
+    builder.product.list_parts()
+
+    print("\n\n標準全功能產品：")
+    director.build_full_featured_product()
+    builder.product.list_parts()
+
+    print("\n\n自定義產品：")
+    builder.produce_part_a()
+    builder.produce_part_c()
+    builder.product.list_parts()
+```
+
+#### Output.txt: 執行結果
+
+```text
+標準基礎產品：
+產品零件: 零件 A1
+
+標準全功能產品：
+產品零件: 零件 A1, 零件 B1, 零件 C1
+
+自定義產品：
+產品零件: 零件 A1, 零件 C1
+```

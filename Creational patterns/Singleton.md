@@ -151,3 +151,138 @@ if ($db1 === $db2) {
     1.  單例應該只有一個實例，而享元類別可以有多個具有不同內在狀態的實例。
     2.  單例物件可以是可變的（Mutable），而享元物件是不可變的（Immutable）。
 *   **抽象工廠 (Abstract Factory)**、**生成器 (Builder)** 和 **原型模式 (Prototype)** 都可以實作為單例模式。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\Singleton\Conceptual;
+
+/**
+ * 單例類別定義了 `getInstance` 方法，讓用戶端存取該類別的唯一實例。
+ */
+class Singleton
+{
+    /**
+     * 單例實例儲存在靜態屬性中。這裡使用陣列是為了支援子類別化。
+     */
+    private static $instances = [];
+
+    /**
+     * 建構函數應始終為私有，以防止透過 `new` 運算子直接呼叫。
+     */
+    protected function __construct() { }
+
+    /**
+     * 單例不應該被克隆。
+     */
+    protected function __clone() { }
+
+    /**
+     * 單例不應該被反序列化。
+     */
+    public function __wakeup()
+    {
+        throw new \Exception("無法反序列化單例。");
+    }
+
+    /**
+     * 這是控制單例實例存取的靜態方法。
+     */
+    public static function getInstance(): Singleton
+    {
+        $cls = static::class;
+        if (!isset(self::$instances[$cls])) {
+            self::$instances[$cls] = new static();
+        }
+
+        return self::$instances[$cls];
+    }
+
+    /**
+     * 單例應定義一些業務邏輯。
+     */
+    public function someBusinessLogic()
+    {
+        // ...
+    }
+}
+
+/**
+ * 客戶端程式碼。
+ */
+function clientCode()
+{
+    $s1 = Singleton::getInstance();
+    $s2 = Singleton::getInstance();
+    if ($s1 === $s2) {
+        echo "單例運作正常，兩個變數包含相同的實例。";
+    } else {
+        echo "單例失敗，變數包含不同的實例。";
+    }
+}
+
+clientCode();
+```
+
+#### Output.txt: 執行結果
+
+```text
+單例運作正常，兩個變數包含相同的實例。
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+class SingletonMeta(type):
+    """
+    在 Python 中，單例可以透過多種方式實現，包括：基底類別、裝飾器、元類別。
+    我們將使用元類別 (metaclass)，因為它最適合此目的。
+    """
+
+    _instances = {}
+
+    def __call__(cls, *args, **kwargs):
+        """
+        對 `__init__` 參數值的可能更改不會影響返回的實例。
+        """
+        if cls not in cls._instances:
+            instance = super().__call__(*args, **kwargs)
+            cls._instances[cls] = instance
+        return cls._instances[cls]
+
+
+class Singleton(metaclass=SingletonMeta):
+    def some_business_logic(self):
+        """
+        單例應定義一些業務邏輯。
+        """
+        # ...
+
+
+if __name__ == "__main__":
+    # 客戶端程式碼。
+
+    s1 = Singleton()
+    s2 = Singleton()
+
+    if id(s1) == id(s2):
+        print("單例運作正常，兩個變數包含相同的實例。")
+    else:
+        print("單例失敗，變數包含不同的實例。")
+```
+
+#### Output.txt: 執行結果
+
+```text
+單例運作正常，兩個變數包含相同的實例。
+```

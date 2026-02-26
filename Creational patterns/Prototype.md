@@ -174,3 +174,227 @@ echo "成功複製了 " . count($shapesCopy) . " 個形狀物件。\n";
 *   **原型模式**並不基於繼承，因此沒有繼承帶來的缺點。但它需要對被複製物件進行複雜的初始化。工廠方法基於繼承，但不需要初始化步驟。
 *   有時原型可以作為**備忘錄模式 (Memento)** 的一個簡單替代方案，前提是你想在歷史記錄中保存物件狀態的副本。
 *   **抽象工廠**、**生成器**和**原型模式**都可以實作為**單例模式 (Singleton)**。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\Prototype\Conceptual;
+
+/**
+ * 具有克隆能力的範例類別。我們將看到不同類型的屬性值將如何被克隆。
+ */
+class Prototype
+{
+    public $primitive;
+    public $component;
+    public $circularReference;
+
+    /**
+     * PHP 內建了克隆支持。只要物件只有原始類型的屬性，
+     * 你就可以直接 `clone` 物件而無需定義任何特殊方法。
+     * 包含物件的屬性在克隆物件中會保留其引用。
+     * 因此，在某些情況下，你可能也想克隆這些引用的物件。
+     * 你可以在特殊的 `__clone()` 方法中完成此操作。
+     */
+    public function __clone()
+    {
+        $this->component = clone $this->component;
+
+        // 克隆具有包含反向引用的嵌套物件需要特殊處理。
+        // 克隆完成後，嵌套物件應指向克隆物件，而不是原始物件。
+        $this->circularReference = clone $this->circularReference;
+        $this->circularReference->prototype = $this;
+    }
+}
+
+class ComponentWithBackReference
+{
+    public $prototype;
+
+    /**
+     * 請注意，克隆期間不會執行建構函數。
+     * 如果建構函數中有複雜邏輯，你可能也需要在 `__clone` 方法中執行它。
+     */
+    public function __construct(Prototype $prototype)
+    {
+        $this->prototype = $prototype;
+    }
+}
+
+/**
+ * 客戶端程式碼。
+ */
+function clientCode()
+{
+    $p1 = new Prototype();
+    $p1->primitive = 245;
+    $p1->component = new \DateTime();
+    $p1->circularReference = new ComponentWithBackReference($p1);
+
+    $p2 = clone $p1;
+    if ($p1->primitive === $p2->primitive) {
+        echo "原始類型屬性值已複製到克隆中。太棒了！\n";
+    } else {
+        echo "原始類型屬性值未被複製。糟糕！\n";
+    }
+    if ($p1->component === $p2->component) {
+        echo "簡單組件未被克隆。糟糕！\n";
+    } else {
+        echo "簡單組件已克隆。太棒了！\n";
+    }
+
+    if ($p1->circularReference === $p2->circularReference) {
+        echo "具有反向引用的組件未被克隆。糟糕！\n";
+    } else {
+        echo "具有反向引用的組件已克隆。太棒了！\n";
+    }
+
+    if ($p1->circularReference->prototype === $p2->circularReference->prototype) {
+        echo "具有反向引用的組件仍鏈接到原始物件。糟糕！\n";
+    } else {
+        echo "具有反向引用的組件已鏈接到克隆物件。太棒了！\n";
+    }
+}
+
+clientCode();
+```
+
+#### Output.txt: 執行結果
+
+```text
+原始類型屬性值已複製到克隆中。太棒了！
+簡單組件已克隆。太棒了！
+    具有反向引用的組件已克隆。太棒了！
+    具有反向引用的組件已鏈接到克隆物件。太棒了！
+```
+### Python 範例
+
+#### 概念範例
+
+```python
+import copy
+
+
+class SelfReferencingEntity:
+    def __init__(self):
+        self.parent = None
+
+    def set_parent(self, parent):
+        self.parent = parent
+
+
+class Prototype:
+    def __init__(self):
+        self._primitive = None
+        self._component = None
+        self._circular_reference = None
+
+    @property
+    def primitive(self):
+        return self._primitive
+
+    @primitive.setter
+    def primitive(self, value):
+        self._primitive = value
+
+    @property
+    def component(self):
+        return self._component
+
+    @component.setter
+    def component(self, value):
+        self._component = value
+
+    @property
+    def circular_reference(self):
+        return self._circular_reference
+
+    @circular_reference.setter
+    def circular_reference(self, value):
+        self._circular_reference = value
+
+    def __copy__(self):
+        """
+        建立淺拷貝。此方法將被 `copy.copy` 函數呼叫。
+        """
+
+        # 首先，建立物件本身的副本。
+        new = self.__class__()
+        new.__dict__.update(self.__dict__)
+
+        return new
+
+    def __deepcopy__(self, memo=None):
+        """
+        建立深拷貝。此方法將被 `copy.deepcopy` 函數呼叫。
+        """
+
+        if memo is None:
+            memo = {}
+
+        # 首先，建立物件本身的副本。
+        new = self.__class__()
+        new.__dict__.update(self.__dict__)
+
+        # 接著，拷貝嵌套物件。
+        new.component = copy.deepcopy(self.component, memo)
+        new.circular_reference = copy.deepcopy(self.circular_reference, memo)
+
+        # 最後，更新嵌套物件中的反向引用。
+        new.circular_reference.set_parent(new)
+
+        return new
+
+
+if __name__ == "__main__":
+
+    p1 = Prototype()
+    p1.primitive = 245
+    p1.component = [1, 2, 3]
+    p1.circular_reference = SelfReferencingEntity()
+    p1.circular_reference.set_parent(p1)
+
+    p2 = copy.copy(p1)
+
+    if p1.primitive is p2.primitive:
+        print("原始類型屬性值已複製到克隆中。太棒了！")
+    else:
+        print("原始類型屬性值未被複製。糟糕！")
+
+    if p1.component is p2.component:
+        print("簡單組件未被克隆（淺拷貝）。")
+    else:
+        print("簡單組件已克隆。太棒了！")
+
+    p3 = copy.deepcopy(p1)
+
+    if p1.component is p3.component:
+        print("\n簡單組件未被克隆。糟糕！")
+    else:
+        print("\n簡單組件已在深拷貝中克隆。太棒了！")
+
+    if p1.circular_reference.parent is p3.circular_reference.parent:
+        print("具有反向引用的組件仍鏈接到原始物件。糟糕！")
+    else:
+        print("具有反向引用的組件已鏈接到克隆物件。太棒了！")
+```
+
+#### Output.txt: 執行結果
+
+```text
+原始類型屬性值已複製到克隆中。太棒了！
+簡單組件已克隆。太棒了！
+具有反向引用的組件已克隆。太棒了！
+具有反向引用的組件已鏈接到克隆物件。太棒了！
+
+簡單組件已在深拷貝中克隆。太棒了！
+具有反向引用的組件已鏈接到克隆物件。太棒了！
+```

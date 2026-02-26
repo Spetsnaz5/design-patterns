@@ -211,3 +211,213 @@ $app->main();
 *   你可以同時使用**工廠方法**與**疊代器模式 (Iterator)**，讓集合子類別返回不同類型的疊代器，並使其與集合相匹配。
 *   **原型模式**並不基於繼承，因此沒有繼承帶來的缺點。但它需要對被複製物件進行複雜的初始化。工廠方法基於繼承，但不需要初始化步驟。
 *   工廠方法是**範本方法模式 (Template Method)** 的一個特殊形式。同時，工廠方法可以作為大型範本方法中的一個步驟。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\FactoryMethod\Conceptual;
+
+/**
+ * 創建者類別宣告了應該返回產品類別物件的工廠方法。
+ * 創建者的子類別通常會提供該方法的實作。
+ */
+abstract class Creator
+{
+    /**
+     * 創建者可能還會提供一些工廠方法的預設實作。
+     */
+    abstract public function factoryMethod(): Product;
+
+    /**
+     * 請注意，儘管其名稱如此，創建者的主要職責並不是建立產品。
+     * 通常，它包含一些依賴於產品物件的核心業務邏輯。
+     */
+    public function someOperation(): string
+    {
+        // 呼叫工廠方法來建立一個產品物件。
+        $product = $this->factoryMethod();
+        // 現在，使用該產品。
+        $result = "Creator: 相同的創建者程式碼剛剛與 " .
+        $product->operation() . " 一起工作過。";
+
+        return $result;
+    }
+}
+
+/**
+ * 具體創建者重寫工廠方法以更改生成的產品類型。
+ */
+class ConcreteCreator1 extends Creator
+{
+    public function factoryMethod(): Product
+    {
+        return new ConcreteProduct1();
+    }
+}
+
+class ConcreteCreator2 extends Creator
+{
+    public function factoryMethod(): Product
+    {
+        return new ConcreteProduct2();
+    }
+}
+
+/**
+ * 產品介面宣告了所有具體產品都必須實作的操作。
+ */
+interface Product
+{
+    public function operation(): string;
+}
+
+/**
+ * 具體產品提供產品介面的各種實作。
+ */
+class ConcreteProduct1 implements Product
+{
+    public function operation(): string
+    {
+        return "{ConcreteProduct1 的結果}";
+    }
+}
+
+class ConcreteProduct2 implements Product
+{
+    public function operation(): string
+    {
+        return "{ConcreteProduct2 的結果}";
+    }
+}
+
+/**
+ * 客戶端程式碼透過創建者的基礎介面與具體創建者的實例合作。
+ */
+function clientCode(Creator $creator)
+{
+    echo "Client: 我不知道創建者的類別，但它仍然可以運作。\n" .  $creator->someOperation();
+}
+
+echo "App: 啟用了 ConcreteCreator1。\n";
+clientCode(new ConcreteCreator1());
+echo "\n\n";
+
+echo "App: 啟用了 ConcreteCreator2。\n";
+clientCode(new ConcreteCreator2());
+```
+
+#### Output.txt: 執行結果
+
+```text
+App: 啟用了 ConcreteCreator1。
+Client: 我不知道創建者的類別，但它仍然可以運作。
+Creator: 相同的創建者程式碼剛剛與 {ConcreteProduct1 的結果} 一起工作過。
+
+App: 啟用了 ConcreteCreator2。
+Client: 我不知道創建者的類別，但它仍然可以運作。
+Creator: 相同的創建者程式碼剛剛與 {ConcreteProduct2 的結果} 一起工作過。
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+from __future__ import annotations
+from abc import ABC, abstractmethod
+
+
+class Creator(ABC):
+    """
+    創建者類別宣告了應該返回產品類別物件的工廠方法。
+    """
+
+    @abstractmethod
+    def factory_method(self):
+        """
+        創建者可能還會提供一些工廠方法的預設實作。
+        """
+        pass
+
+    def some_operation(self) -> str:
+        """
+        請注意，創建者的主要職責並不是建立產品。
+        通常，它包含一些依賴於產品物件的核心業務邏輯。
+        """
+
+        # 呼叫工廠方法來建立一個產品物件。
+        product = self.factory_method()
+
+        # 現在，使用該產品。
+        result = f"Creator: 相同的創建者程式碼剛剛與 {product.operation()} 一起工作過。"
+
+        return result
+
+
+class ConcreteCreator1(Creator):
+    def factory_method(self) -> Product:
+        return ConcreteProduct1()
+
+
+class ConcreteCreator2(Creator):
+    def factory_method(self) -> Product:
+        return ConcreteProduct2()
+
+
+class Product(ABC):
+    """
+    產品介面宣告了所有具體產品都必須實作的操作。
+    """
+
+    @abstractmethod
+    def operation(self) -> str:
+        pass
+
+
+class ConcreteProduct1(Product):
+    def operation(self) -> str:
+        return "{ConcreteProduct1 的結果}"
+
+
+class ConcreteProduct2(Product):
+    def operation(self) -> str:
+        return "{ConcreteProduct2 的結果}"
+
+
+def client_code(creator: Creator) -> None:
+    """
+    客戶端程式碼透過創建者的基礎介面與具體創建者的實例合作。
+    """
+
+    print(f"Client: 我不知道創建者的類別，但它仍然可以運作。\n"
+          f"{creator.some_operation()}", end="")
+
+
+if __name__ == "__main__":
+    print("App: 啟用了 ConcreteCreator1。")
+    client_code(ConcreteCreator1())
+    print("\n")
+
+    print("App: 啟用了 ConcreteCreator2。")
+    client_code(ConcreteCreator2())
+```
+
+#### Output.txt: 執行結果
+
+```text
+App: 啟用了 ConcreteCreator1。
+Client: 我不知道創建者的類別，但它仍然可以運作。
+Creator: 相同的創建者程式碼剛剛與 {ConcreteProduct1 的結果} 一起工作過。
+
+App: 啟用了 ConcreteCreator2。
+Client: 我不知道創建者的類別，但它仍然可以運作。
+Creator: 相同的創建者程式碼剛剛與 {ConcreteProduct2 的結果} 一起工作過。
+```

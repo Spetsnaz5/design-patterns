@@ -235,3 +235,268 @@ run();
 *   當你需要對全域物件進行更嚴格的控制時，**抽象工廠**、**生成器**和**原型模式**都可以實作為**單例模式**。
 *   **外觀模式 (Facade)** 與抽象工廠的區別在於：外觀物件提供了一個簡化的介面來存取複雜子系統，而抽象工廠則專注於創建物件。
 *   你可以將抽象工廠與**橋接模式 (Bridge)** 結合使用。如果抽象部分（Abstraction）僅能與特定實作部分（Implementation）協作，則可以使用抽象工廠來封裝這些關係。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\AbstractFactory\Conceptual;
+
+/**
+ * 抽象工廠介面宣告了一組方法，這些方法會返回不同的抽象產品。
+ * 這些產品被稱為一個家族，並且透過高層次的主題或概念相關聯。
+ * 同一個家族的產品通常可以相互協作。
+ */
+interface AbstractFactory
+{
+    public function createProductA(): AbstractProductA;
+
+    public function createProductB(): AbstractProductB;
+}
+
+/**
+ * 具體工廠生產屬於單一變體的產品家族。
+ * 工廠確保產出的產品是相容的。
+ */
+class ConcreteFactory1 implements AbstractFactory
+{
+    public function createProductA(): AbstractProductA
+    {
+        return new ConcreteProductA1();
+    }
+
+    public function createProductB(): AbstractProductB
+    {
+        return new ConcreteProductB1();
+    }
+}
+
+/**
+ * 每個具體工廠都有對應的產品變體。
+ */
+class ConcreteFactory2 implements AbstractFactory
+{
+    public function createProductA(): AbstractProductA
+    {
+        return new ConcreteProductA2();
+    }
+
+    public function createProductB(): AbstractProductB
+    {
+        return new ConcreteProductB2();
+    }
+}
+
+/**
+ * 產品家族中的每個產品都應該有一個基礎介面。
+ */
+interface AbstractProductA
+{
+    public function usefulFunctionA(): string;
+}
+
+/**
+ * 具體產品由對應的具體工廠建立。
+ */
+class ConcreteProductA1 implements AbstractProductA
+{
+    public function usefulFunctionA(): string
+    {
+        return "產品 A1 的結果。";
+    }
+}
+
+class ConcreteProductA2 implements AbstractProductA
+{
+    public function usefulFunctionA(): string
+    {
+        return "產品 A2 的結果。";
+    }
+}
+
+/**
+ * 這是另一個產品的基礎介面。所有產品都可以相互互動，
+ * 但只有相同具體變體的產品之間才能進行正確的互動。
+ */
+interface AbstractProductB
+{
+    public function usefulFunctionB(): string;
+
+    /**
+     * 產品 B 還可以與產品 A 協作。
+     * 抽象工廠確保它建立的所有產品都是同一變體，因此是相容的。
+     */
+    public function anotherUsefulFunctionB(AbstractProductA $collaborator): string;
+}
+
+class ConcreteProductB1 implements AbstractProductB
+{
+    public function usefulFunctionB(): string
+    {
+        return "產品 B1 的結果。";
+    }
+
+    public function anotherUsefulFunctionB(AbstractProductA $collaborator): string
+    {
+        $result = $collaborator->usefulFunctionA();
+
+        return "B1 與 ({$result}) 協作的結果。";
+    }
+}
+
+class ConcreteProductB2 implements AbstractProductB
+{
+    public function usefulFunctionB(): string
+    {
+        return "產品 B2 的結果。";
+    }
+
+    public function anotherUsefulFunctionB(AbstractProductA $collaborator): string
+    {
+        $result = $collaborator->usefulFunctionA();
+
+        return "B2 與 ({$result}) 協作的結果。";
+    }
+}
+
+/**
+ * 客戶端程式碼僅透過抽象類型（AbstractFactory 和 AbstractProduct）與工廠及產品互動。
+ */
+function clientCode(AbstractFactory $factory)
+{
+    $productA = $factory->createProductA();
+    $productB = $factory->createProductB();
+
+    echo $productB->usefulFunctionB() . "\n";
+    echo $productB->anotherUsefulFunctionB($productA) . "\n";
+}
+
+echo "Client: 使用第一個工廠類型測試客戶端程式碼：\n";
+clientCode(new ConcreteFactory1());
+
+echo "\n";
+
+echo "Client: 使用第二個工廠類型測試相同的客戶端程式碼：\n";
+clientCode(new ConcreteFactory2());
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+from __future__ import annotations
+from abc import ABC, abstractmethod
+
+class AbstractFactory(ABC):
+    """
+    抽象工廠介面宣告了一組返回不同抽象產品的方法。
+    """
+    @abstractmethod
+    def create_product_a(self) -> AbstractProductA:
+        pass
+
+    @abstractmethod
+    def create_product_b(self) -> AbstractProductB:
+        pass
+
+
+class ConcreteFactory1(AbstractFactory):
+    """
+    具體工廠生產屬於特定變體的產品家族。
+    """
+    def create_product_a(self) -> AbstractProductA:
+        return ConcreteProductA1()
+
+    def create_product_b(self) -> AbstractProductB:
+        return ConcreteProductB1()
+
+
+class ConcreteFactory2(AbstractFactory):
+    def create_product_a(self) -> AbstractProductA:
+        return ConcreteProductA2()
+
+    def create_product_b(self) -> AbstractProductB:
+        return ConcreteProductB2()
+
+
+class AbstractProductA(ABC):
+    @abstractmethod
+    def useful_function_a(self) -> str:
+        pass
+
+
+class ConcreteProductA1(AbstractProductA):
+    def useful_function_a(self) -> str:
+        return "產品 A1 的結果。"
+
+
+class ConcreteProductA2(AbstractProductA):
+    def useful_function_a(self) -> str:
+        return "產品 A2 的結果。"
+
+
+class AbstractProductB(ABC):
+    @abstractmethod
+    def useful_function_b(self) -> str:
+        pass
+
+    @abstractmethod
+    def another_useful_function_b(self, collaborator: AbstractProductA) -> str:
+        pass
+
+
+class ConcreteProductB1(AbstractProductB):
+    def useful_function_b(self) -> str:
+        return "產品 B1 的結果。"
+
+    def another_useful_function_b(self, collaborator: AbstractProductA) -> str:
+        result = collaborator.useful_function_a()
+        return f"B1 與 ({result}) 協作的結果。"
+
+
+class ConcreteProductB2(AbstractProductB):
+    def useful_function_b(self) -> str:
+        return "產品 B2 的結果。"
+
+    def another_useful_function_b(self, collaborator: AbstractProductA) -> str:
+        result = collaborator.useful_function_a()
+        return f"B2 與 ({result}) 協作的結果。"
+
+
+def client_code(factory: AbstractFactory) -> None:
+    product_a = factory.create_product_a()
+    product_b = factory.create_product_b()
+
+    print(f"{product_b.useful_function_b()}")
+    print(f"{product_b.another_useful_function_b(product_a)}")
+
+
+if __name__ == "__main__":
+    print("Client: 使用第一個工廠類型測試客戶端程式碼：")
+    client_code(ConcreteFactory1())
+
+    print("\n")
+
+    print("Client: 使用第二個工廠類型測試相同的客戶端程式碼：")
+    client_code(ConcreteFactory2())
+```
+
+#### Output.txt: 執行結果
+
+```text
+Client: 使用第一個工廠類型測試客戶端程式碼：
+產品 B1 的結果。
+B1 與 (產品 A1 的結果。) 協作的結果。
+
+Client: 使用第二個工廠類型測試相同的客戶端程式碼：
+產品 B2 的結果。
+B2 與 (產品 A2 的結果。) 協作的結果。
+```
