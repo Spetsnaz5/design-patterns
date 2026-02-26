@@ -145,3 +145,203 @@ $source->writeData("salary_data");
 *   **適配器 (Adapter)** 改變現有物件的介面，而**裝飾**增強物件功能但保持介面不變。
 *   **裝飾**可視為只有一個子元件的**組合模式 (Composite)**。
 *   **代理模式 (Proxy)** 通常自行管理服務物件的生命週期，而**裝飾**的組合總是由用戶端控制。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\Decorator\Conceptual;
+
+/**
+ * 基礎元件 (Component) 介面定義了可以被裝飾器修改的操作。
+ */
+interface Component
+{
+    public function operation(): string;
+}
+
+/**
+ * 具體元件 (Concrete Components) 提供操作的預設實作。
+ */
+class ConcreteComponent implements Component
+{
+    public function operation(): string
+    {
+        return "ConcreteComponent";
+    }
+}
+
+/**
+ * 基礎裝飾器 (Base Decorator) 類別遵循與其他元件相同的介面。
+ * 該類別的主要目的是定義所有具體裝飾器的封裝介面。
+ */
+class Decorator implements Component
+{
+    /**
+     * @var Component
+     */
+    protected $component;
+
+    public function __construct(Component $component)
+    {
+        $this->component = $component;
+    }
+
+    /**
+     * 裝飾器將所有工作委派給被封裝的元件。
+     */
+    public function operation(): string
+    {
+        return $this->component->operation();
+    }
+}
+
+/**
+ * 具體裝飾器 (Concrete Decorators) 呼叫被封裝物件，並以某種方式修改其結果。
+ */
+class ConcreteDecoratorA extends Decorator
+{
+    /**
+     * 裝飾器可以在呼叫被封裝物件之前或之後執行其行為。
+     */
+    public function operation(): string
+    {
+        return "ConcreteDecoratorA(" . parent::operation() . ")";
+    }
+}
+
+/**
+ * 裝飾器可以執行額外的行為。
+ */
+class ConcreteDecoratorB extends Decorator
+{
+    public function operation(): string
+    {
+        return "ConcreteDecoratorB(" . parent::operation() . ")";
+    }
+}
+
+/**
+ * 用戶端程式碼。
+ */
+function clientCode(Component $component)
+{
+    // ...
+    echo "RESULT: " . $component->operation();
+    // ...
+}
+
+/**
+ * 這樣，用戶端程式碼就可以支援簡單的元件...
+ */
+$simple = new ConcreteComponent();
+echo "Client: 我得到了一個簡單的元件：\n";
+clientCode($simple);
+echo "\n\n";
+
+/**
+ * ...以及裝飾過的元件。
+ */
+$decorator1 = new ConcreteDecoratorA($simple);
+$decorator2 = new ConcreteDecoratorB($decorator1);
+echo "Client: 現在我得到了一個裝飾過的元件：\n";
+clientCode($decorator2);
+```
+
+#### Output.txt: 執行結果
+
+```text
+Client: 我得到了一個簡單的元件：
+RESULT: ConcreteComponent
+
+Client: 現在我得到了一個裝飾過的元件：
+RESULT: ConcreteDecoratorB(ConcreteDecoratorA(ConcreteComponent))
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+class Component():
+    """
+    基礎元件 (Component) 介面定義了可以被裝飾器修改的操作。
+    """
+
+    def operation(self) -> str:
+        pass
+
+
+class ConcreteComponent(Component):
+    """
+    具體元件 (Concrete Components) 提供操作的預設實作。
+    """
+
+    def operation(self) -> str:
+        return "ConcreteComponent"
+
+
+class Decorator(Component):
+    """
+    基礎裝飾器 (Base Decorator) 類別。
+    """
+
+    _component: Component = None
+
+    def __init__(self, component: Component) -> None:
+        self._component = component
+
+    @property
+    def component(self) -> Component:
+        return self._component
+
+    def operation(self) -> str:
+        return self._component.operation()
+
+
+class ConcreteDecoratorA(Decorator):
+    """
+    具體裝飾器 (Concrete Decorators)。
+    """
+
+    def operation(self) -> str:
+        return f"ConcreteDecoratorA({self.component.operation()})"
+
+
+class ConcreteDecoratorB(Decorator):
+    def operation(self) -> str:
+        return f"ConcreteDecoratorB({self.component.operation()})"
+
+
+def client_code(component: Component) -> None:
+    print(f"RESULT: {component.operation()}", end="")
+
+
+if __name__ == "__main__":
+    simple = ConcreteComponent()
+    print("Client: 我得到了一個簡單的元件：")
+    client_code(simple)
+    print("\n")
+
+    decorator1 = ConcreteDecoratorA(simple)
+    decorator2 = ConcreteDecoratorB(decorator1)
+    print("Client: 現在我得到了一個裝飾過的元件：")
+    client_code(decorator2)
+```
+
+#### Output.txt: 執行結果
+
+```text
+Client: 我得到了一個簡單的元件：
+RESULT: ConcreteComponent
+
+Client: 現在我得到了一個裝飾過的元件：
+RESULT: ConcreteDecoratorB(ConcreteDecoratorA(ConcreteComponent))
+```

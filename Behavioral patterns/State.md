@@ -129,3 +129,219 @@ class AudioPlayer
 
 *   **橋接模式 (Bridge)**、**狀態**、**策略模式 (Strategy)**（在某種程度上還包括**適配器 (Adapter)**）模式的結構非常相似。但是，它們在解決不同的問題。
 *   **狀態**可被視為**策略**的擴展。兩者都基於組合機制：它們都透過將部分工作委派給「幫手」物件來改變其行為。策略讓這些物件完全獨立且互不感知。但狀態模式不限制具體狀態之間的依賴關係，允許它們自行改變上下文的狀態。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\State\Conceptual;
+
+/**
+ * 上下文 (Context) 定義了客戶端感興趣的介面。
+ */
+class Context
+{
+    /**
+     * @var State 對當前狀態物件的引用。
+     */
+    private $state;
+
+    public function __construct(State $state)
+    {
+        $this->transitionTo($state);
+    }
+
+    /**
+     * 上下文允許在運行時更改狀態物件。
+     */
+    public function transitionTo(State $state): void
+    {
+        echo "Context: 轉換到 " . get_class($state) . "。\n";
+        $this->state = $state;
+        $this->state->setContext($this);
+    }
+
+    /**
+     * 上下文將部分行為委派給當前的狀態物件。
+     */
+    public function request1(): void
+    {
+        $this->state->handle1();
+    }
+
+    public function request2(): void
+    {
+        $this->state->handle2();
+    }
+}
+
+/**
+ * 基礎狀態 (Base State) 類別。
+ */
+abstract class State
+{
+    /**
+     * @var Context
+     */
+    protected $context;
+
+    public function setContext(Context $context)
+    {
+        $this->context = $context;
+    }
+
+    abstract public function handle1(): void;
+
+    abstract public function handle2(): void;
+}
+
+/**
+ * 具體狀態 (Concrete States) 實作與上下文狀態相關的各種行為。
+ */
+class ConcreteStateA extends State
+{
+    public function handle1(): void
+    {
+        echo "ConcreteStateA 處理請求 1。\n";
+        echo "ConcreteStateA 想要更改上下文的狀態。\n";
+        $this->context->transitionTo(new ConcreteStateB());
+    }
+
+    public function handle2(): void
+    {
+        echo "ConcreteStateA 處理請求 2。\n";
+    }
+}
+
+class ConcreteStateB extends State
+{
+    public function handle1(): void
+    {
+        echo "ConcreteStateB 處理請求 1。\n";
+    }
+
+    public function handle2(): void
+    {
+        echo "ConcreteStateB 處理請求 2。\n";
+        echo "ConcreteStateB 想要更改上下文的狀態。\n";
+        $this->context->transitionTo(new ConcreteStateA());
+    }
+}
+
+/**
+ * 用戶端程式碼。
+ */
+$context = new Context(new ConcreteStateA());
+$context->request1();
+$context->request2();
+```
+
+#### Output.txt: 執行結果
+
+```text
+Context: 轉換到 RefactoringGuru\State\Conceptual\ConcreteStateA。
+ConcreteStateA 處理請求 1。
+ConcreteStateA 想要更改上下文的狀態。
+Context: 轉換到 RefactoringGuru\State\Conceptual\ConcreteStateB。
+ConcreteStateB 處理請求 2。
+ConcreteStateB 想要更改上下文的狀態。
+Context: 轉換到 RefactoringGuru\State\Conceptual\ConcreteStateA。
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+from __future__ import annotations
+from abc import ABC, abstractmethod
+
+
+class Context:
+    """
+    上下文 (Context) 類別。
+    """
+
+    _state = None
+
+    def __init__(self, state: State) -> None:
+        self.transition_to(state)
+
+    def transition_to(self, state: State):
+        print(f"Context: 轉換到 {type(state).__name__}。")
+        self._state = state
+        self._state.context = self
+
+    def request1(self):
+        self._state.handle1()
+
+    def request2(self):
+        self._state.handle2()
+
+
+class State(ABC):
+    """
+    基礎狀態 (Base State) 類別。
+    """
+
+    @property
+    def context(self) -> Context:
+        return self._context
+
+    @context.setter
+    def context(self, context: Context) -> None:
+        self._context = context
+
+    @abstractmethod
+    def handle1(self) -> None:
+        pass
+
+    @abstractmethod
+    def handle2(self) -> None:
+        pass
+
+
+class ConcreteStateA(State):
+    def handle1(self) -> None:
+        print("ConcreteStateA 處理請求 1。")
+        print("ConcreteStateA 想要更改上下文的狀態。")
+        self.context.transition_to(ConcreteStateB())
+
+    def handle2(self) -> None:
+        print("ConcreteStateA 處理請求 2。")
+
+
+class ConcreteStateB(State):
+    def handle1(self) -> None:
+        print("ConcreteStateB 處理請求 1。")
+
+    def handle2(self) -> None:
+        print("ConcreteStateB 處理請求 2。")
+        print("ConcreteStateB 想要更改上下文的狀態。")
+        self.context.transition_to(ConcreteStateA())
+
+
+if __name__ == "__main__":
+    context = Context(ConcreteStateA())
+    context.request1()
+    context.request2()
+```
+
+#### Output.txt: 執行結果
+
+```text
+Context: 轉換到 ConcreteStateA。
+ConcreteStateA 處理請求 1。
+ConcreteStateA 想要更改上下文的狀態。
+Context: 轉換到 ConcreteStateB。
+ConcreteStateB 處理請求 2。
+ConcreteStateB 想要更改上下文的狀態。
+Context: 轉換到 ConcreteStateA。
+```

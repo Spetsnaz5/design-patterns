@@ -147,3 +147,263 @@ class EmailAlertListener implements \SplObserver
 *   **責任鏈**、**命令**、**中介者**和**觀察者**用於處理請求發送者和接收者之間的不同連接方式。
 *   **中介者**和**觀察者**的區別往往很模糊。在中介者模式中，中介者物件封裝了多個物件之間的互動；而在觀察者模式中，發布者僅僅是將通知發送給它的觀察者。
 *   **觀察者模式**通常與**中介者模式**結合使用。在此情況下，中介者物件充當發布者，而其他元件則是訂閱者。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\Observer\Conceptual;
+
+use SplSubject;
+use SplObserver;
+
+/**
+ * PHP 擁有內置的介面，可用於實作觀察者模式。
+ * 這是發布者 (Subject) 的實作。
+ */
+class Subject implements SplSubject
+{
+    /**
+     * @var int 為簡便起見，發布者的狀態（對所有觀察者都很重要）儲存在此變數中。
+     */
+    public $state;
+
+    /**
+     * @var \SplObjectStorage 儲存所有訂閱者列表。
+     */
+    private $observers;
+
+    public function __construct()
+    {
+        $this->observers = new \SplObjectStorage();
+    }
+
+    /**
+     * 管理訂閱的方法。
+     */
+    public function attach(SplObserver $observer): void
+    {
+        echo "Subject: 已附加一個觀察者。\n";
+        $this->observers->attach($observer);
+    }
+
+    public function detach(SplObserver $observer): void
+    {
+        $this->observers->detach($observer);
+        echo "Subject: 已卸載一個觀察者。\n";
+    }
+
+    /**
+     * 向每個訂閱者發送更新。
+     */
+    public function notify(): void
+    {
+        echo "Subject: 正在通知觀察者...\n";
+        foreach ($this->observers as $observer) {
+            $observer->update($this);
+        }
+    }
+
+    /**
+     * 通常，發布者的業務邏輯會觸發通知方法。
+     */
+    public function someBusinessLogic(): void
+    {
+        echo "\nSubject: 我正在做重要的事情。\n";
+        $this->state = rand(0, 10);
+
+        echo "Subject: 我的狀態剛剛更改為：{$this->state}\n";
+        $this->notify();
+    }
+}
+
+/**
+ * 具體觀察者 (Concrete Observers) 對發布者發送的更新做出反應。
+ */
+class ConcreteObserverA implements SplObserver
+{
+    public function update(SplSubject $subject): void
+    {
+        if ($subject->state < 3) {
+            echo "ConcreteObserverA: 對事件做出了反應。\n";
+        }
+    }
+}
+
+class ConcreteObserverB implements SplObserver
+{
+    public function update(SplSubject $subject): void
+    {
+        if ($subject->state == 0 || $subject->state >= 2) {
+            echo "ConcreteObserverB: 對事件做出了反應。\n";
+        }
+    }
+}
+
+/**
+ * 用戶端程式碼。
+ */
+$subject = new Subject();
+
+$o1 = new ConcreteObserverA();
+$subject->attach($o1);
+
+$o2 = new ConcreteObserverB();
+$subject->attach($o2);
+
+$subject->someBusinessLogic();
+$subject->someBusinessLogic();
+
+$subject->detach($o2);
+
+$subject->someBusinessLogic();
+```
+
+#### Output.txt: 執行結果
+
+```text
+Subject: 已附加一個觀察者。
+Subject: 已附加一個觀察者。
+
+Subject: 我正在做重要的事情。
+Subject: 我的狀態剛剛更改為：...
+Subject: 正在通知觀察者...
+ConcreteObserverB: 對事件做出了反應。
+
+Subject: 我正在做重要的事情。
+Subject: 我的狀態剛剛更改為：...
+Subject: 正在通知觀察者...
+ConcreteObserverA: 對事件做出了反應。
+ConcreteObserverB: 對事件做出了反應。
+
+Subject: 已卸載一個觀察者。
+
+Subject: 我正在做重要的事情。
+Subject: 我的狀態剛剛更改為：...
+Subject: 正在通知觀察者...
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+from __future__ import annotations
+from abc import ABC, abstractmethod
+from random import randrange
+from typing import List
+
+
+class Subject(ABC):
+    """
+    發布者 (Subject) 介面。
+    """
+
+    @abstractmethod
+    def attach(self, observer: Observer) -> None:
+        pass
+
+    @abstractmethod
+    def detach(self, observer: Observer) -> None:
+        pass
+
+    @abstractmethod
+    def notify(self) -> None:
+        pass
+
+
+class ConcreteSubject(Subject):
+    """
+    發布者實作。
+    """
+
+    _state: int = None
+    _observers: List[Observer] = []
+
+    def attach(self, observer: Observer) -> None:
+        print("Subject: 已附加一個觀察者。")
+        self._observers.append(observer)
+
+    def detach(self, observer: Observer) -> None:
+        self._observers.remove(observer)
+
+    def notify(self) -> None:
+        print("Subject: 正在通知觀察者...")
+        for observer in self._observers:
+            observer.update(self)
+
+    def some_business_logic(self) -> None:
+        print("\nSubject: 我正在做重要的事情。")
+        self._state = randrange(0, 10)
+
+        print(f"Subject: 我的狀態剛剛更改為：{self._state}")
+        self.notify()
+
+
+class Observer(ABC):
+    """
+    觀察者 (Observer) 介面。
+    """
+
+    @abstractmethod
+    def update(self, subject: Subject) -> None:
+        pass
+
+
+class ConcreteObserverA(Observer):
+    def update(self, subject: Subject) -> None:
+        if subject._state < 3:
+            print("ConcreteObserverA: 對事件做出了反應。")
+
+
+class ConcreteObserverB(Observer):
+    def update(self, subject: Subject) -> None:
+        if subject._state == 0 or subject._state >= 2:
+            print("ConcreteObserverB: 對事件做出了反應。")
+
+
+if __name__ == "__main__":
+    subject = ConcreteSubject()
+
+    observer_a = ConcreteObserverA()
+    subject.attach(observer_a)
+
+    observer_b = ConcreteObserverB()
+    subject.attach(observer_b)
+
+    subject.some_business_logic()
+    subject.some_business_logic()
+
+    subject.detach(observer_a)
+
+    subject.some_business_logic()
+```
+
+#### Output.txt: 執行結果
+
+```text
+Subject: 已附加一個觀察者。
+Subject: 已附加一個觀察者。
+
+Subject: 我正在做重要的事情。
+Subject: 我的狀態剛剛更改為：...
+Subject: 正在通知觀察者...
+ConcreteObserverB: 對事件做出了反應。
+
+Subject: 我正在做重要的事情。
+Subject: 我的狀態剛剛更改為：...
+Subject: 正在通知觀察者...
+ConcreteObserverA: 對事件做出了反應。
+ConcreteObserverB: 對事件做出了反應。
+
+Subject: 我正在做重要的事情。
+Subject: 我的狀態剛剛更改為：...
+Subject: 正在通知觀察者...
+```

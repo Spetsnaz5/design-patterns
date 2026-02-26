@@ -155,3 +155,211 @@ class FacebookIterator implements ProfileIterator
 *   你可以同時使用**工廠方法 (Factory Method)** 與**疊代器**，讓集合子類別返回不同類型的疊代器，並使其與集合相匹配。
 *   你可以將**疊代器**與**備忘錄模式 (Memento)** 結合使用，以擷取當前遍歷狀態，並在需要時進行回退。
 *   **訪問者模式 (Visitor)** 可以與**疊代器**配合使用，以遍歷複雜的數據結構並對其中的元素執行操作，即使這些元素具有不同的類別。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\Iterator\Conceptual;
+
+use Iterator;
+
+/**
+ * 具體疊代器 (Concrete Iterators) 實作特定遍歷演算法。
+ * PHP 內建了 `Iterator` 介面，這讓開發者可以輕鬆建立自定義疊代器。
+ */
+class AlphabeticalOrderIterator implements Iterator
+{
+    /**
+     * @var WordsCollection
+     */
+    private $collection;
+
+    /**
+     * @var int 儲存目前的遍歷位置。
+     */
+    private $position = 0;
+
+    /**
+     * @var bool 決定遍歷方向。
+     */
+    private $reverse = false;
+
+    public function __construct($collection, $reverse = false)
+    {
+        $this->collection = $collection;
+        $this->reverse = $reverse;
+    }
+
+    public function rewind(): void
+    {
+        $this->position = $this->reverse ? count($this->collection->getItems()) - 1 : 0;
+    }
+
+    public function current(): mixed
+    {
+        return $this->collection->getItems()[$this->position];
+    }
+
+    public function key(): mixed
+    {
+        return $this->position;
+    }
+
+    public function next(): void
+    {
+        $this->position = $this->position + ($this->reverse ? -1 : 1);
+    }
+
+    public function valid(): bool
+    {
+        return isset($this->collection->getItems()[$this->position]);
+    }
+}
+
+/**
+ * 具體集合 (Concrete Collections) 提供一種或多種方法來獲取疊代器。
+ */
+class WordsCollection implements \IteratorAggregate
+{
+    private $items = [];
+
+    public function getItems()
+    {
+        return $this->items;
+    }
+
+    public function addItem($item)
+    {
+        $this->items[] = $item;
+    }
+
+    public function getIterator(): Iterator
+    {
+        return new AlphabeticalOrderIterator($this);
+    }
+
+    public function getReverseIterator(): Iterator
+    {
+        return new AlphabeticalOrderIterator($this, true);
+    }
+}
+
+/**
+ * 用戶端程式碼。
+ */
+$collection = new WordsCollection();
+$collection->addItem("First");
+$collection->addItem("Second");
+$collection->addItem("Third");
+
+echo "正向遍歷：\n";
+foreach ($collection as $item) {
+    echo $item . "\n";
+}
+
+echo "\n反向遍歷：\n";
+foreach ($collection->getReverseIterator() as $item) {
+    echo $item . "\n";
+}
+```
+
+#### Output.txt: 執行結果
+
+```text
+正向遍歷：
+First
+Second
+Third
+
+反向遍歷：
+Third
+Second
+First
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+from __future__ import annotations
+from collections.abc import Iterable, Iterator
+from typing import Any, List
+
+
+class AlphabeticalOrderIterator(Iterator):
+    """
+    具體疊代器 (Concrete Iterators) 實作特定遍歷演算法。
+    """
+
+    _position: int = None
+    _reverse: bool = False
+
+    def __init__(self, collection: WordsCollection, reverse: bool = False) -> None:
+        self._collection = collection
+        self._reverse = reverse
+        self._position = len(collection) - 1 if reverse else 0
+
+    def __next__(self) -> Any:
+        try:
+            value = self._collection[self._position]
+            self._position += -1 if self._reverse else 1
+        except IndexError:
+            raise StopIteration()
+
+        return value
+
+
+class WordsCollection(Iterable):
+    """
+    具體集合 (Concrete Collections) 提供獲取疊代器的方法。
+    """
+
+    def __init__(self, collection: List[Any] = []) -> None:
+        self._collection = collection
+
+    def __iter__(self) -> AlphabeticalOrderIterator:
+        return AlphabeticalOrderIterator(self._collection)
+
+    def get_reverse_iterator(self) -> AlphabeticalOrderIterator:
+        return AlphabeticalOrderIterator(self._collection, True)
+
+    def add_item(self, item: Any):
+        self._collection.append(item)
+
+
+if __name__ == "__main__":
+    collection = WordsCollection()
+    collection.add_item("First")
+    collection.add_item("Second")
+    collection.add_item("Third")
+
+    print("正向遍歷：")
+    print("\n".join(collection))
+    print("")
+
+    print("反向遍歷：")
+    print("\n".join(collection.get_reverse_iterator()), end="")
+```
+
+#### Output.txt: 執行結果
+
+```text
+正向遍歷：
+First
+Second
+Third
+
+反向遍歷：
+Third
+Second
+First
+```

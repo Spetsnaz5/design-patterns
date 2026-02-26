@@ -197,3 +197,297 @@ $group->draw();
     *   **裝飾**就像是只有一個子元件的組合。
     *   **裝飾**為被封裝物件添加了額外職責，而**組合**僅「加總」其子項目的結果。
     *   模式也可以相互配合：你可以使用**裝飾**來更改**組合**樹中特定項目的行為。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\Composite\Conceptual;
+
+/**
+ * 基礎元件 (Component) 類別宣告了組合中簡單和複雜物件的共通操作。
+ */
+abstract class Component
+{
+    /**
+     * @var Component
+     */
+    protected $parent;
+
+    /**
+     * 選配：基礎元件可以宣告一個介面，用於在樹結構中設定和獲取元件的父項目。
+     */
+    public function setParent(Component $parent)
+    {
+        $this->parent = $parent;
+    }
+
+    public function getParent(): Component
+    {
+        return $this->parent;
+    }
+
+    /**
+     * 在某些情況下，在基礎元件類別中定義管理子項目的操作會很有幫助。
+     * 這樣，你就不需要向用戶端程式碼暴露任何具體的元件類別。
+     */
+    public function add(Component $component): void { }
+
+    public function remove(Component $component): void { }
+
+    /**
+     * 你可以定義一個方法來檢查元件是否可以包含子項目。
+     */
+    public function isComposite(): bool
+    {
+        return false;
+    }
+
+    /**
+     * 基礎元件可以實作一些預設行為，或將其留給具體類別。
+     */
+    abstract public function operation(): string;
+}
+
+/**
+ * 葉節點 (Leaf) 代表組合的終端物件。葉節點不能有子節點。
+ */
+class Leaf extends Component
+{
+    public function operation(): string
+    {
+        return "Leaf";
+    }
+}
+
+/**
+ * 複合物 (Composite) 代表可能有子節點的複雜元件。
+ */
+class Composite extends Component
+{
+    /**
+     * @var \SplObjectStorage
+     */
+    protected $children;
+
+    public function __construct()
+    {
+        $this->children = new \SplObjectStorage();
+    }
+
+    public function add(Component $component): void
+    {
+        $this->children->attach($component);
+        $component->setParent($this);
+    }
+
+    public function remove(Component $component): void
+    {
+        $this->children->detach($component);
+        $component->setParent(null);
+    }
+
+    public function isComposite(): bool
+    {
+        return true;
+    }
+
+    /**
+     * 複合物以特定方式實作其主要邏輯。它遞迴地遍歷所有子項目。
+     */
+    public function operation(): string
+    {
+        $results = [];
+        foreach ($this->children as $child) {
+            $results[] = $child->operation();
+        }
+
+        return "Branch(" . implode("+", $results) . ")";
+    }
+}
+
+/**
+ * 用戶端程式碼透過基礎介面與所有元件互動。
+ */
+function clientCode(Component $component)
+{
+    // ...
+    echo "RESULT: " . $component->operation();
+    // ...
+}
+
+/**
+ * 用戶端可以處理簡單的葉節點...
+ */
+$simple = new Leaf();
+echo "Client: 我得到了一個簡單的元件：\n";
+clientCode($simple);
+echo "\n\n";
+
+/**
+ * ...也可以處理複雜的組合。
+ */
+$tree = new Composite();
+$branch1 = new Composite();
+$branch1->add(new Leaf());
+$branch1->add(new Leaf());
+$branch2 = new Composite();
+$branch2->add(new Leaf());
+$tree->add($branch1);
+$tree->add($branch2);
+echo "Client: 現在我得到了一個複雜的樹：\n";
+clientCode($tree);
+echo "\n\n";
+
+/**
+ * 由於管理子項目的操作是在基礎類別中宣告的，用戶端可以處理任何元件。
+ */
+function clientCode2(Component $component1, Component $component2)
+{
+    if ($component1->isComposite()) {
+        $component1->add($component2);
+    }
+    echo "RESULT: " . $component1->operation();
+}
+
+echo "Client: 我不需要檢查元件類別，即使在添加新元件時也是如此：\n";
+clientCode2($tree, $simple);
+```
+
+#### Output.txt: 執行結果
+
+```text
+Client: 我得到了一個簡單的元件：
+RESULT: Leaf
+
+Client: 現在我得到了一個複雜的樹：
+RESULT: Branch(Branch(Leaf+Leaf)+Branch(Leaf))
+
+Client: 我不需要檢查元件類別，即使在添加新元件時也是如此：
+RESULT: Branch(Branch(Leaf+Leaf)+Branch(Leaf)+Leaf)
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+from __future__ import annotations
+from abc import ABC, abstractmethod
+from typing import List
+
+
+class Component(ABC):
+    """
+    基礎元件 (Component) 類別宣告了組合中簡單和複雜物件的共通操作。
+    """
+
+    @property
+    def parent(self) -> Component:
+        return self._parent
+
+    @parent.setter
+    def parent(self, parent: Component):
+        self._parent = parent
+
+    def add(self, component: Component) -> None:
+        pass
+
+    def remove(self, component: Component) -> None:
+        pass
+
+    def is_composite(self) -> bool:
+        return False
+
+    @abstractmethod
+    def operation(self) -> str:
+        pass
+
+
+class Leaf(Component):
+    """
+    葉節點 (Leaf) 代表組合的終端物件。
+    """
+
+    def operation(self) -> str:
+        return "Leaf"
+
+
+class Composite(Component):
+    """
+    複合物 (Composite) 代表可能有子節點的複雜元件。
+    """
+
+    def __init__(self) -> None:
+        self._children: List[Component] = []
+
+    def add(self, component: Component) -> None:
+        self._children.append(component)
+        component.parent = self
+
+    def remove(self, component: Component) -> None:
+        self._children.remove(component)
+        component.parent = None
+
+    def is_composite(self) -> bool:
+        return True
+
+    def operation(self) -> str:
+        results = []
+        for child in self._children:
+            results.append(child.operation())
+        return f"Branch({'+'.join(results)})"
+
+
+def client_code(component: Component) -> None:
+    print(f"RESULT: {component.operation()}", end="")
+
+
+def client_code2(component1: Component, component2: Component) -> None:
+    if component1.is_composite():
+        component1.add(component2)
+
+    print(f"RESULT: {component1.operation()}", end="")
+
+
+if __name__ == "__main__":
+    simple = Leaf()
+    print("Client: 我得到了一個簡單的元件：")
+    client_code(simple)
+    print("\n")
+
+    tree = Composite()
+    branch1 = Composite()
+    branch1.add(Leaf())
+    branch1.add(Leaf())
+    branch2 = Composite()
+    branch2.add(Leaf())
+    tree.add(branch1)
+    tree.add(branch2)
+    print("Client: 現在我得到了一個複雜的樹：")
+    client_code(tree)
+    print("\n")
+
+    print("Client: 我不需要檢查元件類別，即使在添加新元件時也是如此：")
+    client_code2(tree, simple)
+```
+
+#### Output.txt: 執行結果
+
+```text
+Client: 我得到了一個簡單的元件：
+RESULT: Leaf
+
+Client: 現在我得到了一個複雜的樹：
+RESULT: Branch(Branch(Leaf+Leaf)+Branch(Leaf))
+
+Client: 我不需要檢查元件類別，即使在添加新元件時也是如此：
+RESULT: Branch(Branch(Leaf+Leaf)+Branch(Leaf)+Leaf)
+```

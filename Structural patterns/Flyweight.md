@@ -164,3 +164,230 @@ class Game
 *   你可以使用**享元**來實作**組合模式 (Composite)** 樹的共享葉節點以節省記憶體。
 *   **享元**解釋了如何建立大量的小物件，而**單例模式 (Singleton)** 解釋了如何建立唯一的物件。
 *   如果您將物件的所有共享狀態簡化為只有一個享元物件，那麼它就會與單例相似。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\Flyweight\Conceptual;
+
+/**
+ * 享元 (Flyweight) 儲存了原始物件中在多個物件之間共享的部分（內在狀態）。
+ */
+class Flyweight
+{
+    private $sharedState;
+
+    public function __construct($sharedState)
+    {
+        $this->sharedState = $sharedState;
+    }
+
+    public function operation($uniqueState): void
+    {
+        $s = json_encode($this->sharedState);
+        $u = json_encode($uniqueState);
+        echo "Flyweight: 顯示共享狀態 ($s) 和獨特狀態 ($u)。\n";
+    }
+}
+
+/**
+ * 享元工廠 (Flyweight Factory) 建立並管理享元物件。
+ */
+class FlyweightFactory
+{
+    /**
+     * @var Flyweight[]
+     */
+    private $flyweights = [];
+
+    public function __construct(array $initialFlyweights)
+    {
+        foreach ($initialFlyweights as $state) {
+            $this->flyweights[$this->getKey($state)] = new Flyweight($state);
+        }
+    }
+
+    private function getKey(array $state): string
+    {
+        ksort($state);
+
+        return implode("_", $state);
+    }
+
+    public function getFlyweight(array $sharedState): Flyweight
+    {
+        $key = $this->getKey($sharedState);
+
+        if (!isset($this->flyweights[$key])) {
+            echo "FlyweightFactory: 找不到享元，正在建立新的。\n";
+            $this->flyweights[$key] = new Flyweight($sharedState);
+        } else {
+            echo "FlyweightFactory: 重用現有的享元。\n";
+        }
+
+        return $this->flyweights[$key];
+    }
+
+    public function listFlyweights(): void
+    {
+        $count = count($this->flyweights);
+        echo "\nFlyweightFactory: 我有 $count 個享元：\n";
+        foreach ($this->flyweights as $key => $flyweight) {
+            echo $key . "\n";
+        }
+    }
+}
+
+/**
+ * 用戶端程式碼。
+ */
+$factory = new FlyweightFactory([
+    ["Chevrolet", "Camaro2018", "pink"],
+    ["Mercedes Benz", "C300", "black"],
+    ["Mercedes Benz", "C500", "red"],
+    ["BMW", "M5", "red"],
+    ["BMW", "X6", "white"],
+]);
+
+$factory->listFlyweights();
+
+function addCarToPoliceDatabase(
+    FlyweightFactory $ff, $plates, $owner,
+    $brand, $model, $color
+) {
+    echo "\nClient: 正在將車輛添加到資料庫。\n";
+    $flyweight = $ff->getFlyweight([$brand, $model, $color]);
+
+    // 用戶端程式碼儲存或計算外在狀態，並將其傳遞給享元的方法。
+    $flyweight->operation([$plates, $owner]);
+}
+
+addCarToPoliceDatabase($factory, "CL234IR", "James Doe", "BMW", "M5", "red");
+addCarToPoliceDatabase($factory, "CL234IR", "James Doe", "BMW", "X1", "red");
+
+$factory->listFlyweights();
+```
+
+#### Output.txt: 執行結果
+
+```text
+FlyweightFactory: 我有 5 個享元：
+Chevrolet_Camaro2018_pink
+Mercedes Benz_C300_black
+Mercedes Benz_C500_red
+BMW_M5_red
+BMW_X6_white
+
+Client: 正在將車輛添加到資料庫。
+FlyweightFactory: 重用現有的享元。
+Flyweight: 顯示共享狀態 (["BMW","M5","red"]) 和獨特狀態 (["CL234IR","James Doe"])。
+
+Client: 正在將車輛添加到資料庫。
+FlyweightFactory: 找不到享元，正在建立新的。
+Flyweight: 顯示共享狀態 (["BMW","X1","red"]) 和獨特狀態 (["CL234IR","James Doe"])。
+
+FlyweightFactory: 我有 6 個享元：
+...
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+import json
+from typing import Dict
+
+
+class Flyweight():
+    """
+    享元 (Flyweight) 儲存共享狀態。
+    """
+
+    def __init__(self, shared_state: str) -> None:
+        self._shared_state = shared_state
+
+    def operation(self, unique_state: str) -> None:
+        s = json.dumps(self._shared_state)
+        u = json.dumps(unique_state)
+        print(f"Flyweight: 顯示共享狀態 ({s}) 和獨特狀態 ({u})。", end="")
+
+
+class FlyweightFactory():
+    """
+    享元工廠 (Flyweight Factory)。
+    """
+
+    _flyweights: Dict[str, Flyweight] = {}
+
+    def __init__(self, initial_flyweights: list) -> None:
+        for state in initial_flyweights:
+            self._flyweights[self.get_key(state)] = Flyweight(state)
+
+    def get_key(self, state: list) -> str:
+        return "_".join(sorted(state))
+
+    def get_flyweight(self, shared_state: list) -> Flyweight:
+        key = self.get_key(shared_state)
+
+        if not self._flyweights.get(key):
+            print("FlyweightFactory: 找不到享元，正在建立新的。")
+            self._flyweights[key] = Flyweight(shared_state)
+        else:
+            print("FlyweightFactory: 重用現有的享元。")
+
+        return self._flyweights[key]
+
+    def list_flyweights(self) -> None:
+        count = len(self._flyweights)
+        print(f"FlyweightFactory: 我有 {count} 個享元：")
+        print("\n".join(self._flyweights.keys()), end="")
+
+
+if __name__ == "__main__":
+    factory = FlyweightFactory([
+        ["Chevrolet", "Camaro2018", "pink"],
+        ["Mercedes Benz", "C300", "black"],
+        ["Mercedes Benz", "C500", "red"],
+        ["BMW", "M5", "red"],
+        ["BMW", "X6", "white"],
+    ])
+
+    factory.list_flyweights()
+
+    def add_car_to_police_database(
+        ff: FlyweightFactory, plates: str, owner: str,
+        brand: str, model: str, color: str
+    ) -> None:
+        print("\n\nClient: 正在將車輛添加到資料庫。")
+        flyweight = ff.get_flyweight([brand, model, color])
+        flyweight.operation([plates, owner])
+
+    add_car_to_police_database(
+        factory, "CL234IR", "James Doe", "BMW", "M5", "red")
+
+    add_car_to_police_database(
+        factory, "CL234IR", "James Doe", "BMW", "X1", "red")
+
+    print("\n")
+    factory.list_flyweights()
+```
+
+#### Output.txt: 執行結果
+
+```text
+FlyweightFactory: 我有 5 個享元：
+...
+Client: 正在將車輛添加到資料庫。
+FlyweightFactory: 重用現有的享元。
+Flyweight: 顯示共享狀態 (["BMW", "M5", "red"]) 和獨特狀態 (["CL234IR", "James Doe"])。
+...
+```

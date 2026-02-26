@@ -146,3 +146,249 @@ class XMLExportVisitor implements Visitor
 *   你可以將**訪問者**視為**命令模式 (Command)** 的加強版本，其演算法可對不同類別的多個物件執行。
 *   你可以使用**訪問者**對整個**組合模式 (Composite)** 樹執行操作。
 *   **訪問者**可以與**疊代器模式 (Iterator)** 配合使用，以遍歷複雜的數據結構並對其中的元素執行操作，即使這些元素具有不同的類別。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\Visitor\Conceptual;
+
+/**
+ * 元件 (Component) 介面宣告了一個 `accept` 方法，該方法應將訪問者介面作為參數。
+ */
+interface Component
+{
+    public function accept(Visitor $visitor): void;
+}
+
+/**
+ * 具體元件 (Concrete Components) 實作 `accept` 方法，該方法會呼叫與元件類別相對應的訪問者方法。
+ */
+class ConcreteComponentA implements Component
+{
+    /**
+     * 注意，我們正在呼叫 `visitConcreteComponentA`，這與當前類別名稱相對應。
+     * 這樣訪問者就能知道它正在與哪個元件類別合作。
+     */
+    public function accept(Visitor $visitor): void
+    {
+        $visitor->visitConcreteComponentA($this);
+    }
+
+    /**
+     * 具體元件可能具有其基礎介面中不存在的特殊方法。
+     * 訪問者仍然可以使用這些方法，因為它知道元件的具體類別。
+     */
+    public function exclusiveMethodOfConcreteComponentA(): string
+    {
+        return "A";
+    }
+}
+
+class ConcreteComponentB implements Component
+{
+    /**
+     * 同樣地：visitConcreteComponentB => ConcreteComponentB
+     */
+    public function accept(Visitor $visitor): void
+    {
+        $visitor->visitConcreteComponentB($this);
+    }
+
+    public function specialMethodOfConcreteComponentB(): string
+    {
+        return "B";
+    }
+}
+
+/**
+ * 訪問者 (Visitor) 介面宣告了一組訪問方法，這些方法與元件類別相對應。
+ * 訪問方法的簽名允許訪問者確定它正在處理的元件的具體類別。
+ */
+interface Visitor
+{
+    public function visitConcreteComponentA(ConcreteComponentA $element): void;
+
+    public function visitConcreteComponentB(ConcreteComponentB $element): void;
+}
+
+/**
+ * 具體訪問者 (Concrete Visitors) 實作同一演算法的多個版本，並在所有具體元件類別上運作。
+ */
+class ConcreteVisitor1 implements Visitor
+{
+    public function visitConcreteComponentA(ConcreteComponentA $element): void
+    {
+        echo $element->exclusiveMethodOfConcreteComponentA() . " + ConcreteVisitor1\n";
+    }
+
+    public function visitConcreteComponentB(ConcreteComponentB $element): void
+    {
+        echo $element->specialMethodOfConcreteComponentB() . " + ConcreteVisitor1\n";
+    }
+}
+
+class ConcreteVisitor2 implements Visitor
+{
+    public function visitConcreteComponentA(ConcreteComponentA $element): void
+    {
+        echo $element->exclusiveMethodOfConcreteComponentA() . " + ConcreteVisitor2\n";
+    }
+
+    public function visitConcreteComponentB(ConcreteComponentB $element): void
+    {
+        echo $element->specialMethodOfConcreteComponentB() . " + ConcreteVisitor2\n";
+    }
+}
+
+/**
+ * 用戶端程式碼可以在任何一組元件上運行任何訪問者，而無需了解它們的具體類別。
+ */
+function clientCode(array $components, Visitor $visitor)
+{
+    // ...
+    foreach ($components as $component) {
+        $component->accept($visitor);
+    }
+    // ...
+}
+
+$components = [
+    new ConcreteComponentA(),
+    new ConcreteComponentB(),
+];
+
+echo "Client: 透過相同的訪問者介面，可以使用所有的訪問者：\n";
+$visitor1 = new ConcreteVisitor1();
+clientCode($components, $visitor1);
+
+echo "\n";
+
+echo "Client: 它允許相同的用戶端程式碼與不同的訪問者類別一起工作：\n";
+$visitor2 = new ConcreteVisitor2();
+clientCode($components, $visitor2);
+```
+
+#### Output.txt: 執行結果
+
+```text
+Client: 透過相同的訪問者介面，可以使用所有的訪問者：
+A + ConcreteVisitor1
+B + ConcreteVisitor1
+
+Client: 它允許相同的用戶端程式碼與不同的訪問者類別一起工作：
+A + ConcreteVisitor2
+B + ConcreteVisitor2
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+from __future__ import annotations
+from abc import ABC, abstractmethod
+from typing import List
+
+
+class Component(ABC):
+    """
+    元件 (Component) 介面。
+    """
+
+    @abstractmethod
+    def accept(self, visitor: Visitor) -> None:
+        pass
+
+
+class ConcreteComponentA(Component):
+    """
+    具體元件 A。
+    """
+
+    def accept(self, visitor: Visitor) -> None:
+        visitor.visit_concrete_component_a(self)
+
+    def exclusive_method_of_concrete_component_a(self) -> str:
+        return "A"
+
+
+class ConcreteComponentB(Component):
+    """
+    具體元件 B。
+    """
+
+    def accept(self, visitor: Visitor) -> None:
+        visitor.visit_concrete_component_b(self)
+
+    def special_method_of_concrete_component_b(self) -> str:
+        return "B"
+
+
+class Visitor(ABC):
+    """
+    訪問者 (Visitor) 介面。
+    """
+
+    @abstractmethod
+    def visit_concrete_component_a(self, element: ConcreteComponentA) -> None:
+        pass
+
+    @abstractmethod
+    def visit_concrete_component_b(self, element: ConcreteComponentB) -> None:
+        pass
+
+
+class ConcreteVisitor1(Visitor):
+    def visit_concrete_component_a(self, element: ConcreteComponentA) -> None:
+        print(f"{element.exclusive_method_of_concrete_component_a()} + ConcreteVisitor1")
+
+    def visit_concrete_component_b(self, element: ConcreteComponentB) -> None:
+        print(f"{element.special_method_of_concrete_component_b()} + ConcreteVisitor1")
+
+
+class ConcreteVisitor2(Visitor):
+    def visit_concrete_component_a(self, element: ConcreteComponentA) -> None:
+        print(f"{element.exclusive_method_of_concrete_component_a()} + ConcreteVisitor2")
+
+    def visit_concrete_component_b(self, element: ConcreteComponentB) -> None:
+        print(f"{element.special_method_of_concrete_component_b()} + ConcreteVisitor2")
+
+
+def client_code(components: List[Component], visitor: Visitor) -> None:
+    for component in components:
+        component.accept(visitor)
+
+
+if __name__ == "__main__":
+    components = [ConcreteComponentA(), ConcreteComponentB()]
+
+    print("Client: 透過相同的訪問者介面，可以使用所有的訪問者：")
+    visitor1 = ConcreteVisitor1()
+    client_code(components, visitor1)
+
+    print("\n")
+
+    print("Client: 它允許相同的用戶端程式碼與不同的訪問者類別一起工作：")
+    visitor2 = ConcreteVisitor2()
+    client_code(components, visitor2)
+```
+
+#### Output.txt: 執行結果
+
+```text
+Client: 透過相同的訪問者介面，可以使用所有的訪問者：
+A + ConcreteVisitor1
+B + ConcreteVisitor1
+
+Client: 它允許相同的用戶端程式碼與不同的訪問者類別一起工作：
+A + ConcreteVisitor2
+B + ConcreteVisitor2
+```

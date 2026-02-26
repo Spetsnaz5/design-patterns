@@ -142,3 +142,173 @@ echo "結果：" . $result;
 *   **策略**與**命令模式 (Command)** 看起来很像，但它們的意圖不同。你可以使用命令將任何操作轉換為物件，而策略則通常用於描述完成某件事的不同演算法。
 *   **裝飾模式 (Decorator)** 可讓你更改物件的外表，**策略**則可讓你更改物件的本質。
 *   **範本方法模式 (Template Method)** 基於繼承機制：它讓你在子類別中擴展演算法的部分內容。**策略**基於組合機制：你可以透過提供不同的策略來改變物件的部分行為。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\Strategy\Conceptual;
+
+/**
+ * 上下文 (Context) 定義了客戶端感興趣的介面。
+ */
+class Context
+{
+    private $strategy;
+
+    public function __construct(Strategy $strategy)
+    {
+        $this->strategy = $strategy;
+    }
+
+    public function setStrategy(Strategy $strategy)
+    {
+        $this->strategy = $strategy;
+    }
+
+    public function doSomeBusinessLogic(): void
+    {
+        echo "Context: 使用策略對數據進行排序（不確定具體是如何實現的）\n";
+        $result = $this->strategy->doAlgorithm(["a", "b", "c", "d", "e"]);
+        echo implode(",", $result) . "\n";
+    }
+}
+
+/**
+ * 策略 (Strategy) 介面。
+ */
+interface Strategy
+{
+    public function doAlgorithm(array $data): array;
+}
+
+/**
+ * 具體策略 (Concrete Strategies)。
+ */
+class ConcreteStrategyA implements Strategy
+{
+    public function doAlgorithm(array $data): array
+    {
+        sort($data);
+
+        return $data;
+    }
+}
+
+class ConcreteStrategyB implements Strategy
+{
+    public function doAlgorithm(array $data): array
+    {
+        rsort($data);
+
+        return $data;
+    }
+}
+
+/**
+ * 用戶端程式碼。
+ */
+$context = new Context(new ConcreteStrategyA());
+echo "Client: 策略被設定為正常排序。\n";
+$context->doSomeBusinessLogic();
+
+echo "\n";
+
+echo "Client: 策略被設定為反向排序。\n";
+$context->setStrategy(new ConcreteStrategyB());
+$context->doSomeBusinessLogic();
+```
+
+#### Output.txt: 執行結果
+
+```text
+Client: 策略被設定為正常排序。
+Context: 使用策略對數據進行排序（不確定具體是如何實現的）
+a,b,c,d,e
+
+Client: 策略被設定為反向排序。
+Context: 使用策略對數據進行排序（不確定具體是如何實現的）
+e,d,c,b,a
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+from __future__ import annotations
+from abc import ABC, abstractmethod
+from typing import List
+
+
+class Context():
+    """
+    上下文 (Context) 類別。
+    """
+
+    def __init__(self, strategy: Strategy) -> None:
+        self._strategy = strategy
+
+    @property
+    def strategy(self) -> Strategy:
+        return self._strategy
+
+    @strategy.setter
+    def strategy(self, strategy: Strategy) -> None:
+        self._strategy = strategy
+
+    def do_some_business_logic(self) -> None:
+        print("Context: 使用策略對數據進行排序（不確定具體是如何實現的）")
+        result = self._strategy.do_algorithm(["a", "b", "c", "d", "e"])
+        print(",".join(result))
+
+
+class Strategy(ABC):
+    """
+    策略 (Strategy) 介面。
+    """
+
+    @abstractmethod
+    def do_algorithm(self, data: List):
+        pass
+
+
+class ConcreteStrategyA(Strategy):
+    def do_algorithm(self, data: List) -> List:
+        return sorted(data)
+
+
+class ConcreteStrategyB(Strategy):
+    def do_algorithm(self, data: List) -> List:
+        return sorted(data, reverse=True)
+
+
+if __name__ == "__main__":
+    context = Context(ConcreteStrategyA())
+    print("Client: 策略被設定為正常排序。")
+    context.do_some_business_logic()
+    print()
+
+    print("Client: 策略被設定為反向排序。")
+    context.strategy = ConcreteStrategyB()
+    context.do_some_business_logic()
+```
+
+#### Output.txt: 執行結果
+
+```text
+Client: 策略被設定為正常排序。
+Context: 使用策略對數據進行排序（不確定具體是如何實現的）
+a,b,c,d,e
+
+Client: 策略被設定為反向排序。
+Context: 使用策略對數據進行排序（不確定具體是如何實現的）
+e,d,c,b,a
+```

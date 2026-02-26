@@ -150,3 +150,247 @@ class MonstersAI extends GameAI
 
 *   **工廠方法 (Factory Method)** 是範本方法模式的一個特殊形式。同時，工廠方法可以作為大型範本方法中的一個步驟。
 *   **範本方法**基於繼承機制：它讓你在子類別中擴展演算法的部分內容。**策略模式 (Strategy)** 基於組合機制：你可以透過提供不同的策略來改變物件的部分行為。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\TemplateMethod\Conceptual;
+
+/**
+ * 抽象類別 (Abstract Class) 定義了一個範本方法，該方法包含演算法的骨架，
+ * 該演算法由對（通常是）抽象原語操作的呼叫組成。
+ */
+abstract class AbstractClass
+{
+    /**
+     * 範本方法定義了演算法的骨架。
+     */
+    final public function templateMethod(): void
+    {
+        $this->baseOperation1();
+        $this->requiredOperations1();
+        $this->baseOperation2();
+        $this->hook1();
+        $this->requiredOperation2();
+        $this->baseOperation3();
+        $this->hook2();
+    }
+
+    /**
+     * 這些操作已經有了實作。
+     */
+    protected function baseOperation1(): void
+    {
+        echo "AbstractClass 說：我正在完成大部分的工作。\n";
+    }
+
+    protected function baseOperation2(): void
+    {
+        echo "AbstractClass 說：但我允許子類別重寫某些步驟。\n";
+    }
+
+    protected function baseOperation3(): void
+    {
+        echo "AbstractClass 說：無論如何，我都在做大部分的工作。\n";
+    }
+
+    /**
+     * 這些操作必須由子類別實作。
+     */
+    abstract protected function requiredOperations1(): void;
+
+    abstract protected function requiredOperation2(): void;
+
+    /**
+     * 這些是「鉤子」(Hooks)。子類別可以重寫它們，但這不是必須的。
+     * 鉤子在演算法的關鍵位置提供了額外的擴展點。
+     */
+    protected function hook1(): void { }
+
+    protected function hook2(): void { }
+}
+
+/**
+ * 具體類別 (Concrete Classes) 必須實作抽象類別的所有抽象操作。
+ * 它們也可以重寫某些操作，但不能重寫範本方法本身。
+ */
+class ConcreteClass1 extends AbstractClass
+{
+    protected function requiredOperations1(): void
+    {
+        echo "ConcreteClass1 說：實作了 RequiredOperations1。\n";
+    }
+
+    protected function requiredOperation2(): void
+    {
+        echo "ConcreteClass1 說：實作了 RequiredOperation2。\n";
+    }
+}
+
+/**
+ * 通常，具體類別只重寫抽象類別的部分操作。
+ */
+class ConcreteClass2 extends AbstractClass
+{
+    protected function requiredOperations1(): void
+    {
+        echo "ConcreteClass2 說：實作了 RequiredOperations1。\n";
+    }
+
+    protected function requiredOperation2(): void
+    {
+        echo "ConcreteClass2 說：實作了 RequiredOperation2。\n";
+    }
+
+    protected function hook1(): void
+    {
+        echo "ConcreteClass2 說：重寫了 Hook1。\n";
+    }
+}
+
+/**
+ * 用戶端程式碼呼叫範本方法來執行演算法。用戶端不需要知道
+ * 它所使用的物件具體是什麼類別，只要它符合抽象類別的介面即可。
+ */
+function clientCode(AbstractClass $class)
+{
+    // ...
+    $class->templateMethod();
+    // ...
+}
+
+echo "Client: 相同的用戶端程式碼可以與不同的子類別一起工作：\n";
+clientCode(new ConcreteClass1());
+echo "\n";
+
+echo "Client: 相同的用戶端程式碼可以與不同的子類別一起工作：\n";
+clientCode(new ConcreteClass2());
+```
+
+#### Output.txt: 執行結果
+
+```text
+Client: 相同的用戶端程式碼可以與不同的子類別一起工作：
+AbstractClass 說：我正在完成大部分的工作。
+ConcreteClass1 說：實作了 RequiredOperations1。
+AbstractClass 說：但我允許子類別重寫某些步驟。
+ConcreteClass1 說：實作了 RequiredOperation2。
+AbstractClass 說：無論如何，我都在做大部分的工作。
+
+Client: 相同的用戶端程式碼可以與不同的子類別一起工作：
+AbstractClass 說：我正在完成大部分的工作。
+ConcreteClass2 說：實作了 RequiredOperations1。
+AbstractClass 說：但我允許子類別重寫某些步驟。
+ConcreteClass2 說：重寫了 Hook1。
+ConcreteClass2 說：實作了 RequiredOperation2。
+AbstractClass 說：無論如何，我都在做大部分的工作。
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+from abc import ABC, abstractmethod
+
+
+class AbstractClass(ABC):
+    """
+    抽象類別 (Abstract Class)。
+    """
+
+    def template_method(self) -> None:
+        """
+        範本方法定義了演算法的骨架。
+        """
+
+        self.base_operation1()
+        self.required_operations1()
+        self.base_operation2()
+        self.hook1()
+        self.required_operations2()
+        self.base_operation3()
+        self.hook2()
+
+    def base_operation1(self) -> None:
+        print("AbstractClass 說：我正在完成大部分的工作。")
+
+    def base_operation2(self) -> None:
+        print("AbstractClass 說：但我允許子類別重寫某些步驟。")
+
+    def base_operation3(self) -> None:
+        print("AbstractClass 說：無論如何，我都在做大部分的工作。")
+
+    @abstractmethod
+    def required_operations1(self) -> None:
+        pass
+
+    @abstractmethod
+    def required_operations2(self) -> None:
+        pass
+
+    def hook1(self) -> None:
+        pass
+
+    def hook2(self) -> None:
+        pass
+
+
+class ConcreteClass1(AbstractClass):
+    def required_operations1(self) -> None:
+        print("ConcreteClass1 說：實作了 RequiredOperations1。")
+
+    def required_operations2(self) -> None:
+        print("ConcreteClass1 說：實作了 RequiredOperations2。")
+
+
+class ConcreteClass2(AbstractClass):
+    def required_operations1(self) -> None:
+        print("ConcreteClass2 說：實作了 RequiredOperations1。")
+
+    def required_operations2(self) -> None:
+        print("ConcreteClass2 說：實作了 RequiredOperations2。")
+
+    def hook1(self) -> None:
+        print("ConcreteClass2 說：重寫了 Hook1。")
+
+
+def client_code(abstract_class: AbstractClass) -> None:
+    abstract_class.template_method()
+
+
+if __name__ == "__main__":
+    print("Client: 相同的用戶端程式碼可以與不同的子類別一起工作：")
+    client_code(ConcreteClass1())
+    print("")
+
+    print("Client: 相同的用戶端程式碼可以與不同的子類別一起工作：")
+    client_code(ConcreteClass2())
+```
+
+#### Output.txt: 執行結果
+
+```text
+Client: 相同的用戶端程式碼可以與不同的子類別一起工作：
+AbstractClass 說：我正在完成大部分的工作。
+ConcreteClass1 說：實作了 RequiredOperations1。
+AbstractClass 說：但我允許子類別重寫某些步驟。
+ConcreteClass1 說：實作了 RequiredOperation2。
+AbstractClass 說：無論如何，我都在做大部分的工作。
+
+Client: 相同的用戶端程式碼可以與不同的子類別一起工作：
+AbstractClass 說：我正在完成大部分的工作。
+ConcreteClass2 說：實作了 RequiredOperations1。
+AbstractClass 說：但我允許子類別重寫某些步驟。
+ConcreteClass2 說：重寫了 Hook1。
+ConcreteClass2 說：實作了 RequiredOperation2。
+AbstractClass 說：無論如何，我都在做大部分的工作。
+```

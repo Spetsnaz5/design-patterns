@@ -157,3 +157,188 @@ $info = $aProxy->getVideoInfo(1);
 *   **適配器 (Adapter)** 能為被封裝物件提供不同的介面，**代理**能為物件提供相同的介面，**裝飾 (Decorator)** 則能為物件提供加強的介面。
 *   **外觀模式 (Facade)** 與代理的相似之處在於它們都快取了一個複雜實體並自行對其進行初始化。但與代理不同，外觀僅能提供簡化的介面。
 *   **裝飾**與**代理**有著相似的結構，但是目的不同。兩者都是基於組合原則，其中一個物件將部分工作委派給另一個物件。但是，代理通常自行管理其服務物件的生命週期，而裝飾的組合則始終由用戶端控制。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\Proxy\Conceptual;
+
+/**
+ * 服務介面 (Subject) 宣告了實體服務和代理的共通操作。
+ * 只要用戶端透過此介面與實體服務互動，你就可以將代理傳遞給它。
+ */
+interface Subject
+{
+    public function request(): void;
+}
+
+/**
+ * 實體服務 (Real Subject) 包含一些核心業務邏輯。
+ * 代理可以封裝此服務，並在其前後執行一些額外操作。
+ */
+class RealSubject implements Subject
+{
+    public function request(): void
+    {
+        echo "RealSubject: 處理請求。\n";
+    }
+}
+
+/**
+ * 代理 (Proxy) 具有與實體服務相同的介面。
+ */
+class Proxy implements Subject
+{
+    /**
+     * @var RealSubject
+     */
+    private $realSubject;
+
+    /**
+     * 代理維護一個指向實體服務物件的引用。它可以是延遲初始化的。
+     */
+    public function __construct(RealSubject $realSubject)
+    {
+        $this->realSubject = $realSubject;
+    }
+
+    /**
+     * 代理模式最常見的用途包括延遲初始化、記錄日誌、存取控制、快取等。
+     */
+    public function request(): void
+    {
+        if ($this->checkAccess()) {
+            $this->realSubject->request();
+            $this->logAccess();
+        }
+    }
+
+    private function checkAccess(): bool
+    {
+        echo "Proxy: 在發送實體請求前檢查權限。\n";
+
+        return true;
+    }
+
+    private function logAccess(): void
+    {
+        echo "Proxy: 記錄請求日誌。\n";
+    }
+}
+
+/**
+ * 用戶端程式碼。
+ */
+function clientCode(Subject $subject)
+{
+    // ...
+    $subject->request();
+    // ...
+}
+
+echo "Client: 透過實體服務執行請求：\n";
+$realSubject = new RealSubject();
+clientCode($realSubject);
+
+echo "\n";
+
+echo "Client: 透過代理執行相同請求：\n";
+$proxy = new Proxy($realSubject);
+clientCode($proxy);
+```
+
+#### Output.txt: 執行結果
+
+```text
+Client: 透過實體服務執行請求：
+RealSubject: 處理請求。
+
+Client: 透過代理執行相同請求：
+Proxy: 在發送實體請求前檢查權限。
+RealSubject: 處理請求。
+Proxy: 記錄請求日誌。
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+from abc import ABC, abstractmethod
+
+
+class Subject(ABC):
+    """
+    服務介面 (Subject) 宣告了實體服務和代理的共通操作。
+    """
+
+    @abstractmethod
+    def request(self) -> None:
+        pass
+
+
+class RealSubject(Subject):
+    """
+    實體服務 (Real Subject) 包含一些核心業務邏輯。
+    """
+
+    def request(self) -> None:
+        print("RealSubject: 處理請求。")
+
+
+class Proxy(Subject):
+    """
+    代理 (Proxy) 具有與實體服務相同的介面。
+    """
+
+    def __init__(self, real_subject: RealSubject) -> None:
+        self._real_subject = real_subject
+
+    def request(self) -> None:
+        if self.check_access():
+            self._real_subject.request()
+            self.log_access()
+
+    def check_access(self) -> bool:
+        print("Proxy: 在發送實體請求前檢查權限。")
+        return True
+
+    def log_access(self) -> None:
+        print("Proxy: 記錄請求日誌。", end="")
+
+
+def client_code(subject: Subject) -> None:
+    subject.request()
+
+
+if __name__ == "__main__":
+    print("Client: 透過實體服務執行請求：")
+    real_subject = RealSubject()
+    client_code(real_subject)
+
+    print("\n")
+
+    print("Client: 透過代理執行相同請求：")
+    proxy = Proxy(real_subject)
+    client_code(proxy)
+```
+
+#### Output.txt: 執行結果
+
+```text
+Client: 透過實體服務執行請求：
+RealSubject: 處理請求。
+
+Client: 透過代理執行相同請求：
+Proxy: 在發送實體請求前檢查權限。
+RealSubject: 處理請求。
+Proxy: 記錄請求日誌。
+```

@@ -215,3 +215,194 @@ $remote->mute();
 *   **橋接**、**狀態模式 (State)**、**策略模式 (Strategy)**（在某種程度上還包括**適配器**）模式的結構非常相似。最後，它們都是基於組合模式的。但是，它們在解決不同的問題。
 *   你可以將**抽象工廠 (Abstract Factory)** 與**橋接**結合使用。如果抽象部分僅能與特定實作部分協作，則可以使用抽象工廠來封裝這些關係。
 *   你可以結合使用**生成器 (Builder)** 和**橋接**：主管類別充當抽象部分，而不同的生成器充當實作部分。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\Bridge\Conceptual;
+
+/**
+ * 抽象部分 (Abstraction) 定義了「控制」部分的介面。
+ * 它維護了一個對實作部分 (Implementation) 物件的引用，
+ * 並將所有實際工作委派給該物件。
+ */
+class Abstraction
+{
+    /**
+     * @var Implementation
+     */
+    protected $implementation;
+
+    public function __construct(Implementation $implementation)
+    {
+        $this->implementation = $implementation;
+    }
+
+    public function operation(): string
+    {
+        return "Abstraction: 基礎操作與：\n" .
+            $this->implementation->operationImplementation();
+    }
+}
+
+/**
+ * 你可以擴展抽象部分，而無需改變實作類別。
+ */
+class ExtendedAbstraction extends Abstraction
+{
+    public function operation(): string
+    {
+        return "ExtendedAbstraction: 擴展操作與：\n" .
+            $this->implementation->operationImplementation();
+    }
+}
+
+/**
+ * 實作部分 (Implementation) 為所有實作類別宣告通用介面。
+ * 它不一定要與抽象部分的介面相匹配。
+ */
+interface Implementation
+{
+    public function operationImplementation(): string;
+}
+
+/**
+ * 具體實作 (Concrete Implementations) 實作實作部分介面。
+ */
+class ConcreteImplementationA implements Implementation
+{
+    public function operationImplementation(): string
+    {
+        return "ConcreteImplementationA: 平台 A 上的結果。\n";
+    }
+}
+
+class ConcreteImplementationB implements Implementation
+{
+    public function operationImplementation(): string
+    {
+        return "ConcreteImplementationB: 平台 B 上的結果。\n";
+    }
+}
+
+/**
+ * 除了初始化階段，客戶端程式碼僅應依賴於抽象類別。
+ */
+function clientCode(Abstraction $abstraction)
+{
+    echo $abstraction->operation();
+}
+
+/**
+ * 用戶端程式碼可以與任何預先配置好的抽象-實作組合一起工作。
+ */
+$implementation = new ConcreteImplementationA();
+$abstraction = new Abstraction($implementation);
+clientCode($abstraction);
+
+echo "\n";
+
+$implementation = new ConcreteImplementationB();
+$abstraction = new ExtendedAbstraction($implementation);
+clientCode($abstraction);
+```
+
+#### Output.txt: 執行結果
+
+```text
+Abstraction: 基礎操作與：
+ConcreteImplementationA: 平台 A 上的結果。
+
+ExtendedAbstraction: 擴展操作與：
+ConcreteImplementationB: 平台 B 上的結果。
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+from __future__ import annotations
+from abc import ABC, abstractmethod
+
+
+class Abstraction:
+    """
+    抽象部分 (Abstraction) 定義了「控制」部分的介面。
+    """
+
+    def __init__(self, implementation: Implementation) -> None:
+        self.implementation = implementation
+
+    def operation(self) -> str:
+        return (f"Abstraction: 基礎操作與：\n"
+                f"{self.implementation.operation_implementation()}")
+
+
+class ExtendedAbstraction(Abstraction):
+    """
+    你可以擴展抽象部分，而無需改變實作類別。
+    """
+
+    def operation(self) -> str:
+        return (f"ExtendedAbstraction: 擴展操作與：\n"
+                f"{self.implementation.operation_implementation()}")
+
+
+class Implementation(ABC):
+    """
+    實作部分 (Implementation) 為所有實作類別宣告通用介面。
+    """
+
+    @abstractmethod
+    def operation_implementation(self) -> str:
+        pass
+
+
+class ConcreteImplementationA(Implementation):
+    def operation_implementation(self) -> str:
+        return "ConcreteImplementationA: 平台 A 上的結果。"
+
+
+class ConcreteImplementationB(Implementation):
+    def operation_implementation(self) -> str:
+        return "ConcreteImplementationB: 平台 B 上的結果。"
+
+
+def client_code(abstraction: Abstraction) -> None:
+    """
+    除了初始化階段，客戶端程式碼僅應依賴於抽象類別。
+    """
+
+    print(abstraction.operation(), end="")
+
+
+if __name__ == "__main__":
+    implementation = ConcreteImplementationA()
+    abstraction = Abstraction(implementation)
+    client_code(abstraction)
+
+    print("\n")
+
+    implementation = ConcreteImplementationB()
+    abstraction = ExtendedAbstraction(implementation)
+    client_code(abstraction)
+```
+
+#### Output.txt: 執行結果
+
+```text
+Abstraction: 基礎操作與：
+ConcreteImplementationA: 平台 A 上的結果。
+
+ExtendedAbstraction: 擴展操作與：
+ConcreteImplementationB: 平台 B 上的結果。
+```

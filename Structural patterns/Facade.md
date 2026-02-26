@@ -124,3 +124,184 @@ $mp4 = $converter->convert("funny-cats-video.ogg", "mp4");
 *   **外觀**與**抽象工廠 (Abstract Factory)** 的區別在於：外觀物件提供了一個簡化的介面來存取複雜子系統，而抽象工廠則專注於創建物件。
 *   **外觀**類別通常可以轉換為**單例模式 (Singleton)**，因為在大多數情況下，單個外觀物件就足夠了。
 *   **外觀**與**代理模式 (Proxy)** 的相似之處在於它們都緩存了一個複雜實體並自行對其進行初始化。但與代理不同，外觀僅能提供簡化的介面。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\Facade\Conceptual;
+
+/**
+ * 外觀 (Facade) 類別為一個或多個子系統的複雜邏輯提供了一個簡單介面。
+ */
+class Facade
+{
+    protected $subsystem1;
+    protected $subsystem2;
+
+    /**
+     * 根據應用程式的需求，你可以為外觀提供現有的子系統物件，
+     * 或者讓外觀自行建立它們。
+     */
+    public function __construct(
+        Subsystem1 $subsystem1 = null,
+        Subsystem2 $subsystem2 = null
+    ) {
+        $this->subsystem1 = $subsystem1 ?: new Subsystem1();
+        $this->subsystem2 = $subsystem2 ?: new Subsystem2();
+    }
+
+    /**
+     * 外觀的方法方便捷徑，可以存取子系統的複雜功能。
+     */
+    public function operation(): string
+    {
+        $result = "Facade 初始化子系統：\n";
+        $result .= $this->subsystem1->operation1();
+        $result .= $this->subsystem2->operation1();
+        $result .= "Facade 指令子系統執行動作：\n";
+        $result .= $this->subsystem1->operationN();
+        $result .= $this->subsystem2->operationZ();
+
+        return $result;
+    }
+}
+
+/**
+ * 子系統 (Subsystems) 可以直接接受外觀或用戶端的請求。
+ */
+class Subsystem1
+{
+    public function operation1(): string
+    {
+        return "Subsystem1: 準備就緒！\n";
+    }
+
+    // ...
+
+    public function operationN(): string
+    {
+        return "Subsystem1: 開始執行！\n";
+    }
+}
+
+/**
+ * 有些外觀可以同時處理多個子系統。
+ */
+class Subsystem2
+{
+    public function operation1(): string
+    {
+        return "Subsystem2: 準備就緒！\n";
+    }
+
+    // ...
+
+    public function operationZ(): string
+    {
+        return "Subsystem2: 點火！\n";
+    }
+}
+
+/**
+ * 用戶端程式碼。
+ */
+function clientCode(Facade $facade)
+{
+    // ...
+    echo $facade->operation();
+    // ...
+}
+
+/**
+ * 用戶端程式碼可能已經建立了一些子系統物件。
+ */
+$subsystem1 = new Subsystem1();
+$subsystem2 = new Subsystem2();
+$facade = new Facade($subsystem1, $subsystem2);
+clientCode($facade);
+```
+
+#### Output.txt: 執行結果
+
+```text
+Facade 初始化子系統：
+Subsystem1: 準備就緒！
+Subsystem2: 準備就緒！
+Facade 指令子系統執行動作：
+Subsystem1: 開始執行！
+Subsystem2: 點火！
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+from __future__ import annotations
+
+
+class Facade:
+    """
+    外觀 (Facade) 類別。
+    """
+
+    def __init__(self, subsystem1: Subsystem1, subsystem2: Subsystem2) -> None:
+        self._subsystem1 = subsystem1 or Subsystem1()
+        self._subsystem2 = subsystem2 or Subsystem2()
+
+    def operation(self) -> str:
+        results = []
+        results.append("Facade 初始化子系統：")
+        results.append(self._subsystem1.operation1())
+        results.append(self._subsystem2.operation1())
+        results.append("Facade 指令子系統執行動作：")
+        results.append(self._subsystem1.operation_n())
+        results.append(self._subsystem2.operation_z())
+        return "\n".join(results)
+
+
+class Subsystem1:
+    def operation1(self) -> str:
+        return "Subsystem1: 準備就緒！"
+
+    def operation_n(self) -> str:
+        return "Subsystem1: 開始執行！"
+
+
+class Subsystem2:
+    def operation1(self) -> str:
+        return "Subsystem2: 準備就緒！"
+
+    def operation_z(self) -> str:
+        return "Subsystem2: 點火！"
+
+
+def client_code(facade: Facade) -> None:
+    print(facade.operation(), end="")
+
+
+if __name__ == "__main__":
+    subsystem1 = Subsystem1()
+    subsystem2 = Subsystem2()
+    facade = Facade(subsystem1, subsystem2)
+    client_code(facade)
+```
+
+#### Output.txt: 執行結果
+
+```text
+Facade 初始化子系統：
+Subsystem1: 準備就緒！
+Subsystem2: 準備就緒！
+Facade 指令子系統執行動作：
+Subsystem1: 開始執行！
+Subsystem2: 點火！
+```

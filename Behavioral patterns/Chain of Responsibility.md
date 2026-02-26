@@ -172,3 +172,266 @@ foreach (["Nut", "Banana", "MeatBall", "Coffee"] as $food) {
 *   **責任鏈**通常與**組合模式 (Composite)** 結合使用。在這種情況下，葉元件接收到請求後，可能會將其沿著包含它的容器鏈一直傳遞到樹的根部。
 *   **責任鏈**、**命令模式 (Command)**、**中介者模式 (Mediator)** 和**觀察者模式 (Observer)** 用於處理請求發送者和接收者之間的不同連接方式。
 *   **責任鏈**的管理者可以獨立執行操作，而**裝飾模式 (Decorator)** 則是在基礎行為上疊加行為。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\ChainOfResponsibility\Conceptual;
+
+/**
+ * 處理者介面 (Handler Interface) 宣告了一個用於建立處理者鏈的方法。
+ * 它還宣告了一個執行請求的方法。
+ */
+interface Handler
+{
+    public function setNext(Handler $handler): Handler;
+
+    public function handle(string $request): ?string;
+}
+
+/**
+ * 預設處理行為可以在基礎處理者類別 (Base Handler) 中實作。
+ */
+abstract class AbstractHandler implements Handler
+{
+    /**
+     * @var Handler
+     */
+    private $nextHandler;
+
+    public function setNext(Handler $handler): Handler
+    {
+        $this->nextHandler = $handler;
+
+        return $handler;
+    }
+
+    public function handle(string $request): ?string
+    {
+        if ($this->nextHandler) {
+            return $this->nextHandler->handle($request);
+        }
+
+        return null;
+    }
+}
+
+/**
+ * 具體處理者 (Concrete Handlers) 處理它們負責的請求。
+ */
+class MonkeyHandler extends AbstractHandler
+{
+    public function handle(string $request): ?string
+    {
+        if ($request === "Banana") {
+            return "Monkey: 我要吃 " . $request . "。\n";
+        } else {
+            return parent::handle($request);
+        }
+    }
+}
+
+class SquirrelHandler extends AbstractHandler
+{
+    public function handle(string $request): ?string
+    {
+        if ($request === "Nut") {
+            return "Squirrel: 我要吃 " . $request . "。\n";
+        } else {
+            return parent::handle($request);
+        }
+    }
+}
+
+class DogHandler extends AbstractHandler
+{
+    public function handle(string $request): ?string
+    {
+        if ($request === "MeatBall") {
+            return "Dog: 我要吃 " . $request . "。\n";
+        } else {
+            return parent::handle($request);
+        }
+    }
+}
+
+/**
+ * 用戶端程式碼通常用於處理單個處理者。在大多數情況下，
+ * 它甚至不知道處理者是一個鏈。
+ */
+function clientCode(Handler $handler)
+{
+    foreach (["Nut", "Banana", "Cup of coffee"] as $food) {
+        echo "Client: 誰想吃 " . $food . "？\n";
+        $result = $handler->handle($food);
+        if ($result) {
+            echo "  " . $result;
+        } else {
+            echo "  " . $food . " 沒人要吃。\n";
+        }
+    }
+}
+
+/**
+ * 用戶端可以組裝鏈。
+ */
+$monkey = new MonkeyHandler();
+$squirrel = new SquirrelHandler();
+$dog = new DogHandler();
+
+$monkey->setNext($squirrel)->setNext($dog);
+
+/**
+ * 用戶端應能將請求發送給鏈中的任何處理者，而不僅僅是第一個。
+ */
+echo "Chain: Monkey > Squirrel > Dog\n\n";
+clientCode($monkey);
+echo "\n";
+
+echo "Subchain: Squirrel > Dog\n\n";
+clientCode($squirrel);
+```
+
+#### Output.txt: 執行結果
+
+```text
+Chain: Monkey > Squirrel > Dog
+
+Client: 誰想吃 Nut？
+  Squirrel: 我要吃 Nut。
+Client: 誰想吃 Banana？
+  Monkey: 我要吃 Banana。
+Client: 誰想吃 Cup of coffee？
+  Cup of coffee 沒人要吃。
+
+Subchain: Squirrel > Dog
+
+Client: 誰想吃 Nut？
+  Squirrel: 我要吃 Nut。
+Client: 誰想吃 Banana？
+  Banana 沒人要吃。
+Client: 誰想吃 Cup of coffee？
+  Cup of coffee 沒人要吃。
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+from __future__ import annotations
+from abc import ABC, abstractmethod
+from typing import Any, Optional
+
+
+class Handler(ABC):
+    """
+    處理者介面 (Handler Interface)。
+    """
+
+    @abstractmethod
+    def set_next(self, handler: Handler) -> Handler:
+        pass
+
+    @abstractmethod
+    def handle(self, request) -> Optional[str]:
+        pass
+
+
+class AbstractHandler(Handler):
+    """
+    預設處理行為。
+    """
+
+    _next_handler: Handler = None
+
+    def set_next(self, handler: Handler) -> Handler:
+        self._next_handler = handler
+        return handler
+
+    @abstractmethod
+    def handle(self, request: Any) -> str:
+        if self._next_handler:
+            return self._next_handler.handle(request)
+
+        return None
+
+
+class MonkeyHandler(AbstractHandler):
+    def handle(self, request: Any) -> str:
+        if request == "Banana":
+            return f"Monkey: 我要吃 {request}。"
+        else:
+            return super().handle(request)
+
+
+class SquirrelHandler(AbstractHandler):
+    def handle(self, request: Any) -> str:
+        if request == "Nut":
+            return f"Squirrel: 我要吃 {request}。"
+        else:
+            return super().handle(request)
+
+
+class DogHandler(AbstractHandler):
+    def handle(self, request: Any) -> str:
+        if request == "MeatBall":
+            return f"Dog: 我要吃 {request}。"
+        else:
+            return super().handle(request)
+
+
+def client_code(handler: Handler) -> None:
+    for food in ["Nut", "Banana", "Cup of coffee"]:
+        print(f"\nClient: 誰想吃 {food}？")
+        result = handler.handle(food)
+        if result:
+            print(f"  {result}", end="")
+        else:
+            print(f"  {food} 沒人要吃。", end="")
+
+
+if __name__ == "__main__":
+    monkey = MonkeyHandler()
+    squirrel = SquirrelHandler()
+    dog = DogHandler()
+
+    monkey.set_next(squirrel).set_next(dog)
+
+    print("Chain: Monkey > Squirrel > Dog")
+    client_code(monkey)
+    print("\n")
+
+    print("Subchain: Squirrel > Dog")
+    client_code(squirrel)
+```
+
+#### Output.txt: 執行結果
+
+```text
+Chain: Monkey > Squirrel > Dog
+
+Client: 誰想吃 Nut？
+  Squirrel: 我要吃 Nut。
+Client: 誰想吃 Banana？
+  Monkey: 我要吃 Banana。
+Client: 誰想吃 Cup of coffee？
+  Cup of coffee 沒人要吃。
+
+Subchain: Squirrel > Dog
+
+Client: 誰想吃 Nut？
+  Squirrel: 我要吃 Nut。
+Client: 誰想吃 Banana？
+  Banana 沒人要吃。
+Client: 誰想吃 Cup of coffee？
+  Cup of coffee 沒人要吃。
+```

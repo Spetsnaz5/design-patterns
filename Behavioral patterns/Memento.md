@@ -147,3 +147,358 @@ class Command
 *   你可以將**命令模式 (Command)** 與**備忘錄**結合使用。命令負責執行操作，而備忘錄則負責儲存該操作之前的狀態快照。
 *   你可以將**疊代器 (Iterator)** 與**備忘錄**結合使用，以擷取當前遍歷狀態，並在需要時進行回退。
 *   有時**原型模式 (Prototype)** 可以作為備忘錄的簡化替代方案。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\Memento\Conceptual;
+
+/**
+ * 原發器 (Originator) 持有一些重要的狀態，這些狀態可能會隨時間改變。
+ * 它還定義了一個方法，用於在備忘錄中保存狀態，以及另一個方法用於恢復狀態。
+ */
+class Originator
+{
+    /**
+     * @var string 為簡便起見，原發器的狀態儲存在單個變數中。
+     */
+    private $state;
+
+    public function __construct(string $state)
+    {
+        $this->state = $state;
+        echo "Originator: 我的初始狀態是：{$this->state}\n";
+    }
+
+    /**
+     * 原發器的業務邏輯可能會影響其內部狀態。
+     */
+    public function doSomething(): void
+    {
+        echo "Originator: 我正在做重要的事情。\n";
+        $this->state = $this->generateRandomString(30);
+        echo "Originator: 我的狀態已更改為：{$this->state}\n";
+    }
+
+    private function generateRandomString(int $length = 10): string
+    {
+        $characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $charactersLength = strlen($characters);
+        $randomString = '';
+        for ($i = 0; $i < $length; $i++) {
+            $randomString .= $characters[rand(0, $charactersLength - 1)];
+        }
+
+        return $randomString;
+    }
+
+    /**
+     * 在備忘錄中儲存當前狀態。
+     */
+    public function save(): Memento
+    {
+        return new ConcreteMemento($this->state);
+    }
+
+    /**
+     * 從備忘錄物件中恢復原發器的狀態。
+     */
+    public function restore(Memento $memento): void
+    {
+        $this->state = $memento->getState();
+        echo "Originator: 我的狀態已恢復為：{$this->state}\n";
+    }
+}
+
+/**
+ * 備忘錄 (Memento) 介面提供了一種檢索備忘錄中繼資料（如建立日期或名稱）的方法。
+ * 但是，它不向負責人暴露原發器的狀態。
+ */
+interface Memento
+{
+    public function getName(): string;
+
+    public function getDate(): string;
+
+    public function getState(): string;
+}
+
+/**
+ * 具體備忘錄 (Concrete Memento) 包含儲存原發器狀態的基礎架構。
+ */
+class ConcreteMemento implements Memento
+{
+    private $state;
+
+    private $date;
+
+    public function __construct(string $state)
+    {
+        $this->state = $state;
+        $this->date = date('Y-m-d H:i:s');
+    }
+
+    /**
+     * 原發器在恢復狀態時使用此方法。
+     */
+    public function getState(): string
+    {
+        return $this->state;
+    }
+
+    /**
+     * 負責人使用此方法來顯示中繼資料。
+     */
+    public function getName(): string
+    {
+        return $this->date . " / (" . substr($this->state, 0, 9) . "...)";
+    }
+
+    public function getDate(): string
+    {
+        return $this->date;
+    }
+}
+
+/**
+ * 負責人 (Caretaker) 不依賴於具體備忘錄類別。因此，它無法存取備忘錄中儲存的原發器狀態。
+ * 它透過基礎備忘錄介面與所有備忘錄互動。
+ */
+class Caretaker
+{
+    /**
+     * @var Memento[]
+     */
+    private $mementos = [];
+
+    /**
+     * @var Originator
+     */
+    private $originator;
+
+    public function __construct(Originator $originator)
+    {
+        $this->originator = $originator;
+    }
+
+    public function backup(): void
+    {
+        echo "\nCaretaker: 正在儲存 Originator 的狀態...\n";
+        $this->mementos[] = $this->originator->save();
+    }
+
+    public function undo(): void
+    {
+        if (!count($this->mementos)) {
+            return;
+        }
+
+        $memento = array_pop($this->mementos);
+
+        echo "Caretaker: 正在恢復狀態為：" . $memento->getName() . "\n";
+        try {
+            $this->originator->restore($memento);
+        } catch (\Exception $e) {
+            $this->undo();
+        }
+    }
+
+    public function showHistory(): void
+    {
+        echo "Caretaker: 這是備忘錄列表：\n";
+        foreach ($this->mementos as $memento) {
+            echo $memento->getName() . "\n";
+        }
+    }
+}
+
+/**
+ * 用戶端程式碼。
+ */
+$originator = new Originator("Super-duper-super-puper-ale-pale.");
+$caretaker = new Caretaker($originator);
+
+$caretaker->backup();
+$originator->doSomething();
+
+$caretaker->backup();
+$originator->doSomething();
+
+$caretaker->backup();
+$originator->doSomething();
+
+echo "\n";
+$caretaker->showHistory();
+
+echo "\nClient: 現在，讓我們回退！\n";
+$caretaker->undo();
+
+echo "\nClient: 再回退一次！\n";
+$caretaker->undo();
+```
+
+#### Output.txt: 執行結果
+
+```text
+Originator: 我的初始狀態是：Super-duper-super-puper-ale-pale.
+
+Caretaker: 正在儲存 Originator 的狀態...
+Originator: 我正在做重要的事情。
+Originator: 我的狀態已更改為：...
+
+Caretaker: 正在儲存 Originator 的狀態...
+Originator: 我正在做重要的事情。
+Originator: 我的狀態已更改為：...
+
+Caretaker: 這是備忘錄列表：
+...
+
+Client: 現在，讓我們回退！
+Caretaker: 正在恢復狀態為：...
+Originator: 我的狀態已恢復為：...
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+from __future__ import annotations
+from datetime import datetime
+from random import sample
+from string import ascii_letters, digits
+
+
+class Originator():
+    """
+    原發器 (Originator)。
+    """
+
+    _state = None
+
+    def __init__(self, state: str) -> None:
+        self._state = state
+        print(f"Originator: 我的初始狀態是：{self._state}")
+
+    def do_something(self) -> None:
+        print("Originator: 我正在做重要的事情。")
+        self._state = self._generate_random_string(30)
+        print(f"Originator: 我的狀態已更改為：{self._state}")
+
+    def _generate_random_string(self, length: int = 10) -> str:
+        return "".join(sample(ascii_letters + digits, length))
+
+    def save(self) -> Memento:
+        return ConcreteMemento(self._state)
+
+    def restore(self, memento: Memento) -> None:
+        self._state = memento.get_state()
+        print(f"Originator: 我的狀態已恢復為：{self._state}")
+
+
+class Memento(ABC):
+    """
+    備忘錄 (Memento) 介面。
+    """
+
+    @abstractmethod
+    def get_name(self) -> str:
+        pass
+
+    @abstractmethod
+    def get_date(self) -> str:
+        pass
+
+
+class ConcreteMemento(Memento):
+    def __init__(self, state: str) -> None:
+        self._state = state
+        self._date = str(datetime.now())[:19]
+
+    def get_state(self) -> str:
+        return self._state
+
+    def get_name(self) -> str:
+        return f"{self._date} / ({self._state[0:9]}...)"
+
+    def get_date(self) -> str:
+        return self._date
+
+
+class Caretaker():
+    """
+    負責人 (Caretaker)。
+    """
+
+    def __init__(self, originator: Originator) -> None:
+        self._mementos = []
+        self._originator = originator
+
+    def backup(self) -> None:
+        print("\nCaretaker: 正在儲存 Originator 的狀態...")
+        self._mementos.append(self._originator.save())
+
+    def undo(self) -> None:
+        if not len(self._mementos):
+            return
+
+        memento = self._mementos.pop()
+        print(f"Caretaker: 正在恢復狀態為：{memento.get_name()}")
+        try:
+            self._originator.restore(memento)
+        except Exception:
+            self.undo()
+
+    def show_history(self) -> None:
+        print("Caretaker: 這是備忘錄列表：")
+        for memento in self._mementos:
+            print(memento.get_name())
+
+
+if __name__ == "__main__":
+    originator = Originator("Super-duper-super-puper-ale-pale.")
+    caretaker = Caretaker(originator)
+
+    caretaker.backup()
+    originator.do_something()
+
+    caretaker.backup()
+    originator.do_something()
+
+    caretaker.backup()
+    originator.do_something()
+
+    print()
+    caretaker.show_history()
+
+    print("\nClient: 現在，讓我們回退！")
+    caretaker.undo()
+
+    print("\nClient: 再回退一次！")
+    caretaker.undo()
+```
+
+#### Output.txt: 執行結果
+
+```text
+Originator: 我的初始狀態是：Super-duper-super-puper-ale-pale.
+
+Caretaker: 正在儲存 Originator 的狀態...
+Originator: 我正在做重要的事情。
+Originator: 我的狀態已更改為：...
+
+Caretaker: 這是備忘錄列表：
+...
+
+Client: 現在，讓我們回退！
+Caretaker: 正在恢復狀態為：...
+Originator: 我的狀態已恢復為：...
+```

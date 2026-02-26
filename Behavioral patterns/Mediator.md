@@ -163,3 +163,244 @@ class Checkbox extends BaseComponent
 *   **責任鏈**、**命令**、**中介者**和**觀察者**用於處理請求發送者和接收者之間的不同連接方式。
 *   **中介者**和**觀察者模式 (Observer)** 的區別往往很模糊。在中介者模式中，中介者物件封裝了多個物件之間的互動；而在觀察者模式中，目標物件僅僅是將通知發送給它的觀察者。
 *   你可以使用**外觀模式 (Facade)** 來簡化對複雜子系統的存取，而**中介者**則是在子系統內部的物件之間建立通訊。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\Mediator\Conceptual;
+
+/**
+ * 中介者 (Mediator) 介面宣告了一個由元件用來通知中介者各種事件的方法。
+ * 中介者可以對這些事件做出反應，並將執行任務委派給其他元件。
+ */
+interface Mediator
+{
+    public function notify(object $sender, string $event): void;
+}
+
+/**
+ * 具體中介者 (Concrete Mediators) 透過協調多個元件來實作協作行為。
+ */
+class ConcreteMediator implements Mediator
+{
+    private $component1;
+    private $component2;
+
+    public function __construct(Component1 $c1, Component2 $c2)
+    {
+        $this->component1 = $c1;
+        $this->component1->setMediator($this);
+        $this->component2 = $c2;
+        $this->component2->setMediator($this);
+    }
+
+    public function notify(object $sender, string $event): void
+    {
+        if ($event === "A") {
+            echo "Mediator 對 A 做出反應並觸發以下操作：\n";
+            $this->component2->doC();
+        }
+
+        if ($event === "D") {
+            echo "Mediator 對 D 做出反應並觸發以下操作：\n";
+            $this->component1->doB();
+            $this->component2->doC();
+        }
+    }
+}
+
+/**
+ * 基礎元件 (Base Component) 提供在中介者物件內部儲存中介者實例的基本功能。
+ */
+class BaseComponent
+{
+    protected $mediator;
+
+    public function __construct(Mediator $mediator = null)
+    {
+        $this->mediator = $mediator;
+    }
+
+    public function setMediator(Mediator $mediator): void
+    {
+        $this->mediator = $mediator;
+    }
+}
+
+/**
+ * 具體元件 (Concrete Components) 實作各種功能。
+ * 它們不依賴於其他元件，也不依賴於任何具體的中介者類別。
+ */
+class Component1 extends BaseComponent
+{
+    public function doA(): void
+    {
+        echo "Component 1 執行 A。\n";
+        $this->mediator->notify($this, "A");
+    }
+
+    public function doB(): void
+    {
+        echo "Component 1 執行 B。\n";
+        $this->mediator->notify($this, "B");
+    }
+}
+
+class Component2 extends BaseComponent
+{
+    public function doC(): void
+    {
+        echo "Component 2 執行 C。\n";
+        $this->mediator->notify($this, "C");
+    }
+
+    public function doD(): void
+    {
+        echo "Component 2 執行 D。\n";
+        $this->mediator->notify($this, "D");
+    }
+}
+
+/**
+ * 用戶端程式碼。
+ */
+$c1 = new Component1();
+$c2 = new Component2();
+$mediator = new ConcreteMediator($c1, $c2);
+
+echo "Client 觸發操作 A：\n";
+$c1->doA();
+
+echo "\n";
+echo "Client 觸發操作 D：\n";
+$c2->doD();
+```
+
+#### Output.txt: 執行結果
+
+```text
+Client 觸發操作 A：
+Component 1 執行 A。
+Mediator 對 A 做出反應並觸發以下操作：
+Component 2 執行 C。
+
+Client 觸發操作 D：
+Component 2 執行 D。
+Mediator 對 D 做出反應並觸發以下操作：
+Component 1 執行 B。
+Component 2 執行 C。
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+from __future__ import annotations
+from abc import ABC
+
+
+class Mediator(ABC):
+    """
+    中介者 (Mediator) 介面。
+    """
+
+    def notify(self, sender: object, event: str) -> None:
+        pass
+
+
+class ConcreteMediator(Mediator):
+    """
+    具體中介者 (Concrete Mediators)。
+    """
+
+    def __init__(self, component1: Component1, component2: Component2) -> None:
+        self._component1 = component1
+        self._component1.mediator = self
+        self._component2 = component2
+        self._component2.mediator = self
+
+    def notify(self, sender: object, event: str) -> None:
+        if event == "A":
+            print("Mediator 對 A 做出反應並觸發以下操作：")
+            self._component2.do_c()
+
+        if event == "D":
+            print("Mediator 對 D 做出反應並觸發以下操作：")
+            self._component1.do_b()
+            self._component2.do_c()
+
+
+class BaseComponent:
+    """
+    基礎元件 (Base Component)。
+    """
+
+    def __init__(self, mediator: Mediator = None) -> None:
+        self._mediator = mediator
+
+    @property
+    def mediator(self) -> Mediator:
+        return self._mediator
+
+    @mediator.setter
+    def mediator(self, mediator: Mediator) -> None:
+        self._mediator = mediator
+
+
+class Component1(BaseComponent):
+    def do_a(self) -> None:
+        print("Component 1 執行 A。")
+        self.mediator.notify(self, "A")
+
+    def do_b(self) -> None:
+        print("Component 1 執行 B。")
+        self.mediator.notify(self, "B")
+
+
+class Component2(BaseComponent):
+    def do_c(self) -> None:
+        print("Component 2 執行 C。")
+        self.mediator.notify(self, "C")
+
+    def do_d(self) -> None:
+        print("Component 2 執行 D。")
+        self.mediator.notify(self, "D")
+
+
+if __name__ == "__main__":
+    c1 = Component1()
+    c2 = Component2()
+    mediator = ConcreteMediator(c1, c2)
+
+    print("Client 觸發操作 A：")
+    c1.do_a()
+
+    print("\n")
+
+    print("Client 觸發操作 D：")
+    c2.do_d()
+```
+
+#### Output.txt: 執行結果
+
+```text
+Client 觸發操作 A：
+Component 1 執行 A。
+Mediator 對 A 做出反應並觸發以下操作：
+Component 2 執行 C。
+
+Client 觸發操作 D：
+Component 2 執行 D。
+Mediator 對 D 做出反應並觸發以下操作：
+Component 1 執行 B。
+Component 2 執行 C。
+```

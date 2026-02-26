@@ -147,4 +147,263 @@ class Button
 *   **責任鏈**、**命令**、**中介者**和**觀察者**用於處理請求發送者和接收者之間的不同連接方式。
 *   **責任鏈**可以與**命令**結合使用。在此情況下，你可以將請求封裝為命令物件，並沿著處理者鏈進行發送。
 *   你可以將**命令**與**備忘錄模式 (Memento)** 結合使用。命令負責執行操作，而備忘錄則負責儲存該操作之前的狀態快照。
-*   **命令**和**策略模式 (Strategy)** 看起来很像，但它們的意圖不同。你可以使用命令將任何操作轉換為物件，而策略則通常用於描述完成某件事的不同演算法。
+*   **命令**和**策略模式 (Strategy)** 看起来很像，但它們的意圖不同。你可以使用命令將任何操作轉換為物件，而策略則通常用於描述完成某件事的不同演算法時。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\Command\Conceptual;
+
+/**
+ * 命令介面 (Command Interface) 宣告了一個執行命令的方法。
+ */
+interface Command
+{
+    public function execute(): void;
+}
+
+/**
+ * 簡單命令 (Simple Command) 可以直接實作一些簡單的操作。
+ */
+class SimpleCommand implements Command
+{
+    private $payload;
+
+    public function __construct(string $payload)
+    {
+        $this->payload = $payload;
+    }
+
+    public function execute(): void
+    {
+        echo "SimpleCommand: 顯示簡單資訊 (" . $this->payload . ")\n";
+    }
+}
+
+/**
+ * 複雜命令 (Complex Command) 會將操作委派給接收者 (Receiver) 物件。
+ */
+class ComplexCommand implements Command
+{
+    /**
+     * @var Receiver
+     */
+    private $receiver;
+
+    /**
+     * 命令可以持有其參數所需的狀態。
+     */
+    private $a;
+    private $b;
+
+    public function __construct(Receiver $receiver, string $a, string $b)
+    {
+        $this->receiver = $receiver;
+        $this->a = $a;
+        $this->b = $b;
+    }
+
+    public function execute(): void
+    {
+        echo "ComplexCommand: 複雜任務應由接收者處理：\n";
+        $this->receiver->doSomething($this->a);
+        $this->receiver->doSomethingElse($this->b);
+    }
+}
+
+/**
+ * 接收者 (Receiver) 類別包含實際的業務邏輯。
+ */
+class Receiver
+{
+    public function doSomething(string $a): void
+    {
+        echo "Receiver: 正在處理 (" . $a . ")\n";
+    }
+
+    public function doSomethingElse(string $b): void
+    {
+        echo "Receiver: 同時處理 (" . $b . ")\n";
+    }
+}
+
+/**
+ * 發送者 (Invoker) 與一個或多個命令相關聯。它將請求發送給命令。
+ */
+class Invoker
+{
+    /**
+     * @var Command
+     */
+    private $onStart;
+
+    /**
+     * @var Command
+     */
+    private $onFinish;
+
+    public function setOnStart(Command $command): void
+    {
+        $this->onStart = $command;
+    }
+
+    public function setOnFinish(Command $command): void
+    {
+        $this->onFinish = $command;
+    }
+
+    /**
+     * 發送者不依賴於具體的命令或接收者類別。
+     */
+    public function doSomethingImportant(): void
+    {
+        echo "Invoker: 在開始之前我需要執行某些操作嗎？\n";
+        if ($this->onStart instanceof Command) {
+            $this->onStart->execute();
+        }
+
+        echo "Invoker: 正在執行重要任務...\n";
+
+        echo "Invoker: 在完成之後我需要執行某些操作嗎？\n";
+        if ($this->onFinish instanceof Command) {
+            $this->onFinish->execute();
+        }
+    }
+}
+
+/**
+ * 用戶端程式碼可以將發送者與任何命令關聯起來。
+ */
+$invoker = new Invoker();
+$invoker->setOnStart(new SimpleCommand("你好！"));
+$receiver = new Receiver();
+$invoker->setOnFinish(new ComplexCommand($receiver, "發送報告", "儲存日誌"));
+
+$invoker->doSomethingImportant();
+```
+
+#### Output.txt: 執行結果
+
+```text
+Invoker: 在開始之前我需要執行某些操作嗎？
+SimpleCommand: 顯示簡單資訊 (你好！)
+Invoker: 正在執行重要任務...
+Invoker: 在完成之後我需要執行某些操作嗎？
+ComplexCommand: 複雜任務應由接收者處理：
+Receiver: 正在處理 (發送報告)
+Receiver: 同時處理 (儲存日誌)
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+from __future__ import annotations
+from abc import ABC, abstractmethod
+
+
+class Command(ABC):
+    """
+    命令介面 (Command Interface)。
+    """
+
+    @abstractmethod
+    def execute(self) -> None:
+        pass
+
+
+class SimpleCommand(Command):
+    """
+    簡單命令 (Simple Command)。
+    """
+
+    def __init__(self, payload: str) -> None:
+        self._payload = payload
+
+    def execute(self) -> None:
+        print(f"SimpleCommand: 顯示簡單資訊 ({self._payload})")
+
+
+class ComplexCommand(Command):
+    """
+    複雜命令 (Complex Command)。
+    """
+
+    def __init__(self, receiver: Receiver, a: str, b: str) -> None:
+        self._receiver = receiver
+        self._a = a
+        self._b = b
+
+    def execute(self) -> None:
+        print("ComplexCommand: 複雜任務應由接收者處理：")
+        self._receiver.do_something(self._a)
+        self._receiver.do_something_else(self._b)
+
+
+class Receiver:
+    """
+    接收者 (Receiver) 類別包含實際的業務邏輯。
+    """
+
+    def do_something(self, a: str) -> None:
+        print(f"Receiver: 正在處理 ({a})")
+
+    def do_something_else(self, b: str) -> None:
+        print(f"Receiver: 同時處理 ({b})")
+
+
+class Invoker:
+    """
+    發送者 (Invoker) 類別。
+    """
+
+    _on_start = None
+    _on_finish = None
+
+    def set_on_start(self, command: Command):
+        self._on_start = command
+
+    def set_on_finish(self, command: Command):
+        self._on_finish = command
+
+    def do_something_important(self) -> None:
+        print("Invoker: 在開始之前我需要執行某些操作嗎？")
+        if isinstance(self._on_start, Command):
+            self._on_start.execute()
+
+        print("Invoker: 正在執行重要任務...")
+
+        print("Invoker: 在完成之後我需要執行某些操作嗎？")
+        if isinstance(self._on_finish, Command):
+            self._on_finish.execute()
+
+
+if __name__ == "__main__":
+    invoker = Invoker()
+    invoker.set_on_start(SimpleCommand("你好！"))
+    receiver = Receiver()
+    invoker.set_on_finish(ComplexCommand(receiver, "發送報告", "儲存日誌"))
+
+    invoker.do_something_important()
+```
+
+#### Output.txt: 執行結果
+
+```text
+Invoker: 在開始之前我需要執行某些操作嗎？
+SimpleCommand: 顯示簡單資訊 (你好！)
+Invoker: 正在執行重要任務...
+Invoker: 在完成之後我需要執行某些操作嗎？
+ComplexCommand: 複雜任務應由接收者處理：
+Receiver: 正在處理 (發送報告)
+Receiver: 同時處理 (儲存日誌)
+```

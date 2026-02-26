@@ -201,3 +201,162 @@ if (!$hole->fits($largeSqPegAdapter)) {
 *   **適配器**能為被封裝物件提供不同的介面，**代理模式 (Proxy)** 能為物件提供相同的介面，**裝飾**則能為物件提供加強的介面。
 *   **外觀模式 (Facade)** 為現有物件定義了一個新的介面，**適配器**則試圖運用現有的介面。適配器通常只封裝一個物件，外觀通常用於整個子系統。
 *   **橋接模式 (Bridge)**、**狀態模式 (State)**、**策略模式 (Strategy)**（在某種程度上還包括**適配器**）模式的結構非常相似。最後，它們都是基於組合模式的。但是，它們在解決不同的問題。
+
+---
+
+## 程式碼範例 (Code Examples)
+
+### PHP 範例
+
+#### 概念範例
+
+```php
+<?php
+
+namespace RefactoringGuru\Adapter\Conceptual;
+
+/**
+ * 目標 (Target) 定義了用戶端程式碼使用的特定領域介面。
+ */
+class Target
+{
+    public function request(): string
+    {
+        return "Target: 預設的目標行為。";
+    }
+}
+
+/**
+ * 受配者 (Adaptee) 包含一些有用的行為，但其介面與現有的用戶端程式碼不相容。
+ * 受配者在用戶端程式碼使用它之前需要進行一些適配。
+ */
+class Adaptee
+{
+    public function specificRequest(): string
+    {
+        return ".eetpadA eht fo roivaheb laicepS";
+    }
+}
+
+/**
+ * 轉接器 (Adapter) 使受配者的介面與目標的介面相容。
+ */
+class Adapter extends Target
+{
+    private $adaptee;
+
+    public function __construct(Adaptee $adaptee)
+    {
+        $this->adaptee = $adaptee;
+    }
+
+    public function request(): string
+    {
+        return "Adapter: (翻譯後) " . strrev($this->adaptee->specificRequest());
+    }
+}
+
+/**
+ * 用戶端程式碼支援所有遵循 Target 介面的類別。
+ */
+function clientCode(Target $target)
+{
+    echo $target->request();
+}
+
+echo "Client: 我可以與 Target 物件正常工作：\n";
+$target = new Target();
+clientCode($target);
+echo "\n\n";
+
+$adaptee = new Adaptee();
+echo "Client: Adaptee 類別的介面很奇怪。你看，我不理解它：\n";
+echo "Adaptee: " . $adaptee->specificRequest();
+echo "\n\n";
+
+echo "Client: 但我可以透過 Adapter 與它協作：\n";
+$adapter = new Adapter($adaptee);
+clientCode($adapter);
+```
+
+#### Output.txt: 執行結果
+
+```text
+Client: 我可以與 Target 物件正常工作：
+Target: 預設的目標行為。
+
+Client: Adaptee 類別的介面很奇怪。你看，我不理解它：
+Adaptee: .eetpadA eht fo roivaheb laicepS
+
+Client: 但我可以透過 Adapter 與它協作：
+Adapter: (翻譯後) Special behavior of the Adaptee.
+```
+
+### Python 範例
+
+#### 概念範例
+
+```python
+class Target:
+    """
+    目標 (Target) 定義了用戶端程式碼使用的特定領域介面。
+    """
+
+    def request(self) -> str:
+        return "Target: 預設的目標行為。"
+
+
+class Adaptee:
+    """
+    受配者 (Adaptee) 包含一些有用的行為，但其介面與現有的用戶端程式碼不相容。
+    """
+
+    def specific_request(self) -> str:
+        return ".eetpadA eht fo roivaheb laicepS"
+
+
+class Adapter(Target, Adaptee):
+    """
+    轉接器 (Adapter) 透過多重繼承使受配者的介面與目標的介面相容。
+    """
+
+    def request(self) -> str:
+        return f"Adapter: (翻譯後) {self.specific_request()[::-1]}"
+
+
+def client_code(target: "Target") -> None:
+    """
+    用戶端程式碼支援所有遵循 Target 介面的類別。
+    """
+
+    print(target.request(), end="")
+
+
+if __name__ == "__main__":
+    print("Client: 我可以與 Target 物件正常工作：")
+    target = Target()
+    client_code(target)
+    print("\n")
+
+    adaptee = Adaptee()
+    print("Client: Adaptee 類別的介面很奇怪。你看，我不理解它：")
+    print(f"Adaptee: {adaptee.specific_request()}")
+    print("\n")
+
+    print("Client: 但我可以透過 Adapter 與它協作：")
+    adapter = Adapter()
+    client_code(adapter)
+```
+
+#### Output.txt: 執行結果
+
+```text
+Client: 我可以與 Target 物件正常工作：
+Target: 預設的目標行為。
+
+Client: Adaptee 類別的介面很奇怪。你看，我不理解它：
+Adaptee: .eetpadA eht fo roivaheb laicepS
+
+Client: 但我可以透過 Adapter 與它協作：
+Adapter: (翻譯後) Special behavior of the Adaptee.
+```
