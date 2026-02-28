@@ -255,6 +255,18 @@ $proxy = new Proxy($realSubject);
 clientCode($proxy);
 ```
 
+#### Output.txt: 執行結果
+
+```text
+Client: 透過實體服務執行請求：
+RealSubject: 處理請求。
+
+Client: 透過代理執行相同請求：
+Proxy: 在發送實體請求前檢查權限。
+RealSubject: 處理請求。
+Proxy: 記錄請求日誌。
+```
+
 #### 實戰範例
 
 此範例展示了如何使用代理模式來實作一個快取層，用於快取重量級的第三方 YouTube 下載器請求。
@@ -326,31 +338,6 @@ clientCode($realService);
 echo "\n\n使用快取代理：\n";
 $proxy = new CachedYouTubeDownloader($realService);
 clientCode($proxy);
-```
-
-#### Output.txt: 執行結果
-
-```text
-直接使用真實服務：
-YouTube: 正在發送網路請求並下載影片 cat-video...
-YouTube: 正在發送網路請求並下載影片 cat-video...
-
-使用快取代理：
-Proxy: 找不到快取，委派給真實服務。
-YouTube: 正在發送網路請求並下載影片 cat-video...
-Proxy: 發現快取，直接返回結果。
-```
-
-#### Output.txt: 執行結果
-
-```text
-Client: 透過實體服務執行請求：
-RealSubject: 處理請求。
-
-Client: 透過代理執行相同請求：
-Proxy: 在發送實體請求前檢查權限。
-RealSubject: 處理請求。
-Proxy: 記錄請求日誌。
 ```
 
 ### Python 範例

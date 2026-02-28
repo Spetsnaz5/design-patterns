@@ -317,6 +317,16 @@ $abstraction = new ExtendedAbstraction($implementation);
 clientCode($abstraction);
 ```
 
+#### Output.txt: 執行結果
+
+```text
+Abstraction: 基礎操作與：
+ConcreteImplementationA: 平台 A 上的結果。
+
+ExtendedAbstraction: 擴展操作與：
+ConcreteImplementationB: 平台 B 上的結果。
+```
+
 #### 實戰範例
 
 此範例展示了如何使用橋接模式來解耦一個簡單的 CMS 頁面與它在不同平台上的顯示渲染。
@@ -441,32 +451,6 @@ echo $page->view();
 echo "\n\nJSON 渲染結果：\n";
 $page->changeRenderer($jsonRenderer);
 echo $page->view();
-```
-
-#### Output.txt: 執行結果
-
-```text
-HTML 渲染結果：
-<html><body>
-<h1>首頁</h1>
-<p>歡迎來到我的網站。</p>
-</body></html>
-
-JSON 渲染結果：
-{
-  "title": "首頁",
-  "text": "歡迎來到我的網站。"
-}
-```
-
-#### Output.txt: 執行結果
-
-```text
-Abstraction: 基礎操作與：
-ConcreteImplementationA: 平台 A 上的結果。
-
-ExtendedAbstraction: 擴展操作與：
-ConcreteImplementationB: 平台 B 上的結果。
 ```
 
 ### Python 範例

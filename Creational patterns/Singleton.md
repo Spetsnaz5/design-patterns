@@ -232,6 +232,12 @@ function clientCode()
 clientCode();
 ```
 
+#### Output.txt: 執行結果
+
+```text
+單例運作正常，兩個變數包含相同的實例。
+```
+
 #### 實戰範例
 
 此範例展示了如何使用單例模式來管理全域日誌記錄器（Logger）和配置管理（Config）。
@@ -320,12 +326,6 @@ clientCode();
 2026-02-25: Logger 只有一個實例。
 2026-02-25: Config 單例也運行良好。
 Config login: admin
-```
-
-#### Output.txt: 執行結果
-
-```text
-單例運作正常，兩個變數包含相同的實例。
 ```
 
 ### Python 範例

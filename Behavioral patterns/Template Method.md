@@ -275,6 +275,25 @@ echo "Client: 相同的用戶端程式碼可以與不同的子類別一起工作
 clientCode(new ConcreteClass2());
 ```
 
+#### Output.txt: 執行結果
+
+```text
+Client: 相同的用戶端程式碼可以與不同的子類別一起工作：
+AbstractClass 說：我正在完成大部分的工作。
+ConcreteClass1 說：實作了 RequiredOperations1。
+AbstractClass 說：但我允許子類別重寫某些步驟。
+ConcreteClass1 說：實作了 RequiredOperation2。
+AbstractClass 說：無論如何，我都在做大部分的工作。
+
+Client: 相同的用戶端程式碼可以與不同的子類別一起工作：
+AbstractClass 說：我正在完成大部分的工作。
+ConcreteClass2 說：實作了 RequiredOperations1。
+AbstractClass 說：但我允許子類別重寫某些步驟。
+ConcreteClass2 說：重寫了 Hook1。
+ConcreteClass2 說：實作了 RequiredOperation2。
+AbstractClass 說：無論如何，我都在做大部分的工作。
+```
+
 #### 實戰範例
 
 此範例展示了如何使用範本方法模式來建立一個社群網路分析框架，該框架定義了分析數據的通用步驟（抓取、過濾、報告），並由子類別實作特定平台的行為。
@@ -344,39 +363,6 @@ $fb->post("大家好！");
 echo "\n測試 Twitter 發佈：\n";
 $tw = new Twitter("user2", "pass2");
 $tw->post("Hello Twitter!");
-```
-
-#### Output.txt: 執行結果
-
-```text
-測試 Facebook 發佈：
-已登入 Facebook 用戶：user1
-Facebook 已發佈訊息：大家好！
-已登出 Facebook。
-
-測試 Twitter 發佈：
-已登入 Twitter 用戶：user2
-Twitter 已發佈訊息：Hello Twitter!
-已登出 Twitter。
-```
-
-#### Output.txt: 執行結果
-
-```text
-Client: 相同的用戶端程式碼可以與不同的子類別一起工作：
-AbstractClass 說：我正在完成大部分的工作。
-ConcreteClass1 說：實作了 RequiredOperations1。
-AbstractClass 說：但我允許子類別重寫某些步驟。
-ConcreteClass1 說：實作了 RequiredOperation2。
-AbstractClass 說：無論如何，我都在做大部分的工作。
-
-Client: 相同的用戶端程式碼可以與不同的子類別一起工作：
-AbstractClass 說：我正在完成大部分的工作。
-ConcreteClass2 說：實作了 RequiredOperations1。
-AbstractClass 說：但我允許子類別重寫某些步驟。
-ConcreteClass2 說：重寫了 Hook1。
-ConcreteClass2 說：實作了 RequiredOperation2。
-AbstractClass 說：無論如何，我都在做大部分的工作。
 ```
 
 ### Python 範例

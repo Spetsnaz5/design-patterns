@@ -243,6 +243,18 @@ $context->request1();
 $context->request2();
 ```
 
+#### Output.txt: 執行結果
+
+```text
+Context: 轉換到 RefactoringGuru\State\Conceptual\ConcreteStateA。
+ConcreteStateA 處理請求 1。
+ConcreteStateA 想要更改上下文的狀態。
+Context: 轉換到 RefactoringGuru\State\Conceptual\ConcreteStateB。
+ConcreteStateB 處理請求 2。
+ConcreteStateB 想要更改上下文的狀態。
+Context: 轉換到 RefactoringGuru\State\Conceptual\ConcreteStateA。
+```
+
 #### 實戰範例
 
 此範例展示了如何使用狀態模式來管理電商訂單的流轉過程（待付款、已發貨、已完成）。
@@ -317,29 +329,6 @@ $order = new Order();
 $order->proceed();
 $order->proceed();
 $order->cancel();
-```
-
-#### Output.txt: 執行結果
-
-```text
-訂單狀態轉換為：RefactoringGuru\State\RealWorld\PaymentPendingState
-付款成功，準備發貨。
-訂單狀態轉換為：RefactoringGuru\State\RealWorld\ShippedState
-用戶已確認收貨。
-訂單狀態轉換為：RefactoringGuru\State\RealWorld\CompletedState
-已完成訂單不能取消。
-```
-
-#### Output.txt: 執行結果
-
-```text
-Context: 轉換到 RefactoringGuru\State\Conceptual\ConcreteStateA。
-ConcreteStateA 處理請求 1。
-ConcreteStateA 想要更改上下文的狀態。
-Context: 轉換到 RefactoringGuru\State\Conceptual\ConcreteStateB。
-ConcreteStateB 處理請求 2。
-ConcreteStateB 想要更改上下文的狀態。
-Context: 轉換到 RefactoringGuru\State\Conceptual\ConcreteStateA。
 ```
 
 ### Python 範例

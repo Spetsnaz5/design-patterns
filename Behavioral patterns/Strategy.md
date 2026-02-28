@@ -226,6 +226,18 @@ $context->setStrategy(new ConcreteStrategyB());
 $context->doSomeBusinessLogic();
 ```
 
+#### Output.txt: 執行結果
+
+```text
+Client: 策略被設定為正常排序。
+Context: 使用策略對數據進行排序（不確定具體是如何實現的）
+a,b,c,d,e
+
+Client: 策略被設定為反向排序。
+Context: 使用策略對數據進行排序（不確定具體是如何實現的）
+e,d,c,b,a
+```
+
 #### 實戰範例
 
 此範例展示了如何使用策略模式來實作多種支付方式（信用卡、PayPal、虛擬貨幣），讓購物車在不修改核心程式碼的情況下支援新的支付手段。
@@ -281,28 +293,6 @@ $cart->checkout(1000);
 echo "\n選擇 PayPal 支付：\n";
 $cart->setPaymentStrategy(new PayPalPayment());
 $cart->checkout(500);
-```
-
-#### Output.txt: 執行結果
-
-```text
-選擇信用卡支付：
-已使用信用卡支付了 1000 元。
-
-選擇 PayPal 支付：
-已使用 PayPal 支付了 500 元。
-```
-
-#### Output.txt: 執行結果
-
-```text
-Client: 策略被設定為正常排序。
-Context: 使用策略對數據進行排序（不確定具體是如何實現的）
-a,b,c,d,e
-
-Client: 策略被設定為反向排序。
-Context: 使用策略對數據進行排序（不確定具體是如何實現的）
-e,d,c,b,a
 ```
 
 ### Python 範例

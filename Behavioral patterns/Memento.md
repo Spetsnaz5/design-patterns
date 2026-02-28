@@ -345,6 +345,23 @@ echo "\nClient: 再回退一次！\n";
 $caretaker->undo();
 ```
 
+#### Output.txt: 執行結果
+
+```text
+Originator: 我的初始狀態是：Super-duper-super-puper-ale-pale.
+
+Caretaker: 正在儲存 Originator 的狀態...
+Originator: 我正在做重要的事情。
+Originator: 我的狀態已更改為：...
+
+Caretaker: 這是備忘錄列表：
+...
+
+Client: 現在，讓我們回退！
+Caretaker: 正在恢復狀態為：...
+Originator: 我的狀態已恢復為：...
+```
+
 #### 實戰範例
 
 此範例展示了如何使用備忘錄模式來為一個簡單的文字編輯器實作「復原 (Undo)」功能。
@@ -575,21 +592,4 @@ if __name__ == "__main__":
 
     print("\nClient: 再回退一次！")
     caretaker.undo()
-```
-
-#### Output.txt: 執行結果
-
-```text
-Originator: 我的初始狀態是：Super-duper-super-puper-ale-pale.
-
-Caretaker: 正在儲存 Originator 的狀態...
-Originator: 我正在做重要的事情。
-Originator: 我的狀態已更改為：...
-
-Caretaker: 這是備忘錄列表：
-...
-
-Client: 現在，讓我們回退！
-Caretaker: 正在恢復狀態為：...
-Originator: 我的狀態已恢復為：...
 ```

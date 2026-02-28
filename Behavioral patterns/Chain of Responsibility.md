@@ -300,6 +300,28 @@ echo "Subchain: Squirrel > Dog\n\n";
 clientCode($squirrel);
 ```
 
+#### Output.txt: 執行結果
+
+```text
+Chain: Monkey > Squirrel > Dog
+
+Client: 誰想吃 Nut？
+  Squirrel: 我要吃 Nut。
+Client: 誰想吃 Banana？
+  Monkey: 我要吃 Banana。
+Client: 誰想吃 Cup of coffee？
+  Cup of coffee 沒人要吃。
+
+Subchain: Squirrel > Dog
+
+Client: 誰想吃 Nut？
+  Squirrel: 我要吃 Nut。
+Client: 誰想吃 Banana？
+  Banana 沒人要吃。
+Client: 誰想吃 Cup of coffee？
+  Cup of coffee 沒人要吃。
+```
+
 #### 實戰範例
 
 此範例展示了如何使用責任鏈模式來實作一系列的 HTTP 請求過濾器（中介軟體），例如驗證、記錄日誌與快取。
@@ -404,39 +426,6 @@ $server->logIn("admin@example.com", "123456");
 
 echo "\n嘗試登入 user@example.com：\n";
 $server->logIn("user@example.com", "123456");
-```
-
-#### Output.txt: 執行結果
-
-```text
-嘗試登入 admin@example.com：
-RoleCheckMiddleware: 您好，管理員！
-Server: 登入成功！
-
-嘗試登入 user@example.com：
-UserExistsMiddleware: 找不到此 Email 帳號。
-```
-
-#### Output.txt: 執行結果
-
-```text
-Chain: Monkey > Squirrel > Dog
-
-Client: 誰想吃 Nut？
-  Squirrel: 我要吃 Nut。
-Client: 誰想吃 Banana？
-  Monkey: 我要吃 Banana。
-Client: 誰想吃 Cup of coffee？
-  Cup of coffee 沒人要吃。
-
-Subchain: Squirrel > Dog
-
-Client: 誰想吃 Nut？
-  Squirrel: 我要吃 Nut。
-Client: 誰想吃 Banana？
-  Banana 沒人要吃。
-Client: 誰想吃 Cup of coffee？
-  Cup of coffee 沒人要吃。
 ```
 
 ### Python 範例

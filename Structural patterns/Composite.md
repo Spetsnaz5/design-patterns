@@ -361,6 +361,19 @@ echo "Client: 我不需要檢查元件類別，即使在添加新元件時也是
 clientCode2($tree, $simple);
 ```
 
+#### Output.txt: 執行結果
+
+```text
+Client: 我得到了一個簡單的元件：
+RESULT: Leaf
+
+Client: 現在我得到了一個複雜的樹：
+RESULT: Branch(Branch(Leaf+Leaf)+Branch(Leaf))
+
+Client: 我不需要檢查元件類別，即使在添加新元件時也是如此：
+RESULT: Branch(Branch(Leaf+Leaf)+Branch(Leaf)+Leaf)
+```
+
 #### 實戰範例
 
 此範例展示了如何使用組合模式來建立一個複雜的 HTML 表單，其中包含多個嵌套的表單元素（輸入框、群組、按鈕）。
@@ -461,39 +474,6 @@ $form->addField($address);
 
 echo "表單渲染結果：\n";
 echo $form->render();
-```
-
-#### Output.txt: 執行結果
-
-```text
-表單渲染結果：
-<form name="order">
-  <h3>產品訂單表單</h3>
-  <label for="name">姓名</label>
-  <input type="text" name="name" id="name">
-  <label for="email">Email</label>
-  <input type="text" name="email" id="email">
-  <fieldset name="address">
-    <legend>地址資料</legend>
-    <label for="street">街道</label>
-    <input type="text" name="street" id="street">
-    <label for="city">城市</label>
-    <input type="text" name="city" id="city">
-  </fieldset>
-</form>
-```
-
-#### Output.txt: 執行結果
-
-```text
-Client: 我得到了一個簡單的元件：
-RESULT: Leaf
-
-Client: 現在我得到了一個複雜的樹：
-RESULT: Branch(Branch(Leaf+Leaf)+Branch(Leaf))
-
-Client: 我不需要檢查元件類別，即使在添加新元件時也是如此：
-RESULT: Branch(Branch(Leaf+Leaf)+Branch(Leaf)+Leaf)
 ```
 
 ### Python 範例

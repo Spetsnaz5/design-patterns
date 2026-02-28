@@ -271,6 +271,20 @@ foreach ($collection->getReverseIterator() as $item) {
 }
 ```
 
+#### Output.txt: 執行結果
+
+```text
+正向遍歷：
+First
+Second
+Third
+
+反向遍歷：
+Third
+Second
+First
+```
+
 #### 實戰範例
 
 此範例展示了如何使用疊代器模式來逐行讀取一個虛擬的 CSV 資料集合，而無需將整個檔案內容載入記憶體。
@@ -316,29 +330,6 @@ echo "遍歷 CSV 資料：\n";
 foreach ($iterator as $row) {
     echo implode(" | ", $row) . "\n";
 }
-```
-
-#### Output.txt: 執行結果
-
-```text
-遍歷 CSV 資料：
-姓名 | 年齡
-張三 | 25
-李四 | 30
-```
-
-#### Output.txt: 執行結果
-
-```text
-正向遍歷：
-First
-Second
-Third
-
-反向遍歷：
-Third
-Second
-First
 ```
 
 ### Python 範例

@@ -276,6 +276,18 @@ $visitor2 = new ConcreteVisitor2();
 clientCode($components, $visitor2);
 ```
 
+#### Output.txt: 執行結果
+
+```text
+Client: 透過相同的訪問者介面，可以使用所有的訪問者：
+A + ConcreteVisitor1
+B + ConcreteVisitor1
+
+Client: 它允許相同的用戶端程式碼與不同的訪問者類別一起工作：
+A + ConcreteVisitor2
+B + ConcreteVisitor2
+```
+
 #### 實戰範例
 
 此範例展示了如何使用訪問者模式來實作一個複雜的報表系統，該系統可以對不同類型的建築物（公司、住宅）進行各種分析（稅務分析、保險估價），而無需修改建築物類別。
@@ -347,26 +359,6 @@ echo "保險報價報表：\n";
 foreach ($entities as $entity) {
     $entity->accept($insurance);
 }
-```
-
-#### Output.txt: 執行結果
-
-```text
-保險報價報表：
-公司保險報價：每位員工 100 元，共 10000 元。
-住宅保險報價：每位居民 50 元，共 200 元。
-```
-
-#### Output.txt: 執行結果
-
-```text
-Client: 透過相同的訪問者介面，可以使用所有的訪問者：
-A + ConcreteVisitor1
-B + ConcreteVisitor1
-
-Client: 它允許相同的用戶端程式碼與不同的訪問者類別一起工作：
-A + ConcreteVisitor2
-B + ConcreteVisitor2
 ```
 
 ### Python 範例

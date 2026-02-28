@@ -229,6 +229,17 @@ $facade = new Facade($subsystem1, $subsystem2);
 clientCode($facade);
 ```
 
+#### Output.txt: 執行結果
+
+```text
+Facade 初始化子系統：
+Subsystem1: 準備就緒！
+Subsystem2: 準備就緒！
+Facade 指令子系統執行動作：
+Subsystem1: 開始執行！
+Subsystem2: 點火！
+```
+
 #### 實戰範例
 
 此範例展示了如何使用外觀模式來簡化與複雜的第三方影片處理庫（如 FFmpeg、Codecs 等）的互動。
@@ -303,26 +314,6 @@ class VideoConverter
  */
 $facade = new YouTubeDownloader("API_KEY_12345");
 $facade->downloadVideo("https://www.youtube.com/watch?v=123");
-```
-
-#### Output.txt: 執行結果
-
-```text
-正在從 https://www.youtube.com/watch?v=123 抓取影片中繼資料...
-正在啟動影片下載伺服器...
-正在載入轉檔系統與編碼器...
-完成！影片「有趣的貓咪影片」已存為：raw_video_data.mp4
-```
-
-#### Output.txt: 執行結果
-
-```text
-Facade 初始化子系統：
-Subsystem1: 準備就緒！
-Subsystem2: 準備就緒！
-Facade 指令子系統執行動作：
-Subsystem1: 開始執行！
-Subsystem2: 點火！
 ```
 
 ### Python 範例

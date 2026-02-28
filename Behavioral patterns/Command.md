@@ -290,6 +290,18 @@ $invoker->setOnFinish(new ComplexCommand($receiver, "發送報告", "儲存日�
 $invoker->doSomethingImportant();
 ```
 
+#### Output.txt: 執行結果
+
+```text
+Invoker: 在開始之前我需要執行某些操作嗎？
+SimpleCommand: 顯示簡單資訊 (你好！)
+Invoker: 正在執行重要任務...
+Invoker: 在完成之後我需要執行某些操作嗎？
+ComplexCommand: 複雜任務應由接收者處理：
+Receiver: 正在處理 (發送報告)
+Receiver: 同時處理 (儲存日誌)
+```
+
 #### 實戰範例
 
 此範例展示了如何使用命令模式來將資料庫操作封裝為物件，以便將它們放入佇列中延後執行或記錄日誌。
@@ -366,26 +378,6 @@ $queue->addCommand(new SendEmailCommand("john@example.com"));
 
 echo "啟動命令佇列任務：\n";
 $queue->run();
-```
-
-#### Output.txt: 執行結果
-
-```text
-啟動命令佇列任務：
-Database: 已將使用者 john@example.com 新增至資料庫。
-EmailService: 已向 john@example.com 發送歡迎郵件。
-```
-
-#### Output.txt: 執行結果
-
-```text
-Invoker: 在開始之前我需要執行某些操作嗎？
-SimpleCommand: 顯示簡單資訊 (你好！)
-Invoker: 正在執行重要任務...
-Invoker: 在完成之後我需要執行某些操作嗎？
-ComplexCommand: 複雜任務應由接收者處理：
-Receiver: 正在處理 (發送報告)
-Receiver: 同時處理 (儲存日誌)
 ```
 
 ### Python 範例

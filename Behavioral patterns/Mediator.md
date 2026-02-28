@@ -284,6 +284,21 @@ echo "Client 觸發操作 D：\n";
 $c2->doD();
 ```
 
+#### Output.txt: 執行結果
+
+```text
+Client 觸發操作 A：
+Component 1 執行 A。
+Mediator 對 A 做出反應並觸發以下操作：
+Component 2 執行 C。
+
+Client 觸發操作 D：
+Component 2 執行 D。
+Mediator 對 D 做出反應並觸發以下操作：
+Component 1 執行 B。
+Component 2 執行 C。
+```
+
 #### 實戰範例
 
 此範例展示了如何使用中介者模式來管理複雜表單中各個元件（如選單、輸入框與提交按鈕）之間的交互邏輯。
@@ -366,33 +381,6 @@ $userType->setValue("admin");
 
 echo "\n使用者選擇了 user：\n";
 $userType->setValue("user");
-```
-
-#### Output.txt: 執行結果
-
-```text
-使用者選擇了 admin：
-Mediator: 使用者類型改為 admin，更新提交按鈕文字。
-Button: 文字已變更為「管理員登入」。
-
-使用者選擇了 user：
-Mediator: 使用者類型改為 user，更新提交按鈕文字。
-Button: 文字已變更為「一般登入」。
-```
-
-#### Output.txt: 執行結果
-
-```text
-Client 觸發操作 A：
-Component 1 執行 A。
-Mediator 對 A 做出反應並觸發以下操作：
-Component 2 執行 C。
-
-Client 觸發操作 D：
-Component 2 執行 D。
-Mediator 對 D 做出反應並觸發以下操作：
-Component 1 執行 B。
-Component 2 執行 C。
 ```
 
 ### Python 範例

@@ -375,6 +375,19 @@ $director = new Director();
 clientCode($director);
 ```
 
+#### Output.txt: 執行結果
+
+```text
+標準基礎產品：
+產品零件: PartA1
+
+標準全功能產品：
+產品零件: PartA1, PartB1, PartC1
+
+自定義產品：
+產品零件: PartA1, PartC1
+```
+
 #### 實戰範例
 
 此範例展示了如何使用生成器模式來建立不同類型（MySQL 與 PostgreSQL）的 SQL 查詢語句。
@@ -498,19 +511,6 @@ SELECT name, email, password FROM users WHERE age > '18' AND age < '30' LIMIT 10
 
 測試 PostgreSQL 查詢生成器：
 SELECT name, email, password FROM users WHERE age > '18' AND age < '30' LIMIT 10 OFFSET 20;
-```
-
-#### Output.txt: 執行結果
-
-```text
-標準基礎產品：
-產品零件: PartA1
-
-標準全功能產品：
-產品零件: PartA1, PartB1, PartC1
-
-自定義產品：
-產品零件: PartA1, PartC1
 ```
 
 ### Python 範例

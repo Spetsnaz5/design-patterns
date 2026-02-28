@@ -281,6 +281,19 @@ $adapter = new Adapter($adaptee);
 clientCode($adapter);
 ```
 
+#### Output.txt: 執行結果
+
+```text
+Client: 我可以與 Target 物件正常工作：
+Target: 預設的目標行為。
+
+Client: Adaptee 類別的介面很奇怪。你看，我不理解它：
+Adaptee: .eetpadA eht fo roivaheb laicepS
+
+Client: 但我可以透過 Adapter 與它協作：
+Adapter: (翻譯後) Special behavior of the Adaptee.
+```
+
 #### 實戰範例
 
 此範例展示了如何使用轉接器模式，讓原本只支援 Email 通知的系統，能夠無縫整合並發送 Slack 訊息。
@@ -379,30 +392,6 @@ echo "\n\n使用 Slack 通知：\n";
 $slackApi = new SlackApi("example.com", "XXXXXX");
 $notification = new SlackNotification($slackApi, "dev-alerts");
 clientCode($notification);
-```
-
-#### Output.txt: 執行結果
-
-```text
-使用 Email 通知：
-發送 Email 至 admin@example.com：系統警報 - 您的伺服器 CPU 使用率過高！
-
-使用 Slack 通知：
-已登入 Slack 帳號：example.com
-發送訊息至 Slack 頻道 dev-alerts：#系統警報# 您的伺服器 CPU 使用率過高！
-```
-
-#### Output.txt: 執行結果
-
-```text
-Client: 我可以與 Target 物件正常工作：
-Target: 預設的目標行為。
-
-Client: Adaptee 類別的介面很奇怪。你看，我不理解它：
-Adaptee: .eetpadA eht fo roivaheb laicepS
-
-Client: 但我可以透過 Adapter 與它協作：
-Adapter: (翻譯後) Special behavior of the Adaptee.
 ```
 
 ### Python 範例

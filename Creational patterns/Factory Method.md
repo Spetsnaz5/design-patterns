@@ -314,6 +314,18 @@ echo "App: 啟用了 ConcreteCreator2。\n";
 clientCode(new ConcreteCreator2());
 ```
 
+#### Output.txt: 執行結果
+
+```text
+App: 啟用了 ConcreteCreator1。
+Client: 我不知道創建者的類別，但它仍然可以運作。
+Creator: 相同的創建者程式碼剛剛與 {ConcreteProduct1 的結果} 一起工作過。
+
+App: 啟用了 ConcreteCreator2。
+Client: 我不知道創建者的類別，但它仍然可以運作。
+Creator: 相同的創建者程式碼剛剛與 {ConcreteProduct2 的結果} 一起工作過。
+```
+
 #### 實戰範例
 
 此範例展示了如何使用工廠方法來建立社交網路連接器（Facebook 與 LinkedIn），讓應用程式在不依賴具體類別的情況下發佈訊息。
@@ -479,18 +491,6 @@ clientCode(new LinkedInPoster("john_smith@example.com", "******"));
 發送 HTTP 請求以登入 LinkedIn：用戶 john_smith@example.com
 在 LinkedIn 動態時報上發佈訊息：Hello world!
 發送 HTTP 請求以登出 LinkedIn：用戶 john_smith@example.com
-```
-
-#### Output.txt: 執行結果
-
-```text
-App: 啟用了 ConcreteCreator1。
-Client: 我不知道創建者的類別，但它仍然可以運作。
-Creator: 相同的創建者程式碼剛剛與 {ConcreteProduct1 的結果} 一起工作過。
-
-App: 啟用了 ConcreteCreator2。
-Client: 我不知道創建者的類別，但它仍然可以運作。
-Creator: 相同的創建者程式碼剛剛與 {ConcreteProduct2 的結果} 一起工作過。
 ```
 
 ### Python 範例

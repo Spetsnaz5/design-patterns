@@ -266,6 +266,30 @@ $subject->detach($o2);
 $subject->someBusinessLogic();
 ```
 
+#### Output.txt: 執行結果
+
+```text
+Subject: 已附加一個觀察者。
+Subject: 已附加一個觀察者。
+
+Subject: 我正在做重要的事情。
+Subject: 我的狀態剛剛更改為：...
+Subject: 正在通知觀察者...
+ConcreteObserverB: 對事件做出了反應。
+
+Subject: 我正在做重要的事情。
+Subject: 我的狀態剛剛更改為：...
+Subject: 正在通知觀察者...
+ConcreteObserverA: 對事件做出了反應。
+ConcreteObserverB: 對事件做出了反應。
+
+Subject: 已卸載一個觀察者。
+
+Subject: 我正在做重要的事情。
+Subject: 我的狀態剛剛更改為：...
+Subject: 正在通知觀察者...
+```
+
 #### 實戰範例
 
 此範例展示了如何使用觀察者模式來實作一個事件管理系統，當用戶註冊時，會自動觸發發送歡迎郵件與記錄日誌的動作。
@@ -333,38 +357,6 @@ $repository->attach(new WelcomeEmailObserver());
 $repository->attach(new LoggerObserver());
 
 $repository->createUser("newuser@example.com");
-```
-
-#### Output.txt: 執行結果
-
-```text
-UserRepository: 已建立用戶 newuser@example.com。
-WelcomeEmailObserver: 已發送歡迎郵件。
-LoggerObserver: 已記錄用戶建立日誌。
-```
-
-#### Output.txt: 執行結果
-
-```text
-Subject: 已附加一個觀察者。
-Subject: 已附加一個觀察者。
-
-Subject: 我正在做重要的事情。
-Subject: 我的狀態剛剛更改為：...
-Subject: 正在通知觀察者...
-ConcreteObserverB: 對事件做出了反應。
-
-Subject: 我正在做重要的事情。
-Subject: 我的狀態剛剛更改為：...
-Subject: 正在通知觀察者...
-ConcreteObserverA: 對事件做出了反應。
-ConcreteObserverB: 對事件做出了反應。
-
-Subject: 已卸載一個觀察者。
-
-Subject: 我正在做重要的事情。
-Subject: 我的狀態剛剛更改為：...
-Subject: 正在通知觀察者...
 ```
 
 ### Python 範例
