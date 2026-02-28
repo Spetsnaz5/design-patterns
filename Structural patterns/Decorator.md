@@ -16,6 +16,8 @@
 
 ![問題示意圖](https://refactoring.guru/images/patterns/diagrams/decorator/problem1-en.png)
 
+![問題示意圖](https://refactoring.guru/images/patterns/diagrams/decorator/problem2-1.5x.png)
+
 ---
 
 ## 解決方案 (Solution)
@@ -23,6 +25,8 @@
 裝飾模式建議使用**封裝器 (Wrapper)**。封裝器是一個能與其他「目標」物件連接的物件。封裝器包含與目標物件相同的一系列方法，並將所有接收到的請求委派給目標物件。但封裝器可以在將請求委派給目標之前或之後對其進行處理，從而動態地改變最終結果。
 
 ![解決方案示意圖](https://refactoring.guru/images/patterns/diagrams/decorator/solution1-en.png)
+
+![解決方案示意圖](https://refactoring.guru/images/patterns/diagrams/decorator/solution2-1.5x.png)
 
 這就像穿衣服：如果你冷，可以穿上毛衣。如果還冷，可以再穿上外套。如果下雨，還可以穿上雨衣。所有這些衣物都「擴展」了你的基本行為，但它們並不是你的一部分，你可以隨時脫掉。
 
@@ -42,6 +46,8 @@
 ## 虛擬碼 (Pseudocode)
 
 此範例展示了如何使用裝飾模式，在不修改原始資料來源類別的情況下，為其添加加密和壓縮功能。
+
+![範例圖](https://refactoring.guru/images/patterns/diagrams/decorator/example-1.5x.png)
 
 ```php
 <?php

@@ -22,7 +22,7 @@
 
 代理模式建議新建一個與原服務物件介面相同的代理類別，然後更新應用程式以將代理物件傳遞給所有原始物件用戶端。代理類別接收到用戶端請求後會建立實際的服務物件，並將所有工作委派給它。
 
-![解決方案示意圖](https://refactoring.guru/images/patterns/content/proxy/proxy.png)
+![解決方案示意圖](https://refactoring.guru/images/patterns/diagrams/proxy/solution-en-1.5x.png)
 
 這有什麼好處呢？如果需要在類別的主要業務邏輯前後執行某些操作，代理讓你在無需修改該類別的情況下就能完成。由於代理與服務實作了相同的介面，因此它可以傳遞給任何預期接收服務物件的用戶端。
 
@@ -42,6 +42,8 @@
 ## 虛擬碼 (Pseudocode)
 
 此範例展示了如何使用代理模式為第三方影片服務（如 YouTube）添加快取和延遲初始化功能。
+
+![範例圖](https://refactoring.guru/images/patterns/diagrams/proxy/example-1.5x.png)
 
 ```php
 <?php

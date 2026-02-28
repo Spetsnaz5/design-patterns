@@ -14,8 +14,6 @@
 
 最終，你的類別業務邏輯將與第三方類別的實作細節緊密耦合，使得程式碼難以理解和維護。
 
-![問題示意圖](https://refactoring.guru/images/patterns/content/facade/facade.png)
-
 ---
 
 ## 解決方案 (Solution)
@@ -23,8 +21,6 @@
 外觀類別為包含許多活動部件的複雜子系統提供一個簡單的介面。與直接呼叫子系統相比，外觀提供的功能可能比較有限，但它卻包含了客戶端真正關心的功能。
 
 如果你的程式需要與包含數十種功能的龐雜函式庫整合，但只需使用其中一小部分功能，那麼外觀模式就會非常有用。
-
-![解決方案示意圖](https://refactoring.guru/images/patterns/content/facade/facade.png)
 
 例如，如果你正在開發一個上傳短影片到社交媒體的應用程式，你可能會整合一個複雜的專業影片轉換函式庫。外觀類別可以提供一個 `encode(filename, format)` 方法，在內部處理所有繁瑣的編解碼器選擇、音訊混合和檔案寫入工作。
 
@@ -44,6 +40,8 @@
 ## 虛擬碼 (Pseudocode)
 
 此範例展示了如何使用外觀模式簡化與複雜影片轉換框架的互動。
+
+![範例圖](https://refactoring.guru/images/patterns/diagrams/facade/example-1.5x.png)
 
 ```php
 <?php

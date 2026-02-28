@@ -28,7 +28,7 @@
 
 那麼該方法如何運作呢？對於商品，它直接返回商品價格。對於盒子，它遍歷盒子中的所有項目，詢問每個項目的價格（如果項目是小盒子，則遞迴呼叫其計算價格方法），最後返回總和。
 
-![解決方案示意圖](https://refactoring.guru/images/patterns/diagrams/composite/example.png)
+![解決方案示意圖](https://refactoring.guru/images/patterns/content/composite/composite-comic-1-en-1.5x.png)
 
 這種方式最大的優點在於，你無需關心樹中項目的具體類別。你不必了解項目是簡單的商品還是複雜的盒子。你只需透過通用介面呼叫方法即可。當呼叫方法時，物件會沿著樹結構傳遞請求。
 
@@ -48,6 +48,8 @@
 ## 虛擬碼 (Pseudocode)
 
 此範例展示了如何使用組合模式，在圖形編輯器中處理簡單幾何圖形和複雜組合圖形。
+
+![範例圖](https://refactoring.guru/images/patterns/diagrams/composite/example-1.5x.png)
 
 ```php
 <?php

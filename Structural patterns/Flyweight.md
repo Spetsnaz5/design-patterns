@@ -45,6 +45,8 @@
 
 此範例展示了如何使用享元模式，在渲染數百萬個粒子（如子彈、碎片）時節省記憶體。
 
+![範例圖](https://refactoring.guru/images/patterns/diagrams/facade/example-1.5x.png)
+
 ```php
 <?php
 
