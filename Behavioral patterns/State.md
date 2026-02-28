@@ -331,6 +331,17 @@ $order->proceed();
 $order->cancel();
 ```
 
+#### Output.txt: 執行結果
+
+```text
+訂單狀態轉換為：RefactoringGuru\State\RealWorld\PaymentPendingState
+付款成功，準備發貨。
+訂單狀態轉換為：RefactoringGuru\State\RealWorld\ShippedState
+用戶已確認收貨。
+訂單狀態轉換為：RefactoringGuru\State\RealWorld\CompletedState
+已完成訂單不能取消。
+```
+
 ### Python 範例
 
 #### 概念範例

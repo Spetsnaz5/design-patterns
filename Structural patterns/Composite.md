@@ -476,6 +476,26 @@ echo "表單渲染結果：\n";
 echo $form->render();
 ```
 
+#### Output.txt: 執行結果
+
+```text
+表單渲染結果：
+<form name="order">
+  <h3>產品訂單表單</h3>
+  <label for="name">姓名</label>
+  <input type="text" name="name" id="name">
+  <label for="email">Email</label>
+  <input type="text" name="email" id="email">
+  <fieldset name="address">
+    <legend>地址資料</legend>
+    <label for="street">街道</label>
+    <input type="text" name="street" id="street">
+    <label for="city">城市</label>
+    <input type="text" name="city" id="city">
+  </fieldset>
+</form>
+```
+
 ### Python 範例
 
 #### 概念範例

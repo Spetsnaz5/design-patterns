@@ -408,28 +408,6 @@ echo "但只使用了 " . $factory->getFormatCount() . " 個格式物件（享�
 但只使用了 2 個格式物件（享元）。
 ```
 
-#### Output.txt: 執行結果
-
-```text
-FlyweightFactory: 我有 5 個享元：
-Chevrolet_Camaro2018_pink
-Mercedes Benz_C300_black
-Mercedes Benz_C500_red
-BMW_M5_red
-BMW_X6_white
-
-Client: 正在將車輛添加到資料庫。
-FlyweightFactory: 重用現有的享元。
-Flyweight: 顯示共享狀態 (["BMW","M5","red"]) 和獨特狀態 (["CL234IR","James Doe"])。
-
-Client: 正在將車輛添加到資料庫。
-FlyweightFactory: 找不到享元，正在建立新的。
-Flyweight: 顯示共享狀態 (["BMW","X1","red"]) 和獨特狀態 (["CL234IR","James Doe"])。
-
-FlyweightFactory: 我有 6 個享元：
-...
-```
-
 ### Python 範例
 
 #### 概念範例
@@ -511,4 +489,26 @@ if __name__ == "__main__":
 
     print("\n")
     factory.list_flyweights()
+```
+
+#### Output.txt: 執行結果
+
+```text
+FlyweightFactory: 我有 5 個享元：
+Chevrolet_Camaro2018_pink
+Mercedes Benz_C300_black
+Mercedes Benz_C500_red
+BMW_M5_red
+BMW_X6_white
+
+Client: 正在將車輛添加到資料庫。
+FlyweightFactory: 重用現有的享元。
+Flyweight: 顯示共享狀態 (["BMW", "M5", "red"]) 和獨特狀態 (["CL234IR", "James Doe"])。
+
+Client: 正在將車輛添加到資料庫。
+FlyweightFactory: 找不到享元，正在建立新的。
+Flyweight: 顯示共享狀態 (["BMW", "X1", "red"]) 和獨特狀態 (["CL234IR", "James Doe"])。
+
+FlyweightFactory: 我有 6 個享元：
+...
 ```

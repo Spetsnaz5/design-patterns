@@ -316,6 +316,15 @@ $facade = new YouTubeDownloader("API_KEY_12345");
 $facade->downloadVideo("https://www.youtube.com/watch?v=123");
 ```
 
+#### Output.txt: 執行結果
+
+```text
+正在從 https://www.youtube.com/watch?v=123 抓取影片中繼資料...
+正在啟動影片下載伺服器...
+正在載入轉檔系統與編碼器...
+完成！影片「有趣的貓咪影片」已存為：raw_video_data.mp4
+```
+
 ### Python 範例
 
 #### 概念範例

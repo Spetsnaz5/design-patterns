@@ -365,6 +365,20 @@ $tw = new Twitter("user2", "pass2");
 $tw->post("Hello Twitter!");
 ```
 
+#### Output.txt: 執行結果
+
+```text
+測試 Facebook 發佈：
+已登入 Facebook 用戶：user1
+Facebook 已發佈訊息：大家好！
+已登出 Facebook。
+
+測試 Twitter 發佈：
+已登入 Twitter 用戶：user2
+Twitter 已發佈訊息：Hello Twitter!
+已登出 Twitter。
+```
+
 ### Python 範例
 
 #### 概念範例

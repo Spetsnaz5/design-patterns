@@ -380,6 +380,14 @@ echo "啟動命令佇列任務：\n";
 $queue->run();
 ```
 
+#### Output.txt: 執行結果
+
+```text
+啟動命令佇列任務：
+Database: 已將使用者 john@example.com 新增至資料庫。
+EmailService: 已向 john@example.com 發送歡迎郵件。
+```
+
 ### Python 範例
 
 #### 概念範例

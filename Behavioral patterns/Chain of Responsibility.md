@@ -428,6 +428,17 @@ echo "\n嘗試登入 user@example.com：\n";
 $server->logIn("user@example.com", "123456");
 ```
 
+#### Output.txt: 執行結果
+
+```text
+嘗試登入 admin@example.com：
+RoleCheckMiddleware: 您好，管理員！
+Server: 登入成功！
+
+嘗試登入 user@example.com：
+UserExistsMiddleware: 找不到此 Email 帳號。
+```
+
 ### Python 範例
 
 #### 概念範例

@@ -340,6 +340,19 @@ $proxy = new CachedYouTubeDownloader($realService);
 clientCode($proxy);
 ```
 
+#### Output.txt: 執行結果
+
+```text
+直接使用真實服務：
+YouTube: 正在發送網路請求並下載影片 cat-video...
+YouTube: 正在發送網路請求並下載影片 cat-video...
+
+使用快取代理：
+Proxy: 找不到快取，委派給真實服務。
+YouTube: 正在發送網路請求並下載影片 cat-video...
+Proxy: 發現快取，直接返回結果。
+```
+
 ### Python 範例
 
 #### 概念範例

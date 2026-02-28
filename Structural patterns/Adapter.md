@@ -394,6 +394,17 @@ $notification = new SlackNotification($slackApi, "dev-alerts");
 clientCode($notification);
 ```
 
+#### Output.txt: 執行結果
+
+```text
+使用 Email 通知：
+發送 Email 至 admin@example.com：系統警報 - 您的伺服器 CPU 使用率過高！
+
+使用 Slack 通知：
+已登入 Slack 帳號：example.com
+發送訊息至 Slack 頻道 dev-alerts：#系統警報# 您的伺服器 CPU 使用率過高！
+```
+
 ### Python 範例
 
 #### 概念範例

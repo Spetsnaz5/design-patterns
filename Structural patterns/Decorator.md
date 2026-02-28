@@ -365,6 +365,19 @@ $markdown = new MarkdownFilter($filtered);
 clientCode($markdown, $text);
 ```
 
+#### Output.txt: 執行結果
+
+```text
+純文字輸入：
+大家好！**我是 Markdown。** <script>alert('危險！');</script>
+
+安全性過濾：
+大家好！**我是 Markdown。** &lt;script&gt;alert('危險！');&lt;/script&gt;
+
+安全性 + Markdown 過濾：
+大家好！<b>我是 Markdown。</b> &lt;script&gt;alert('危險！');&lt;/script&gt;
+```
+
 ### Python 範例
 
 #### 概念範例

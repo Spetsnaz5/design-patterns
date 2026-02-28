@@ -295,6 +295,16 @@ $cart->setPaymentStrategy(new PayPalPayment());
 $cart->checkout(500);
 ```
 
+#### Output.txt: 執行結果
+
+```text
+選擇信用卡支付：
+已使用信用卡支付了 1000 元。
+
+選擇 PayPal 支付：
+已使用 PayPal 支付了 500 元。
+```
+
 ### Python 範例
 
 #### 概念範例

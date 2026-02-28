@@ -383,6 +383,18 @@ echo "\n使用者選擇了 user：\n";
 $userType->setValue("user");
 ```
 
+#### Output.txt: 執行結果
+
+```text
+使用者選擇了 admin：
+Mediator: 使用者類型改為 admin，更新提交按鈕文字。
+Button: 文字已變更為「管理員登入」。
+
+使用者選擇了 user：
+Mediator: 使用者類型改為 user，更新提交按鈕文字。
+Button: 文字已變更為「一般登入」。
+```
+
 ### Python 範例
 
 #### 概念範例

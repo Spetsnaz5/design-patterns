@@ -332,6 +332,15 @@ foreach ($iterator as $row) {
 }
 ```
 
+#### Output.txt: 執行結果
+
+```text
+遍歷 CSV 資料：
+姓名 | 年齡
+張三 | 25
+李四 | 30
+```
+
 ### Python 範例
 
 #### 概念範例

@@ -453,6 +453,22 @@ $page->changeRenderer($jsonRenderer);
 echo $page->view();
 ```
 
+#### Output.txt: 執行結果
+
+```text
+HTML 渲染結果：
+<html><body>
+<h1>首頁</h1>
+<p>歡迎來到我的網站。</p>
+</body></html>
+
+JSON 渲染結果：
+{
+  "title": "首頁",
+  "text": "歡迎來到我的網站。"
+}
+```
+
 ### Python 範例
 
 #### 概念範例

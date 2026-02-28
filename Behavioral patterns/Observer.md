@@ -359,6 +359,14 @@ $repository->attach(new LoggerObserver());
 $repository->createUser("newuser@example.com");
 ```
 
+#### Output.txt: 執行結果
+
+```text
+UserRepository: 已建立用戶 newuser@example.com。
+WelcomeEmailObserver: 已發送歡迎郵件。
+LoggerObserver: 已記錄用戶建立日誌。
+```
+
 ### Python 範例
 
 #### 概念範例
