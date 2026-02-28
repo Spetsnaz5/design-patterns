@@ -44,7 +44,11 @@
 
 ## 虛擬碼 (Pseudocode)
 
-此範例展示了如何使用疊代器模式，在不暴露社交網路（如 Facebook）底層 API 的情況下，遍歷其個人檔案。
+在本範例中，**疊代器**模式用於遍歷一個封裝了社交網路圖（如 Facebook）的複雜集合。
+
+![疊代器模式虛擬碼範例](https://refactoring.guru/images/patterns/diagrams/iterator/example.png)
+
+該集合提供了多種建立疊代器的方法。疊代器可以按照「朋友」或「同事」等不同關係來遍歷社交網路中的個人檔案。客戶端代碼不關心集合的底層 API（如 REST 請求或資料庫查詢），它只需使用疊代器介面即可獲取所需的資料。
 
 ```php
 <?php

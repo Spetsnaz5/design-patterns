@@ -21,7 +21,7 @@
 
 雖然「解析數據」的步驟在不同格式下完全不同，但其餘步驟幾乎是一樣的。如果你為每種格式都建立一個完整的類別，程式碼中會充斥著大量的重複內容。
 
-![問題示意圖](https://refactoring.guru/images/patterns/diagrams/template-method/example.png)
+![問題示意圖](https://refactoring.guru/images/patterns/diagrams/template-method/problem-1.5x.png)
 
 ---
 
@@ -46,7 +46,11 @@
 
 ## 虛擬碼 (Pseudocode)
 
-此範例展示了如何使用範本方法模式，為不同類型的網路遊戲開發者提供一個演算法框架。
+在本範例中，**範本方法**模式為簡單策略遊戲中的不同種族 AI 定義了一個通用框架。
+
+![範本方法模式虛擬碼範例](https://refactoring.guru/images/patterns/diagrams/template-method/example.png)
+
+遊戲中的所有種族（如獸人或人類）都有相似的行為模式：收集資源、建造建築、訓練士兵以及發動攻擊。抽象基底類別定義了執行這些步驟的順序。對於所有種族都相同的步驟（如收集資源），基底類別提供了預設實作。而那些對於不同種族有顯著差異的步驟（如建造特定建築），則留給子類別去實作。
 
 ```php
 <?php

@@ -14,7 +14,7 @@
 
 現在，你需要為這些類別新增一個功能：將其數據導出為 XML 格式。你計畫在每個類別中新增一個 `export` 方法。但這會導致核心類別被與其無關的「導出邏輯」污染。而且，如果你以後又想新增一個導出為 JSON 的功能，你必須再次修改所有類別。
 
-![問題示意圖](https://refactoring.guru/images/patterns/diagrams/visitor/example.png)
+![問題示意圖](https://refactoring.guru/images/patterns/diagrams/visitor/problem1-1.5x.png)
 
 ---
 
@@ -44,7 +44,11 @@
 
 ## 虛擬碼 (Pseudocode)
 
-此範例展示了如何使用訪問者模式，在不修改幾何圖形類別的情況下，為其添加導出為 XML 的功能。
+在本範例中，**訪問者**模式為幾何圖形層次結構添加了 XML 導出功能。
+
+![訪問者模式虛擬碼範例](https://refactoring.guru/images/patterns/diagrams/visitor/example.png)
+
+與其在每個圖形類別中直接實作導出邏輯，我們建立了一個專門負責導出的訪問者類別。當需要導出整個圖形列表時，我們只需將該訪問者傳遞給每個圖形。每個圖形會呼叫訪問者對應於其類別的方法（例如，圓形會呼叫「訪問圓形」方法），從而執行正確的導出行為。
 
 ```php
 <?php

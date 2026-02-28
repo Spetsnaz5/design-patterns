@@ -47,7 +47,11 @@
 
 ## 虛擬碼 (Pseudocode)
 
-此範例展示了如何使用觀察者模式，讓文字編輯器在檔案發生變更時通知其他物件（如日誌記錄器、郵件通知器）。
+在本範例中，**觀察者**模式讓文字編輯器物件可以將發生的事件通知給多個感興趣的訂閱者物件。
+
+![觀察者模式虛擬碼範例](https://refactoring.guru/images/patterns/diagrams/observer/example.png)
+
+當檔案發生變更時，編輯器會發送一個「保存」事件。訂閱了該事件的 `LoggingListener` 會將事件紀錄到日誌中，而 `EmailAlertListener` 則會發送電子郵件通知管理員。你可以隨時動態地添加或刪除訂閱者，而無需修改編輯器的程式碼。
 
 ```php
 <?php
