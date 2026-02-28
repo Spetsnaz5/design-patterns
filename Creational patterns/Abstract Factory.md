@@ -387,6 +387,210 @@ echo "Client: 使用第二個工廠類型測試相同的客戶端程式碼：\n"
 clientCode(new ConcreteFactory2());
 ```
 
+#### 實戰範例
+
+此範例展示了如何使用抽象工廠來建立跨平台的 UI 範本（Twig 與 PHPTemplate），確保它們與對應的渲染引擎一致。
+
+```php
+<?php
+
+namespace RefactoringGuru\AbstractFactory\RealWorld;
+
+/**
+ * 抽象工廠介面宣告了每種抽象產品類型的建立方法。
+ */
+interface TemplateFactory
+{
+    public function createTitleTemplate(): TitleTemplate;
+
+    public function createPageTemplate(): PageTemplate;
+
+    public function getRenderer(): TemplateRenderer;
+}
+
+/**
+ * 具體工廠：建立 Twig 範本。
+ */
+class TwigTemplateFactory implements TemplateFactory
+{
+    public function createTitleTemplate(): TitleTemplate
+    {
+        return new TwigTitleTemplate();
+    }
+
+    public function createPageTemplate(): PageTemplate
+    {
+        return new TwigPageTemplate($this->createTitleTemplate());
+    }
+
+    public function getRenderer(): TemplateRenderer
+    {
+        return new TwigRenderer();
+    }
+}
+
+/**
+ * 具體工廠：建立 PHPTemplate 範本。
+ */
+class PHPTemplateFactory implements TemplateFactory
+{
+    public function createTitleTemplate(): TitleTemplate
+    {
+        return new PHPTemplateTitleTemplate();
+    }
+
+    public function createPageTemplate(): PageTemplate
+    {
+        return new PHPTemplatePageTemplate($this->createTitleTemplate());
+    }
+
+    public function getRenderer(): TemplateRenderer
+    {
+        return new PHPTemplateRenderer();
+    }
+}
+
+/**
+ * 產品介面：標題範本。
+ */
+interface TitleTemplate
+{
+    public function getTemplateString(): string;
+}
+
+class TwigTitleTemplate implements TitleTemplate
+{
+    public function getTemplateString(): string
+    {
+        return "<h1>{{ title }}</h1>";
+    }
+}
+
+class PHPTemplateTitleTemplate implements TitleTemplate
+{
+    public function getTemplateString(): string
+    {
+        return "<h1><?= \$title; ?></h1>";
+    }
+}
+
+/**
+ * 產品介面：頁面範本。
+ */
+interface PageTemplate
+{
+    public function getTemplateString(): string;
+}
+
+abstract class BasePageTemplate implements PageTemplate
+{
+    protected $titleTemplate;
+
+    public function __construct(TitleTemplate $titleTemplate)
+    {
+        $this->titleTemplate = $titleTemplate;
+    }
+}
+
+class TwigPageTemplate extends BasePageTemplate
+{
+    public function getTemplateString(): string
+    {
+        $renderedTitle = $this->titleTemplate->getTemplateString();
+
+        return <<<HTML
+        <div class="page">
+            $renderedTitle
+            <article class="content">{{ content }}</article>
+        </div>
+        HTML;
+    }
+}
+
+class PHPTemplatePageTemplate extends BasePageTemplate
+{
+    public function getTemplateString(): string
+    {
+        $renderedTitle = $this->titleTemplate->getTemplateString();
+
+        return <<<HTML
+        <div class="page">
+            $renderedTitle
+            <article class="content"><?= \$content; ?></article>
+        </div>
+        HTML;
+    }
+}
+
+/**
+ * 產品介面：範本渲染器。
+ */
+interface TemplateRenderer
+{
+    public function render(string $templateString, array $arguments = []): string;
+}
+
+class TwigRenderer implements TemplateRenderer
+{
+    public function render(string $templateString, array $arguments = []): string
+    {
+        return "Rendering Twig: " . $templateString; // 模擬渲染過程
+    }
+}
+
+class PHPTemplateRenderer implements TemplateRenderer
+{
+    public function render(string $templateString, array $arguments = []): string
+    {
+        return "Rendering PHPTemplate: " . $templateString; // 模擬渲染過程
+    }
+}
+
+/**
+ * 頁面類別使用工廠。
+ */
+class Page
+{
+    public $title;
+    public $content;
+
+    public function __construct($title, $content)
+    {
+        $this->title = $title;
+        $this->content = $content;
+    }
+
+    public function render(TemplateFactory $factory): string
+    {
+        $pageTemplate = $factory->createPageTemplate();
+        $renderer = $factory->getRenderer();
+
+        return $renderer->render($pageTemplate->getTemplateString(), [
+            'title' => $this->title,
+            'content' => $this->content
+        ]);
+    }
+}
+
+/**
+ * 測試。
+ */
+$page = new Page('樣本頁面', '這是正文內容。');
+
+echo "使用 PHPTemplate 工廠進行實際渲染測試：\n";
+echo $page->render(new PHPTemplateFactory());
+```
+
+#### Output.txt: 執行結果
+
+```text
+使用 PHPTemplate 工廠進行實際渲染測試：
+Rendering PHPTemplate: <div class="page">
+    <h1><?= $title; ?></h1>
+    <article class="content"><?= $content; ?></article>
+</div>
+```
+
 ### Python 範例
 
 #### 概念範例

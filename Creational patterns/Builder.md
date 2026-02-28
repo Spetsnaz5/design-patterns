@@ -375,6 +375,131 @@ $director = new Director();
 clientCode($director);
 ```
 
+#### 實戰範例
+
+此範例展示了如何使用生成器模式來建立不同類型（MySQL 與 PostgreSQL）的 SQL 查詢語句。
+
+```php
+<?php
+
+namespace RefactoringGuru\Builder\RealWorld;
+
+/**
+ * 生成器介面宣告了一組用於建立 SQL 查詢的方法。
+ */
+interface SQLQueryBuilder
+{
+    public function select(string $table, array $fields): SQLQueryBuilder;
+
+    public function where(string $field, string $value, string $operator = '='): SQLQueryBuilder;
+
+    public function limit(int $start, int $offset): SQLQueryBuilder;
+
+    public function getSQL(): string;
+}
+
+/**
+ * 具體生成器：MySQL 查詢生成器。
+ */
+class MysqlQueryBuilder implements SQLQueryBuilder
+{
+    protected $query;
+
+    protected function reset(): void
+    {
+        $this->query = new \stdClass();
+    }
+
+    public function select(string $table, array $fields): SQLQueryBuilder
+    {
+        $this->reset();
+        $this->query->base = "SELECT " . implode(", ", $fields) . " FROM " . $table;
+        $this->query->type = 'select';
+
+        return $this;
+    }
+
+    public function where(string $field, string $value, string $operator = '='): SQLQueryBuilder
+    {
+        if (!in_array($this->query->type, ['select', 'update', 'delete'])) {
+            throw new \Exception("WHERE can only be added to SELECT, UPDATE OR DELETE");
+        }
+        $this->query->where[] = "$field $operator '$value'";
+
+        return $this;
+    }
+
+    public function limit(int $start, int $offset): SQLQueryBuilder
+    {
+        if (!in_array($this->query->type, ['select'])) {
+            throw new \Exception("LIMIT can only be added to SELECT");
+        }
+        $this->query->limit = " LIMIT " . $start . ", " . $offset;
+
+        return $this;
+    }
+
+    public function getSQL(): string
+    {
+        $query = $this->query;
+        $sql = $query->base;
+        if (!empty($query->where)) {
+            $sql .= " WHERE " . implode(' AND ', $query->where);
+        }
+        if (isset($query->limit)) {
+            $sql .= $query->limit;
+        }
+        $sql .= ";";
+        return $sql;
+    }
+}
+
+/**
+ * 具體生成器：PostgreSQL 查詢生成器。
+ */
+class PostgresQueryBuilder extends MysqlQueryBuilder
+{
+    public function limit(int $start, int $offset): SQLQueryBuilder
+    {
+        parent::limit($start, $offset);
+        $this->query->limit = " LIMIT " . $start . " OFFSET " . $offset;
+
+        return $this;
+    }
+}
+
+/**
+ * 測試。
+ */
+function clientCode(SQLQueryBuilder $queryBuilder)
+{
+    $query = $queryBuilder
+        ->select("users", ["name", "email", "password"])
+        ->where("age", "18", ">")
+        ->where("age", "30", "<")
+        ->limit(10, 20)
+        ->getSQL();
+
+    echo $query;
+}
+
+echo "測試 MySQL 查詢生成器：\n";
+clientCode(new MysqlQueryBuilder());
+
+echo "\n\n測試 PostgreSQL 查詢生成器：\n";
+clientCode(new PostgresQueryBuilder());
+```
+
+#### Output.txt: 執行結果
+
+```text
+測試 MySQL 查詢生成器：
+SELECT name, email, password FROM users WHERE age > '18' AND age < '30' LIMIT 10, 20;
+
+測試 PostgreSQL 查詢生成器：
+SELECT name, email, password FROM users WHERE age > '18' AND age < '30' LIMIT 10 OFFSET 20;
+```
+
 #### Output.txt: 執行結果
 
 ```text

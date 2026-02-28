@@ -275,6 +275,91 @@ echo "Client: 相同的用戶端程式碼可以與不同的子類別一起工作
 clientCode(new ConcreteClass2());
 ```
 
+#### 實戰範例
+
+此範例展示了如何使用範本方法模式來建立一個社群網路分析框架，該框架定義了分析數據的通用步驟（抓取、過濾、報告），並由子類別實作特定平台的行為。
+
+```php
+<?php
+
+namespace RefactoringGuru\TemplateMethod\RealWorld;
+
+/**
+ * 抽象類別：社群網路。
+ */
+abstract class SocialNetwork
+{
+    private $username;
+    private $password;
+
+    public function __construct(string $username, string $password)
+    {
+        $this->username = $username;
+        $this->password = $password;
+    }
+
+    /**
+     * 範本方法。
+     */
+    public function post(string $message): void
+    {
+        if ($this->logIn($this->username, $this->password)) {
+            $this->sendData($message);
+            $this->logOut();
+        }
+    }
+
+    abstract public function logIn(string $userName, string $password): bool;
+    abstract public function sendData(string $message): void;
+    abstract public function logOut(): void;
+}
+
+/**
+ * 具體類別：Facebook。
+ */
+class Facebook extends SocialNetwork
+{
+    public function logIn(string $userName, string $password): bool { echo "已登入 Facebook 用戶：$userName\n"; return true; }
+    public function sendData(string $message): void { echo "Facebook 已發佈訊息：$message\n"; }
+    public function logOut(): void { echo "已登出 Facebook。\n"; }
+}
+
+/**
+ * 具體類別：Twitter。
+ */
+class Twitter extends SocialNetwork
+{
+    public function logIn(string $userName, string $password): bool { echo "已登入 Twitter 用戶：$userName\n"; return true; }
+    public function sendData(string $message): void { echo "Twitter 已發佈訊息：$message\n"; }
+    public function logOut(): void { echo "已登出 Twitter。\n"; }
+}
+
+/**
+ * 測試。
+ */
+echo "測試 Facebook 發佈：\n";
+$fb = new Facebook("user1", "pass1");
+$fb->post("大家好！");
+
+echo "\n測試 Twitter 發佈：\n";
+$tw = new Twitter("user2", "pass2");
+$tw->post("Hello Twitter!");
+```
+
+#### Output.txt: 執行結果
+
+```text
+測試 Facebook 發佈：
+已登入 Facebook 用戶：user1
+Facebook 已發佈訊息：大家好！
+已登出 Facebook。
+
+測試 Twitter 發佈：
+已登入 Twitter 用戶：user2
+Twitter 已發佈訊息：Hello Twitter!
+已登出 Twitter。
+```
+
 #### Output.txt: 執行結果
 
 ```text

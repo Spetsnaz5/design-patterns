@@ -276,6 +276,116 @@ addCarToPoliceDatabase($factory, "CL234IR", "James Doe", "BMW", "X1", "red");
 $factory->listFlyweights();
 ```
 
+#### 實戰範例
+
+此範例展示了如何使用享元模式來最佳化文字編輯器中的字型與格式管理，避免為每個字元建立獨立的樣式物件。
+
+```php
+<?php
+
+namespace RefactoringGuru\Flyweight\RealWorld;
+
+/**
+ * 享元類別：字元格式（內在狀態）。
+ */
+class CharacterFormat
+{
+    private $font;
+    private $size;
+    private $color;
+
+    public function __construct(string $font, int $size, string $color)
+    {
+        $this->font = $font;
+        $this->size = $size;
+        $this->color = $color;
+    }
+
+    public function render(string $char): string
+    {
+        return "<span style=\"font-family:$this->font; font-size:{$this->size}px; color:$this->color;\">$char</span>";
+    }
+}
+
+/**
+ * 享元工廠。
+ */
+class CharacterFormatFactory
+{
+    private $formats = [];
+
+    public function getFormat(string $font, int $size, string $color): CharacterFormat
+    {
+        $key = md5($font . $size . $color);
+        if (!isset($this->formats[$key])) {
+            $this->formats[$key] = new CharacterFormat($font, $size, $color);
+        }
+
+        return $this->formats[$key];
+    }
+
+    public function getFormatCount(): int
+    {
+        return count($this->formats);
+    }
+}
+
+/**
+ * 情境類別：具體字元。
+ */
+class Character
+{
+    private $symbol;
+    private $format;
+
+    public function __construct(string $symbol, CharacterFormat $format)
+    {
+        $this->symbol = $symbol;
+        $this->format = $format;
+    }
+
+    public function render(): string
+    {
+        return $this->format->render($this->symbol);
+    }
+}
+
+/**
+ * 測試。
+ */
+$factory = new CharacterFormatFactory();
+$document = [];
+
+$f1 = $factory->getFormat("Arial", 12, "black");
+$f2 = $factory->getFormat("Verdana", 14, "red");
+
+$text = "Hello World!";
+for ($i = 0; $i < strlen($text); $i++) {
+    $format = ($i % 2 == 0) ? $f1 : $f2;
+    $document[] = new Character($text[$i], $format);
+}
+
+echo "渲染文件內容：\n";
+foreach ($document as $char) {
+    echo $char->render();
+}
+
+echo "\n\n總共建立了 " . count($document) . " 個字元物件。\n";
+echo "但只使用了 " . $factory->getFormatCount() . " 個格式物件（享元）。\n";
+```
+
+#### Output.txt: 執行結果
+
+```text
+渲染文件內容：
+<span style="font-family:Arial; font-size:12px; color:black;">H</span>
+<span style="font-family:Verdana; font-size:14px; color:red;">e</span>
+<span style="font-family:Arial; font-size:12px; color:black;">l</span>
+...
+總共建立了 12 個字元物件。
+但只使用了 2 個格式物件（享元）。
+```
+
 #### Output.txt: 執行結果
 
 ```text

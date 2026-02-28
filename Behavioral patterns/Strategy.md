@@ -226,6 +226,73 @@ $context->setStrategy(new ConcreteStrategyB());
 $context->doSomeBusinessLogic();
 ```
 
+#### 實戰範例
+
+此範例展示了如何使用策略模式來實作多種支付方式（信用卡、PayPal、虛擬貨幣），讓購物車在不修改核心程式碼的情況下支援新的支付手段。
+
+```php
+<?php
+
+namespace RefactoringGuru\Strategy\RealWorld;
+
+/**
+ * 策略介面：支付方式。
+ */
+interface PaymentStrategy
+{
+    public function pay(int $amount): void;
+}
+
+/**
+ * 具體策略：信用卡支付。
+ */
+class CreditCardPayment implements PaymentStrategy
+{
+    public function pay(int $amount): void { echo "已使用信用卡支付了 $amount 元。\n"; }
+}
+
+/**
+ * 具體策略：PayPal 支付。
+ */
+class PayPalPayment implements PaymentStrategy
+{
+    public function pay(int $amount): void { echo "已使用 PayPal 支付了 $amount 元。\n"; }
+}
+
+/**
+ * 上下文：購物車。
+ */
+class ShoppingCart
+{
+    private $strategy;
+    public function setPaymentStrategy(PaymentStrategy $s) { $this->strategy = $s; }
+    public function checkout(int $amount) { $this->strategy->pay($amount); }
+}
+
+/**
+ * 測試。
+ */
+$cart = new ShoppingCart();
+
+echo "選擇信用卡支付：\n";
+$cart->setPaymentStrategy(new CreditCardPayment());
+$cart->checkout(1000);
+
+echo "\n選擇 PayPal 支付：\n";
+$cart->setPaymentStrategy(new PayPalPayment());
+$cart->checkout(500);
+```
+
+#### Output.txt: 執行結果
+
+```text
+選擇信用卡支付：
+已使用信用卡支付了 1000 元。
+
+選擇 PayPal 支付：
+已使用 PayPal 支付了 500 元。
+```
+
 #### Output.txt: 執行結果
 
 ```text

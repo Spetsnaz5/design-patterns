@@ -314,6 +314,173 @@ echo "App: 啟用了 ConcreteCreator2。\n";
 clientCode(new ConcreteCreator2());
 ```
 
+#### 實戰範例
+
+此範例展示了如何使用工廠方法來建立社交網路連接器（Facebook 與 LinkedIn），讓應用程式在不依賴具體類別的情況下發佈訊息。
+
+```php
+<?php
+
+namespace RefactoringGuru\FactoryMethod\RealWorld;
+
+/**
+ * 創建者：社交網路發佈工具。
+ */
+abstract class SocialNetworkPoster
+{
+    /**
+     * 工廠方法。
+     */
+    abstract public function getSocialNetwork(): SocialNetworkConnector;
+
+    /**
+     * 創建者的主要邏輯。
+     */
+    public function post($content): void
+    {
+        $network = $this->getSocialNetwork();
+        $network->logIn();
+        $network->createPost($content);
+        $network->logout();
+    }
+}
+
+/**
+ * 具體創建者：Facebook 發佈工具。
+ */
+class FacebookPoster extends SocialNetworkPoster
+{
+    private $login, $password;
+
+    public function __construct(string $login, string $password)
+    {
+        $this->login = $login;
+        $this->password = $password;
+    }
+
+    public function getSocialNetwork(): SocialNetworkConnector
+    {
+        return new FacebookConnector($this->login, $this->password);
+    }
+}
+
+/**
+ * 具體創建者：LinkedIn 發佈工具。
+ */
+class LinkedInPoster extends SocialNetworkPoster
+{
+    private $email, $password;
+
+    public function __construct(string $email, string $password)
+    {
+        $this->email = $email;
+        $this->password = $password;
+    }
+
+    public function getSocialNetwork(): SocialNetworkConnector
+    {
+        return new LinkedInConnector($this->email, $this->password);
+    }
+}
+
+/**
+ * 產品介面：社交網路連接器。
+ */
+interface SocialNetworkConnector
+{
+    public function logIn(): void;
+    public function logOut(): void;
+    public function createPost($content): void;
+}
+
+/**
+ * 具體產品：Facebook 連接器。
+ */
+class FacebookConnector implements SocialNetworkConnector
+{
+    private $login, $password;
+
+    public function __construct(string $login, string $password)
+    {
+        $this->login = $login;
+        $this->password = $password;
+    }
+
+    public function logIn(): void
+    {
+        echo "發送 HTTP 請求以登入 Facebook：用戶 $this->login\n";
+    }
+
+    public function logOut(): void
+    {
+        echo "發送 HTTP 請求以登出 Facebook：用戶 $this->login\n";
+    }
+
+    public function createPost($content): void
+    {
+        echo "在 Facebook 動態時報上發佈訊息：$content\n";
+    }
+}
+
+/**
+ * 具體產品：LinkedIn 連接器。
+ */
+class LinkedInConnector implements SocialNetworkConnector
+{
+    private $email, $password;
+
+    public function __construct(string $email, string $password)
+    {
+        $this->email = $email;
+        $this->password = $password;
+    }
+
+    public function logIn(): void
+    {
+        echo "發送 HTTP 請求以登入 LinkedIn：用戶 $this->email\n";
+    }
+
+    public function logOut(): void
+    {
+        echo "發送 HTTP 請求以登出 LinkedIn：用戶 $this->email\n";
+    }
+
+    public function createPost($content): void
+    {
+        echo "在 LinkedIn 動態時報上發佈訊息：$content\n";
+    }
+}
+
+/**
+ * 測試。
+ */
+function clientCode(SocialNetworkPoster $creator)
+{
+    $creator->post("Hello world!");
+}
+
+echo "測試 Facebook 發佈工具：\n";
+clientCode(new FacebookPoster("john_smith", "******"));
+
+echo "\n\n測試 LinkedIn 發佈工具：\n";
+clientCode(new LinkedInPoster("john_smith@example.com", "******"));
+```
+
+#### Output.txt: 執行結果
+
+```text
+測試 Facebook 發佈工具：
+發送 HTTP 請求以登入 Facebook：用戶 john_smith
+在 Facebook 動態時報上發佈訊息：Hello world!
+發送 HTTP 請求以登出 Facebook：用戶 john_smith
+
+
+測試 LinkedIn 發佈工具：
+發送 HTTP 請求以登入 LinkedIn：用戶 john_smith@example.com
+在 LinkedIn 動態時報上發佈訊息：Hello world!
+發送 HTTP 請求以登出 LinkedIn：用戶 john_smith@example.com
+```
+
 #### Output.txt: 執行結果
 
 ```text

@@ -276,6 +276,87 @@ $visitor2 = new ConcreteVisitor2();
 clientCode($components, $visitor2);
 ```
 
+#### 實戰範例
+
+此範例展示了如何使用訪問者模式來實作一個複雜的報表系統，該系統可以對不同類型的建築物（公司、住宅）進行各種分析（稅務分析、保險估價），而無需修改建築物類別。
+
+```php
+<?php
+
+namespace RefactoringGuru\Visitor\RealWorld;
+
+/**
+ * 元件介面：建築物。
+ */
+interface Entity
+{
+    public function accept(Visitor $visitor): void;
+}
+
+/**
+ * 具體元件：公司。
+ */
+class Company implements Entity
+{
+    private $employees;
+    public function __construct(int $employees) { $this->employees = $employees; }
+    public function getEmployees() { return $this->employees; }
+    public function accept(Visitor $visitor): void { $visitor->visitCompany($this); }
+}
+
+/**
+ * 具體元件：住宅。
+ */
+class Residential implements Entity
+{
+    private $residents;
+    public function __construct(int $residents) { $this->residents = $residents; }
+    public function getResidents() { return $this->residents; }
+    public function accept(Visitor $visitor): void { $visitor->visitResidential($this); }
+}
+
+/**
+ * 訪問者介面。
+ */
+interface Visitor
+{
+    public function visitCompany(Company $company): void;
+    public function visitResidential(Residential $res): void;
+}
+
+/**
+ * 具體訪問者：保險估價。
+ */
+class InsuranceVisitor implements Visitor
+{
+    public function visitCompany(Company $company): void { echo "公司保險報價：每位員工 100 元，共 " . ($company->getEmployees() * 100) . " 元。\n"; }
+    public function visitResidential(Residential $res): void { echo "住宅保險報價：每位居民 50 元，共 " . ($res->getResidents() * 50) . " 元。\n"; }
+}
+
+/**
+ * 測試。
+ */
+$entities = [
+    new Company(100),
+    new Residential(4)
+];
+
+$insurance = new InsuranceVisitor();
+
+echo "保險報價報表：\n";
+foreach ($entities as $entity) {
+    $entity->accept($insurance);
+}
+```
+
+#### Output.txt: 執行結果
+
+```text
+保險報價報表：
+公司保險報價：每位員工 100 元，共 10000 元。
+住宅保險報價：每位居民 50 元，共 200 元。
+```
+
 #### Output.txt: 執行結果
 
 ```text

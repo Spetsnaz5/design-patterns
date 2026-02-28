@@ -243,6 +243,93 @@ $context->request1();
 $context->request2();
 ```
 
+#### 實戰範例
+
+此範例展示了如何使用狀態模式來管理電商訂單的流轉過程（待付款、已發貨、已完成）。
+
+```php
+<?php
+
+namespace RefactoringGuru\State\RealWorld;
+
+/**
+ * 上下文：訂單。
+ */
+class Order
+{
+    private $state;
+
+    public function __construct() { $this->transitionTo(new PaymentPendingState()); }
+
+    public function transitionTo(OrderState $state): void
+    {
+        echo "訂單狀態轉換為：" . get_class($state) . "\n";
+        $this->state = $state;
+        $this->state->setOrder($this);
+    }
+
+    public function proceed(): void { $this->state->proceed(); }
+    public function cancel(): void { $this->state->cancel(); }
+}
+
+/**
+ * 狀態基底類別。
+ */
+abstract class OrderState
+{
+    protected $order;
+    public function setOrder(Order $order) { $this->order = $order; }
+    abstract public function proceed(): void;
+    abstract public function cancel(): void;
+}
+
+/**
+ * 具體狀態：待付款。
+ */
+class PaymentPendingState extends OrderState
+{
+    public function proceed(): void { echo "付款成功，準備發貨。\n"; $this->order->transitionTo(new ShippedState()); }
+    public function cancel(): void { echo "訂單已取消。\n"; }
+}
+
+/**
+ * 具體狀態：已發貨。
+ */
+class ShippedState extends OrderState
+{
+    public function proceed(): void { echo "用戶已確認收貨。\n"; $this->order->transitionTo(new CompletedState()); }
+    public function cancel(): void { echo "已發貨訂單不能直接取消，需申請退貨。\n"; }
+}
+
+/**
+ * 具體狀態：已完成。
+ */
+class CompletedState extends OrderState
+{
+    public function proceed(): void { echo "訂單已完成，無後續操作。\n"; }
+    public function cancel(): void { echo "已完成訂單不能取消。\n"; }
+}
+
+/**
+ * 測試。
+ */
+$order = new Order();
+$order->proceed();
+$order->proceed();
+$order->cancel();
+```
+
+#### Output.txt: 執行結果
+
+```text
+訂單狀態轉換為：RefactoringGuru\State\RealWorld\PaymentPendingState
+付款成功，準備發貨。
+訂單狀態轉換為：RefactoringGuru\State\RealWorld\ShippedState
+用戶已確認收貨。
+訂單狀態轉換為：RefactoringGuru\State\RealWorld\CompletedState
+已完成訂單不能取消。
+```
+
 #### Output.txt: 執行結果
 
 ```text

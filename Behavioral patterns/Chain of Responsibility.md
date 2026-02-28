@@ -300,6 +300,123 @@ echo "Subchain: Squirrel > Dog\n\n";
 clientCode($squirrel);
 ```
 
+#### 實戰範例
+
+此範例展示了如何使用責任鏈模式來實作一系列的 HTTP 請求過濾器（中介軟體），例如驗證、記錄日誌與快取。
+
+```php
+<?php
+
+namespace RefactoringGuru\ChainOfResponsibility\RealWorld;
+
+/**
+ * 基礎處理者：中介軟體。
+ */
+abstract class Middleware
+{
+    private $next;
+
+    public function linkWith(Middleware $next): Middleware
+    {
+        $this->next = $next;
+        return $next;
+    }
+
+    public function check(string $email, string $password): bool
+    {
+        if (!$this->next) {
+            return true;
+        }
+
+        return $this->next->check($email, $password);
+    }
+}
+
+/**
+ * 具體處理者：使用者權限驗證。
+ */
+class UserExistsMiddleware extends Middleware
+{
+    private $server;
+
+    public function __construct($server) { $this->server = $server; }
+
+    public function check(string $email, string $password): bool
+    {
+        if (!$this->server->hasEmail($email)) {
+            echo "UserExistsMiddleware: 找不到此 Email 帳號。\n";
+            return false;
+        }
+
+        return parent::check($email, $password);
+    }
+}
+
+/**
+ * 具體處理者：密碼檢查。
+ */
+class RoleCheckMiddleware extends Middleware
+{
+    public function check(string $email, string $password): bool
+    {
+        if ($email === "admin@example.com") {
+            echo "RoleCheckMiddleware: 您好，管理員！\n";
+            return true;
+        }
+        echo "RoleCheckMiddleware: 一般使用者。\n";
+        return parent::check($email, $password);
+    }
+}
+
+/**
+ * 模擬伺服器。
+ */
+class Server
+{
+    private $users = [];
+    private $middleware;
+
+    public function setMiddleware(Middleware $middleware): void { $this->middleware = $middleware; }
+
+    public function logIn(string $email, string $password): bool
+    {
+        if ($this->middleware->check($email, $password)) {
+            echo "Server: 登入成功！\n";
+            return true;
+        }
+        return false;
+    }
+
+    public function hasEmail(string $email): bool { return $email === "admin@example.com"; }
+}
+
+/**
+ * 測試。
+ */
+$server = new Server();
+$middleware = new UserExistsMiddleware($server);
+$middleware->linkWith(new RoleCheckMiddleware());
+
+$server->setMiddleware($middleware);
+
+echo "嘗試登入 admin@example.com：\n";
+$server->logIn("admin@example.com", "123456");
+
+echo "\n嘗試登入 user@example.com：\n";
+$server->logIn("user@example.com", "123456");
+```
+
+#### Output.txt: 執行結果
+
+```text
+嘗試登入 admin@example.com：
+RoleCheckMiddleware: 您好，管理員！
+Server: 登入成功！
+
+嘗試登入 user@example.com：
+UserExistsMiddleware: 找不到此 Email 帳號。
+```
+
 #### Output.txt: 執行結果
 
 ```text

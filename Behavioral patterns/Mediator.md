@@ -284,6 +284,102 @@ echo "Client 觸發操作 D：\n";
 $c2->doD();
 ```
 
+#### 實戰範例
+
+此範例展示了如何使用中介者模式來管理複雜表單中各個元件（如選單、輸入框與提交按鈕）之間的交互邏輯。
+
+```php
+<?php
+
+namespace RefactoringGuru\Mediator\RealWorld;
+
+/**
+ * 中介者介面。
+ */
+interface Mediator
+{
+    public function notify(object $sender, string $event): void;
+}
+
+/**
+ * 具體中介者：登入表單。
+ */
+class AuthenticationMediator implements Mediator
+{
+    private $userType;
+    private $submitButton;
+
+    public function __construct(Select $userType, Button $submitButton)
+    {
+        $this->userType = $userType;
+        $this->userType->setMediator($this);
+        $this->submitButton = $submitButton;
+        $this->submitButton->setMediator($this);
+    }
+
+    public function notify(object $sender, string $event): void
+    {
+        if ($sender === $this->userType && $event === "change") {
+            echo "Mediator: 使用者類型改為 " . $this->userType->getValue() . "，更新提交按鈕文字。\n";
+            $this->submitButton->setText($this->userType->getValue() === "admin" ? "管理員登入" : "一般登入");
+        }
+    }
+}
+
+/**
+ * 元件基底類別。
+ */
+abstract class Component
+{
+    protected $mediator;
+    public function setMediator(Mediator $mediator) { $this->mediator = $mediator; }
+}
+
+/**
+ * 具體元件：下拉選單。
+ */
+class Select extends Component
+{
+    private $value;
+    public function setValue($value) { $this->value = $value; $this->mediator->notify($this, "change"); }
+    public function getValue() { return $this->value; }
+}
+
+/**
+ * 具體元件：按鈕。
+ */
+class Button extends Component
+{
+    private $text;
+    public function setText($text) { $this->text = $text; echo "Button: 文字已變更為「$text」。\n"; }
+}
+
+/**
+ * 測試。
+ */
+$userType = new Select();
+$submit = new Button();
+$mediator = new AuthenticationMediator($userType, $submit);
+
+echo "使用者選擇了 admin：\n";
+$userType->setValue("admin");
+
+echo "\n使用者選擇了 user：\n";
+$userType->setValue("user");
+```
+
+#### Output.txt: 執行結果
+
+```text
+使用者選擇了 admin：
+Mediator: 使用者類型改為 admin，更新提交按鈕文字。
+Button: 文字已變更為「管理員登入」。
+
+使用者選擇了 user：
+Mediator: 使用者類型改為 user，更新提交按鈕文字。
+Button: 文字已變更為「一般登入」。
+```
+
 #### Output.txt: 執行結果
 
 ```text

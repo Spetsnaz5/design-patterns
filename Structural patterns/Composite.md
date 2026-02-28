@@ -361,6 +361,128 @@ echo "Client: 我不需要檢查元件類別，即使在添加新元件時也是
 clientCode2($tree, $simple);
 ```
 
+#### 實戰範例
+
+此範例展示了如何使用組合模式來建立一個複雜的 HTML 表單，其中包含多個嵌套的表單元素（輸入框、群組、按鈕）。
+
+```php
+<?php
+
+namespace RefactoringGuru\Composite\RealWorld;
+
+/**
+ * 元件介面：表單元素。
+ */
+abstract class FormElement
+{
+    protected $name;
+    protected $title;
+
+    public function __construct(string $name, string $title)
+    {
+        $this->name = $name;
+        $this->title = $title;
+    }
+
+    abstract public function render(): string;
+}
+
+/**
+ * 葉節點：輸入框。
+ */
+class Input extends FormElement
+{
+    public function render(): string
+    {
+        return "  <label for=\"$this->name\">$this->title</label>\n" .
+            "  <input type=\"text\" name=\"$this->name\" id=\"$this->name\">\n";
+    }
+}
+
+/**
+ * 複合物：表單。
+ */
+class Form extends FormElement
+{
+    protected $fields = [];
+
+    public function addField(FormElement $field): void
+    {
+        $this->fields[] = $field;
+    }
+
+    public function render(): string
+    {
+        $output = "<form name=\"$this->name\">\n" .
+            "  <h3>$this->title</h3>\n";
+
+        foreach ($this->fields as $field) {
+            $output .= $field->render();
+        }
+
+        $output .= "</form>\n";
+
+        return $output;
+    }
+}
+
+/**
+ * 複合物：欄位集 (Fieldset)。
+ */
+class Fieldset extends Form
+{
+    public function render(): string
+    {
+        $output = "  <fieldset name=\"$this->name\">\n" .
+            "    <legend>$this->title</legend>\n";
+
+        foreach ($this->fields as $field) {
+            $output .= "    " . $field->render();
+        }
+
+        $output .= "  </fieldset>\n";
+
+        return $output;
+    }
+}
+
+/**
+ * 測試。
+ */
+$form = new Form("order", "產品訂單表單");
+$form->addField(new Input("name", "姓名"));
+$form->addField(new Input("email", "Email"));
+
+$address = new Fieldset("address", "地址資料");
+$address->addField(new Input("street", "街道"));
+$address->addField(new Input("city", "城市"));
+
+$form->addField($address);
+
+echo "表單渲染結果：\n";
+echo $form->render();
+```
+
+#### Output.txt: 執行結果
+
+```text
+表單渲染結果：
+<form name="order">
+  <h3>產品訂單表單</h3>
+  <label for="name">姓名</label>
+  <input type="text" name="name" id="name">
+  <label for="email">Email</label>
+  <input type="text" name="email" id="email">
+  <fieldset name="address">
+    <legend>地址資料</legend>
+    <label for="street">街道</label>
+    <input type="text" name="street" id="street">
+    <label for="city">城市</label>
+    <input type="text" name="city" id="city">
+  </fieldset>
+</form>
+```
+
 #### Output.txt: 執行結果
 
 ```text

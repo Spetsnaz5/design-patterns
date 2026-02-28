@@ -271,6 +271,62 @@ foreach ($collection->getReverseIterator() as $item) {
 }
 ```
 
+#### 實戰範例
+
+此範例展示了如何使用疊代器模式來逐行讀取一個虛擬的 CSV 資料集合，而無需將整個檔案內容載入記憶體。
+
+```php
+<?php
+
+namespace RefactoringGuru\Iterator\RealWorld;
+
+/**
+ * 具體疊代器：CSV 疊代器。
+ */
+class CsvIterator implements \Iterator
+{
+    private $data;
+    private $position = 0;
+
+    public function __construct(array $data) { $this->data = $data; }
+
+    public function rewind(): void { $this->position = 0; }
+
+    public function current(): mixed { return $this->data[$this->position]; }
+
+    public function key(): mixed { return $this->position; }
+
+    public function next(): void { $this->position++; }
+
+    public function valid(): bool { return isset($this->data[$this->position]); }
+}
+
+/**
+ * 測試。
+ */
+$csvData = [
+    ["姓名", "年齡"],
+    ["張三", "25"],
+    ["李四", "30"]
+];
+
+$iterator = new CsvIterator($csvData);
+
+echo "遍歷 CSV 資料：\n";
+foreach ($iterator as $row) {
+    echo implode(" | ", $row) . "\n";
+}
+```
+
+#### Output.txt: 執行結果
+
+```text
+遍歷 CSV 資料：
+姓名 | 年齡
+張三 | 25
+李四 | 30
+```
+
 #### Output.txt: 執行結果
 
 ```text

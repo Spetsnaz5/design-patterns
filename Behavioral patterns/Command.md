@@ -290,6 +290,92 @@ $invoker->setOnFinish(new ComplexCommand($receiver, "發送報告", "儲存日�
 $invoker->doSomethingImportant();
 ```
 
+#### 實戰範例
+
+此範例展示了如何使用命令模式來將資料庫操作封裝為物件，以便將它們放入佇列中延後執行或記錄日誌。
+
+```php
+<?php
+
+namespace RefactoringGuru\Command\RealWorld;
+
+/**
+ * 命令介面。
+ */
+interface Command
+{
+    public function execute(): void;
+}
+
+/**
+ * 具體命令：新增使用者。
+ */
+class AddUserCommand implements Command
+{
+    private $email;
+
+    public function __construct(string $email) { $this->email = $email; }
+
+    public function execute(): void
+    {
+        echo "Database: 已將使用者 $this->email 新增至資料庫。\n";
+    }
+}
+
+/**
+ * 具體命令：發送歡迎郵件。
+ */
+class SendEmailCommand implements Command
+{
+    private $email;
+
+    public function __construct(string $email) { $this->email = $email; }
+
+    public function execute(): void
+    {
+        echo "EmailService: 已向 $this->email 發送歡迎郵件。\n";
+    }
+}
+
+/**
+ * 發送者：命令佇列。
+ */
+class CommandQueue
+{
+    private $commands = [];
+
+    public function addCommand(Command $command): void
+    {
+        $this->commands[] = $command;
+    }
+
+    public function run(): void
+    {
+        foreach ($this->commands as $command) {
+            $command->execute();
+        }
+    }
+}
+
+/**
+ * 測試。
+ */
+$queue = new CommandQueue();
+$queue->addCommand(new AddUserCommand("john@example.com"));
+$queue->addCommand(new SendEmailCommand("john@example.com"));
+
+echo "啟動命令佇列任務：\n";
+$queue->run();
+```
+
+#### Output.txt: 執行結果
+
+```text
+啟動命令佇列任務：
+Database: 已將使用者 john@example.com 新增至資料庫。
+EmailService: 已向 john@example.com 發送歡迎郵件。
+```
+
 #### Output.txt: 執行結果
 
 ```text

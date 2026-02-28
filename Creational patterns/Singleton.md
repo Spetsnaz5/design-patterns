@@ -232,6 +232,96 @@ function clientCode()
 clientCode();
 ```
 
+#### 實戰範例
+
+此範例展示了如何使用單例模式來管理全域日誌記錄器（Logger）和配置管理（Config）。
+
+```php
+<?php
+
+namespace RefactoringGuru\Singleton\RealWorld;
+
+/**
+ * 實戰單例：Logger。
+ */
+class Logger
+{
+    private static $instances = [];
+
+    protected function __construct() { }
+
+    protected function __clone() { }
+
+    public function __wakeup() { throw new \Exception("無法反序列化單例。"); }
+
+    public static function getInstance(): Logger
+    {
+        $cls = static::class;
+        if (!isset(self::$instances[$cls])) {
+            self::$instances[$cls] = new static();
+        }
+
+        return self::$instances[$cls];
+    }
+
+    public function log(string $message): void
+    {
+        $date = date('Y-m-d');
+        echo "$date: $message\n";
+    }
+}
+
+/**
+ * 另一個單例：Config。
+ */
+class Config extends Logger
+{
+    private $hashmap = [];
+
+    public function setValue(string $key, $value): void
+    {
+        $this->hashmap[$key] = $value;
+    }
+
+    public function getValue(string $key)
+    {
+        return $this->hashmap[$key];
+    }
+}
+
+/**
+ * 測試。
+ */
+function clientCode()
+{
+    $l1 = Logger::getInstance();
+    $l1->log("開始執行！");
+
+    $l2 = Logger::getInstance();
+    $l2->log("Logger 只有一個實例。");
+
+    $c1 = Config::getInstance();
+    $c1->setValue("login", "admin");
+
+    $c2 = Config::getInstance();
+    $c1->log("Config 單例也運行良好。");
+    echo "Config login: " . $c2->getValue("login") . "\n";
+}
+
+echo "測試單例實戰範例：\n";
+clientCode();
+```
+
+#### Output.txt: 執行結果
+
+```text
+測試單例實戰範例：
+2026-02-25: 開始執行！
+2026-02-25: Logger 只有一個實例。
+2026-02-25: Config 單例也運行良好。
+Config login: admin
+```
+
 #### Output.txt: 執行結果
 
 ```text

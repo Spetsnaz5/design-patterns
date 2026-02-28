@@ -229,6 +229,91 @@ $facade = new Facade($subsystem1, $subsystem2);
 clientCode($facade);
 ```
 
+#### 實戰範例
+
+此範例展示了如何使用外觀模式來簡化與複雜的第三方影片處理庫（如 FFmpeg、Codecs 等）的互動。
+
+```php
+<?php
+
+namespace RefactoringGuru\Facade\RealWorld;
+
+/**
+ * 外觀類別：YouTube 影片上傳器。
+ */
+class YouTubeDownloader
+{
+    protected $api;
+
+    public function __construct(string $apiKey)
+    {
+        $this->api = new YouTubeApi($apiKey);
+    }
+
+    /**
+     * 外觀提供了一個簡單的方法，封裝了複雜的下載、轉檔與儲存過程。
+     */
+    public function downloadVideo(string $url): void
+    {
+        echo "正在從 $url 抓取影片中繼資料...\n";
+        $title = $this->api->fetchVideoMetadata($url);
+        
+        echo "正在啟動影片下載伺服器...\n";
+        $downloader = new VideoDownloader();
+        $videoFile = $downloader->download($url);
+
+        echo "正在載入轉檔系統與編碼器...\n";
+        $converter = new VideoConverter();
+        $mp4File = $converter->convertToMp4($videoFile);
+
+        echo "完成！影片「$title」已存為：$mp4File\n";
+    }
+}
+
+/**
+ * 子系統 A：API。
+ */
+class YouTubeApi
+{
+    private $apiKey;
+
+    public function __construct(string $apiKey) { $this->apiKey = $apiKey; }
+
+    public function fetchVideoMetadata(string $url): string { return "有趣的貓咪影片"; }
+}
+
+/**
+ * 子系統 B：下載器。
+ */
+class VideoDownloader
+{
+    public function download(string $url): string { return "raw_video_data.avi"; }
+}
+
+/**
+ * 子系統 C：轉檔器。
+ */
+class VideoConverter
+{
+    public function convertToMp4(string $file): string { return substr($file, 0, -4) . ".mp4"; }
+}
+
+/**
+ * 測試。
+ */
+$facade = new YouTubeDownloader("API_KEY_12345");
+$facade->downloadVideo("https://www.youtube.com/watch?v=123");
+```
+
+#### Output.txt: 執行結果
+
+```text
+正在從 https://www.youtube.com/watch?v=123 抓取影片中繼資料...
+正在啟動影片下載伺服器...
+正在載入轉檔系統與編碼器...
+完成！影片「有趣的貓咪影片」已存為：raw_video_data.mp4
+```
+
 #### Output.txt: 執行結果
 
 ```text

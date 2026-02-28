@@ -53,6 +53,8 @@ Refactoring Guru 的文章中提到，這兩個術語認在不同的語境下有
 
 此範例展示了如何使用橋接模式，將管理遠端控制器的應用程式與其控制的裝置（電視和收音機）的介面分離開來。
 
+![範例圖](https://refactoring.guru/images/patterns/diagrams/bridge/example-en.png)
+
 ```php
 <?php
 
@@ -313,6 +315,148 @@ echo "\n";
 $implementation = new ConcreteImplementationB();
 $abstraction = new ExtendedAbstraction($implementation);
 clientCode($abstraction);
+```
+
+#### 實戰範例
+
+此範例展示了如何使用橋接模式來解耦一個簡單的 CMS 頁面與它在不同平台上的顯示渲染。
+
+```php
+<?php
+
+namespace RefactoringGuru\Bridge\RealWorld;
+
+/**
+ * 抽象介面：頁面。
+ */
+abstract class Page
+{
+    /**
+     * @var Renderer
+     */
+    protected $renderer;
+
+    public function __construct(Renderer $renderer)
+    {
+        $this->renderer = $renderer;
+    }
+
+    public function changeRenderer(Renderer $renderer): void
+    {
+        $this->renderer = $renderer;
+    }
+
+    abstract public function view(): string;
+}
+
+/**
+ * 具體類別：簡單頁面。
+ */
+class SimplePage extends Page
+{
+    protected $title;
+    protected $content;
+
+    public function __construct(Renderer $renderer, string $title, string $content)
+    {
+        parent::__construct($renderer);
+        $this->title = $title;
+        $this->content = $content;
+    }
+
+    public function view(): string
+    {
+        return $this->renderer->renderPage($this->title, $this->content);
+    }
+}
+
+/**
+ * 實作介面：渲染器。
+ */
+interface Renderer
+{
+    public function renderTitle(string $title): string;
+    public function renderTextBlock(string $text): string;
+    public function renderPage(string $title, string $content): string;
+}
+
+/**
+ * 具體實作 A：HTML 渲染器。
+ */
+class HtmlRenderer implements Renderer
+{
+    public function renderTitle(string $title): string
+    {
+        return "<h1>$title</h1>";
+    }
+
+    public function renderTextBlock(string $text): string
+    {
+        return "<p>$text</p>";
+    }
+
+    public function renderPage(string $title, string $content): string
+    {
+        return "<html><body>\n" .
+            $this->renderTitle($title) . "\n" .
+            $this->renderTextBlock($content) . "\n" .
+            "</body></html>";
+    }
+}
+
+/**
+ * 具體實作 B：JSON 渲染器。
+ */
+class JsonRenderer implements Renderer
+{
+    public function renderTitle(string $title): string
+    {
+        return '"title": "' . $title . '"';
+    }
+
+    public function renderTextBlock(string $text): string
+    {
+        return '"text": "' . $text . '"';
+    }
+
+    public function renderPage(string $title, string $content): string
+    {
+        return "{\n  " .
+            $this->renderTitle($title) . ",\n  " .
+            $this->renderTextBlock($content) . "\n}";
+    }
+}
+
+/**
+ * 測試。
+ */
+$htmlRenderer = new HtmlRenderer();
+$jsonRenderer = new JsonRenderer();
+
+$page = new SimplePage($htmlRenderer, "首頁", "歡迎來到我的網站。");
+
+echo "HTML 渲染結果：\n";
+echo $page->view();
+
+echo "\n\nJSON 渲染結果：\n";
+$page->changeRenderer($jsonRenderer);
+echo $page->view();
+```
+
+#### Output.txt: 執行結果
+
+```text
+HTML 渲染結果：
+<html><body>
+<h1>首頁</h1>
+<p>歡迎來到我的網站。</p>
+</body></html>
+
+JSON 渲染結果：
+{
+  "title": "首頁",
+  "text": "歡迎來到我的網站。"
+}
 ```
 
 #### Output.txt: 執行結果

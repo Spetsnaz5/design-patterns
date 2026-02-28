@@ -255,6 +255,119 @@ echo "Client: 現在我得到了一個裝飾過的元件：\n";
 clientCode($decorator2);
 ```
 
+#### 實戰範例
+
+此範例展示了如何使用裝飾模式來動態地為一個簡單的文字發佈系統添加各種過濾功能（如 Markdown 轉 HTML、危險標籤過濾等）。
+
+```php
+<?php
+
+namespace RefactoringGuru\Decorator\RealWorld;
+
+/**
+ * 基礎元件介面：內容過濾器。
+ */
+interface InputFormat
+{
+    public function format(string $text): string;
+}
+
+/**
+ * 具體元件：純文字。
+ */
+class PlainTextInput implements InputFormat
+{
+    public function format(string $text): string
+    {
+        return $text;
+    }
+}
+
+/**
+ * 基礎裝飾器。
+ */
+class TextFormat implements InputFormat
+{
+    protected $input;
+
+    public function __construct(InputFormat $input)
+    {
+        $this->input = $input;
+    }
+
+    public function format(string $text): string
+    {
+        return $this->input->format($text);
+    }
+}
+
+/**
+ * 具體裝飾器：過濾 HTML 標籤。
+ */
+class DangerHtmlFilter extends TextFormat
+{
+    public function format(string $text): string
+    {
+        $text = parent::format($text);
+        $badSymbols = ["<script>", "<iframe>"];
+        $goodSymbols = ["&lt;script&gt;", "&lt;iframe&gt;"];
+
+        return str_replace($badSymbols, $goodSymbols, $text);
+    }
+}
+
+/**
+ * 具體裝飾器：Markdown 轉 HTML (簡易版)。
+ */
+class MarkdownFilter extends TextFormat
+{
+    public function format(string $text): string
+    {
+        $text = parent::format($text);
+        if (preg_match_all("/\*\*(.*?)\*\*/", $text, $matches)) {
+            $text = preg_replace("/\*\*(.*?)\*\*/", "<b>$1</b>", $text);
+        }
+
+        return $text;
+    }
+}
+
+/**
+ * 測試。
+ */
+function clientCode(InputFormat $format, string $text)
+{
+    echo $format->format($text);
+}
+
+$text = "大家好！**我是 Markdown。** <script>alert('危險！');</script>";
+
+echo "純文字輸入：\n";
+$plain = new PlainTextInput();
+clientCode($plain, $text);
+
+echo "\n\n安全性過濾：\n";
+$filtered = new DangerHtmlFilter($plain);
+clientCode($filtered, $text);
+
+echo "\n\n安全性 + Markdown 過濾：\n";
+$markdown = new MarkdownFilter($filtered);
+clientCode($markdown, $text);
+```
+
+#### Output.txt: 執行結果
+
+```text
+純文字輸入：
+大家好！**我是 Markdown。** <script>alert('危險！');</script>
+
+安全性過濾：
+大家好！**我是 Markdown。** &lt;script&gt;alert('危險！');&lt;/script&gt;
+
+安全性 + Markdown 過濾：
+大家好！<b>我是 Markdown。</b> &lt;script&gt;alert('危險！');&lt;/script&gt;
+```
+
 #### Output.txt: 執行結果
 
 ```text

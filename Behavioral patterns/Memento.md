@@ -345,6 +345,97 @@ echo "\nClient: 再回退一次！\n";
 $caretaker->undo();
 ```
 
+#### 實戰範例
+
+此範例展示了如何使用備忘錄模式來為一個簡單的文字編輯器實作「復原 (Undo)」功能。
+
+```php
+<?php
+
+namespace RefactoringGuru\Memento\RealWorld;
+
+/**
+ * 原發器：編輯器。
+ */
+class Editor
+{
+    private $text;
+
+    public function setText(string $text) { $this->text = $text; }
+    public function getText() { return $this->text; }
+
+    public function save(): Memento
+    {
+        return new Memento($this->text);
+    }
+
+    public function restore(Memento $memento): void
+    {
+        $this->text = $memento->getState();
+    }
+}
+
+/**
+ * 備忘錄。
+ */
+class Memento
+{
+    private $state;
+    public function __construct(string $state) { $this->state = $state; }
+    public function getState() { return $this->state; }
+}
+
+/**
+ * 負責人：歷史記錄。
+ */
+class History
+{
+    private $mementos = [];
+    private $editor;
+
+    public function __construct(Editor $editor) { $this->editor = $editor; }
+
+    public function backup() { $this->mementos[] = $this->editor->save(); }
+
+    public function undo()
+    {
+        if (!empty($this->mementos)) {
+            $memento = array_pop($this->mementos);
+            $this->editor->restore($memento);
+        }
+    }
+}
+
+/**
+ * 測試。
+ */
+$editor = new Editor();
+$history = new History($editor);
+
+$editor->setText("第一版");
+$history->backup();
+
+$editor->setText("第二版");
+$history->backup();
+
+$editor->setText("第三版");
+echo "當前文字：" . $editor->getText() . "\n";
+
+$history->undo();
+echo "第一次復原後：" . $editor->getText() . "\n";
+
+$history->undo();
+echo "第二次復原後：" . $editor->getText() . "\n";
+```
+
+#### Output.txt: 執行結果
+
+```text
+當前文字：第三版
+第一次復原後：第二版
+第二次復原後：第一版
+```
+
 #### Output.txt: 執行結果
 
 ```text

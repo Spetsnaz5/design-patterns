@@ -255,6 +255,92 @@ $proxy = new Proxy($realSubject);
 clientCode($proxy);
 ```
 
+#### 實戰範例
+
+此範例展示了如何使用代理模式來實作一個快取層，用於快取重量級的第三方 YouTube 下載器請求。
+
+```php
+<?php
+
+namespace RefactoringGuru\Proxy\RealWorld;
+
+/**
+ * 服務介面：影片下載器。
+ */
+interface VideoDownloader
+{
+    public function getVideo(string $id): string;
+}
+
+/**
+ * 實體服務：真實的 YouTube 下載器。
+ */
+class YouTubeDownloader implements VideoDownloader
+{
+    public function getVideo(string $id): string
+    {
+        echo "YouTube: 正在發送網路請求並下載影片 $id...\n";
+        return "影片內容 ($id)";
+    }
+}
+
+/**
+ * 快取代理。
+ */
+class CachedYouTubeDownloader implements VideoDownloader
+{
+    private $service;
+    private $cache = [];
+
+    public function __construct(YouTubeDownloader $service)
+    {
+        $this->service = $service;
+    }
+
+    public function getVideo(string $id): string
+    {
+        if (!isset($this->cache[$id])) {
+            echo "Proxy: 找不到快取，委派給真實服務。\n";
+            $this->cache[$id] = $this->service->getVideo($id);
+        } else {
+            echo "Proxy: 發現快取，直接返回結果。\n";
+        }
+
+        return $this->cache[$id];
+    }
+}
+
+/**
+ * 測試。
+ */
+function clientCode(VideoDownloader $service)
+{
+    $service->getVideo("cat-video");
+    $service->getVideo("cat-video"); // 這次應該使用快取
+}
+
+echo "直接使用真實服務：\n";
+$realService = new YouTubeDownloader();
+clientCode($realService);
+
+echo "\n\n使用快取代理：\n";
+$proxy = new CachedYouTubeDownloader($realService);
+clientCode($proxy);
+```
+
+#### Output.txt: 執行結果
+
+```text
+直接使用真實服務：
+YouTube: 正在發送網路請求並下載影片 cat-video...
+YouTube: 正在發送網路請求並下載影片 cat-video...
+
+使用快取代理：
+Proxy: 找不到快取，委派給真實服務。
+YouTube: 正在發送網路請求並下載影片 cat-video...
+Proxy: 發現快取，直接返回結果。
+```
+
 #### Output.txt: 執行結果
 
 ```text

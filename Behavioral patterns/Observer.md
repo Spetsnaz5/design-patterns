@@ -266,6 +266,83 @@ $subject->detach($o2);
 $subject->someBusinessLogic();
 ```
 
+#### 實戰範例
+
+此範例展示了如何使用觀察者模式來實作一個事件管理系統，當用戶註冊時，會自動觸發發送歡迎郵件與記錄日誌的動作。
+
+```php
+<?php
+
+namespace RefactoringGuru\Observer\RealWorld;
+
+/**
+ * 具體發布者：用戶庫。
+ */
+class UserRepository implements \SplSubject
+{
+    private $observers;
+    private $users = [];
+
+    public function __construct() { $this->observers = new \SplObjectStorage(); }
+
+    public function attach(\SplObserver $observer): void { $this->observers->attach($observer); }
+    public function detach(\SplObserver $observer): void { $this->observers->detach($observer); }
+
+    public function notify(): void
+    {
+        foreach ($this->observers as $observer) {
+            $observer->update($this);
+        }
+    }
+
+    public function createUser(string $email): void
+    {
+        $this->users[] = $email;
+        echo "UserRepository: 已建立用戶 $email。\n";
+        $this->notify();
+    }
+}
+
+/**
+ * 具體觀察者 A：發送郵件。
+ */
+class WelcomeEmailObserver implements \SplObserver
+{
+    public function update(\SplSubject $subject): void
+    {
+        echo "WelcomeEmailObserver: 已發送歡迎郵件。\n";
+    }
+}
+
+/**
+ * 具體觀察者 B：記錄日誌。
+ */
+class LoggerObserver implements \SplObserver
+{
+    public function update(\SplSubject $subject): void
+    {
+        echo "LoggerObserver: 已記錄用戶建立日誌。\n";
+    }
+}
+
+/**
+ * 測試。
+ */
+$repository = new UserRepository();
+$repository->attach(new WelcomeEmailObserver());
+$repository->attach(new LoggerObserver());
+
+$repository->createUser("newuser@example.com");
+```
+
+#### Output.txt: 執行結果
+
+```text
+UserRepository: 已建立用戶 newuser@example.com。
+WelcomeEmailObserver: 已發送歡迎郵件。
+LoggerObserver: 已記錄用戶建立日誌。
+```
+
 #### Output.txt: 執行結果
 
 ```text
