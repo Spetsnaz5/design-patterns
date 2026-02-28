@@ -41,9 +41,11 @@
 
 ## 虛擬碼 (Pseudocode)
 
-此範例展示了如何使用代理模式為第三方影片服務（如 YouTube）添加快取和延遲初始化功能。
+此範例展示了如何使用**代理**模式來為第三方影片串流函式庫添加延遲初始化和快取功能。
 
-![範例圖](https://refactoring.guru/images/patterns/diagrams/proxy/example-1.5x.png)
+![代理模式虛擬碼範例](https://refactoring.guru/images/patterns/diagrams/proxy/example.png)
+
+代理類別實作了與原始服務相同的介面。當客戶端請求影片列表或資訊時，代理會先檢查其快取。如果快取中已有資料，代理會直接返回結果，而無需發送昂貴的網路請求。如果快取不存在，代理則會呼叫真實服務獲取資料並存入快取。這種方式對客戶端是透明的，因為它與代理互動的方式與跟原始服務互動的方式完全一致。
 
 ```php
 <?php

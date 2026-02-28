@@ -54,9 +54,11 @@
 
 ## 虛擬碼 (Pseudocode)
 
-此範例展示了如何使用適配器模式讓方釘（SquarePeg）放入圓孔（RoundHole）中。
+此範例展示了如何使用**適配器**模式讓方釘（SquarePeg）能夠放入圓孔（RoundHole）中。
 
-![範例圖](https://refactoring.guru/images/patterns/diagrams/adapter/example.png)
+![適配器模式虛擬碼範例](https://refactoring.guru/images/patterns/diagrams/adapter/example.png)
+
+適配器將方釘的寬度轉換為圓孔所需的圓釘半徑。圓孔僅能接受實作了圓釘介面的物件，而方釘則具有完全不同的介面。透過建立一個適配器來封裝方釘物件，我們可以在不修改原始方釘或圓孔類別的情況下，讓它們協同工作。
 
 ```php
 <?php

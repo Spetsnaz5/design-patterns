@@ -51,9 +51,11 @@ Refactoring Guru 的文章中提到，這兩個術語認在不同的語境下有
 
 ## 虛擬碼 (Pseudocode)
 
-此範例展示了如何使用橋接模式，將管理遠端控制器的應用程式與其控制的裝置（電視和收音機）的介面分離開來。
+此範例展示了如何使用**橋接**模式，將管理遠端控制器的應用程式與其控制的裝置（電視和收音機）的介面分離開來。
 
-![範例圖](https://refactoring.guru/images/patterns/diagrams/bridge/example-en.png)
+![橋接模式虛擬碼範例](https://refactoring.guru/images/patterns/diagrams/bridge/example-en.png)
+
+遠端控制器（抽象部分）與裝置（實作部分）屬於兩個獨立的類別層次結構。遠端控制器物件透過一個通用的裝置介面與具體的電視或收音機物件互動。這使得我們可以在不更動裝置程式碼的情況下，開發更高級的遠端控制器（如具有靜音按鈕的版本），同時也能在不更動遙控器程式碼的情況下，新增支援的裝置類型。
 
 ```php
 <?php

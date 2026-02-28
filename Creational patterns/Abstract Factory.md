@@ -51,9 +51,11 @@
 
 ## 虛擬碼 (Pseudocode)
 
-此範例展示了如何使用抽象工廠來建立跨平台的 UI 元素（按鈕、勾選框），確保它們與作業系統風格一致。
+此範例展示了如何使用**抽象工廠**來建立跨平台的 UI 元素（按鈕與勾選框），確保它們與對應作業系統的風格一致，同時避免將客戶端程式碼與具體類別耦合。
 
-![範例圖](https://refactoring.guru/images/patterns/diagrams/abstract-factory/example.png)
+![抽象工廠虛擬碼範例](https://refactoring.guru/images/patterns/diagrams/abstract-factory/example.png)
+
+同一個應用程式中的所有 UI 元素都應該具有相同的風格。當我們在 Windows 上執行時，應用程式會建立 Windows 風格的元件；在 macOS 上執行時，則建立 macOS 風格的元件。由於客戶端程式碼是透過抽象介面來操作工廠和產品的，因此我們可以隨時更換工廠實例，而無需修改任何業務邏輯。
 
 ```php
 <?php

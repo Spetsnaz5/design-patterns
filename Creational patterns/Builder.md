@@ -54,9 +54,11 @@
 
 ## 虛擬碼 (Pseudocode)
 
-此範例展示了如何使用生成器模式建立不同配置的汽車（Car）和汽車手冊（Manual）。
+此範例展示了如何使用**生成器**模式在建立不同配置的汽車（Car）及其對應的使用手冊（Manual）時重用相同的物件構造程式碼。
 
-![範例圖](https://refactoring.guru/images/patterns/diagrams/builder/example-en-1.5x.png)
+![生成器模式虛擬碼範例](https://refactoring.guru/images/patterns/diagrams/builder/example-en-1.5x.png)
+
+作為一個生成器，它能讓你分步驟地建立複雜物件。生成器不允許其他物件在構造過程中存取正在建立的產品。主管類別（Director）定義了構造步驟的順序，而生成器則實作了這些步驟。最終，客戶端從生成器中獲取完整的產品實例。
 
 ```php
 <?php

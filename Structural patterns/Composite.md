@@ -47,9 +47,11 @@
 
 ## 虛擬碼 (Pseudocode)
 
-此範例展示了如何使用組合模式，在圖形編輯器中處理簡單幾何圖形和複雜組合圖形。
+此範例展示了如何使用**組合**模式來開發一個幾何圖形編輯器，其中包含簡單形狀以及多個形狀組成的複合形狀。
 
-![範例圖](https://refactoring.guru/images/patterns/diagrams/composite/example-1.5x.png)
+![組合模式虛擬碼範例](https://refactoring.guru/images/patterns/diagrams/composite/example.png)
+
+所有的圖形元件都遵循一個通用的繪製介面。客戶端程式碼可以像操作簡單的點或圓一樣，來操作包含多個子元件的複合圖形。由於複合圖形類別會遞迴地將繪製請求傳遞給其所有子元件，整個圖形樹都能以統一的方式被渲染。
 
 ```php
 <?php

@@ -49,9 +49,11 @@
 
 ## 虛擬碼 (Pseudocode)
 
-此範例演示了如何使用工廠方法開發跨平台 UI 元件，而無需將用戶端程式碼與具體 UI 類別耦合。
+此範例展示了如何使用**工廠方法**模式在不將用戶端程式碼與具體 UI 類別耦合的情況下，建立跨平台的 UI 元素。
 
-![範例圖](https://refactoring.guru/images/patterns/diagrams/factory-method/example.png)
+![工廠方法模式虛擬碼範例](https://refactoring.guru/images/patterns/diagrams/factory-method/example.png)
+
+通用對話方塊（Dialog）類別使用按鈕（Button）來渲染其介面。雖然對話方塊在不同作業系統下的外觀略有不同，但其基本邏輯是一樣的。透過工廠方法，我們可以讓子類別（如 WindowsDialog 或 WebDialog）來決定建立哪種具體按鈕，而對話方塊基底類別只需負責處理通用的點擊事件即可。
 
 ```php
 <?php

@@ -43,9 +43,11 @@
 
 ## 虛擬碼 (Pseudocode)
 
-此範例展示了如何使用原型模式來克隆幾何圖形物件，而無需將程式碼與具體圖形類別耦合。
+此範例展示了如何透過**原型**模式來克隆幾何圖形物件，而無需將程式碼與具體圖形類別耦合。
 
-![範例圖](https://refactoring.guru/images/patterns/diagrams/prototype/example.png)
+![原型模式虛擬碼範例](https://refactoring.guru/images/patterns/diagrams/prototype/example.png)
+
+所有的形狀類別都實作了相同的克隆介面。在 PHP 中，這可以透過內建的 `clone` 關鍵字來實現。客戶端在處理形狀物件列表時，可以輕鬆地建立這些物件的精確副本，因為每個物件都知道如何正確地複製自己（包括處理深拷貝問題）。
 
 ```php
 <?php

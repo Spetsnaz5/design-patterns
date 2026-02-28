@@ -43,9 +43,11 @@
 
 ## 虛擬碼 (Pseudocode)
 
-此範例展示了如何使用享元模式，在渲染數百萬個粒子（如子彈、碎片）時節省記憶體。
+此範例展示了如何使用**享元**模式，在渲染數百萬個粒子（如子彈、碎片）時節省記憶體。
 
-![範例圖](https://refactoring.guru/images/patterns/diagrams/facade/example-1.5x.png)
+![享元模式虛擬碼範例](https://refactoring.guru/images/patterns/diagrams/flyweight/example.png)
+
+在這個遊戲範例中，每個粒子（Particle）都包含一個對享元物件（ParticleType）的引用。享元物件儲存了粒子類型通用的資料（如精靈圖和顏色），而粒子物件則僅儲存其外在狀態（如座標、向量和速度）。這種方式大幅減少了記憶體佔用，因為我們不必在數百萬個粒子物件中重複儲存相同的精靈圖。
 
 ```php
 <?php

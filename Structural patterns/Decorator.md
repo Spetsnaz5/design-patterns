@@ -45,9 +45,11 @@
 
 ## 虛擬碼 (Pseudocode)
 
-此範例展示了如何使用裝飾模式，在不修改原始資料來源類別的情況下，為其添加加密和壓縮功能。
+此範例展示了如何使用**裝飾**模式，在不修改原始資料來源類別的情況下，為其動態地添加加密和壓縮功能。
 
-![範例圖](https://refactoring.guru/images/patterns/diagrams/decorator/example-1.5x.png)
+![裝飾模式虛擬碼範例](https://refactoring.guru/images/patterns/diagrams/decorator/example.png)
+
+該範例中的資料來源類別僅負責處理簡單的讀寫操作。透過使用裝飾器，我們可以在數據被寫入磁碟前先對其進行壓縮，然後再進行加密。同樣地，讀取數據時，裝飾器會按照相反的順序執行解密與解壓縮。由於這些裝飾器實作了與原始資料來源相同的介面，因此客戶端程式碼可以透明地與它們進行互動。
 
 ```php
 <?php

@@ -39,9 +39,11 @@
 
 ## 虛擬碼 (Pseudocode)
 
-此範例展示了如何使用外觀模式簡化與複雜影片轉換框架的互動。
+此範例展示了如何使用**外觀**模式簡化與複雜影片轉換框架的互動。
 
-![範例圖](https://refactoring.guru/images/patterns/diagrams/facade/example-1.5x.png)
+![外觀模式虛擬碼範例](https://refactoring.guru/images/patterns/diagrams/facade/example.png)
+
+與其讓你的程式碼直接處理數十個框架類別，你建立了一個外觀類別，將所有的複雜功能封裝到一個簡單的方法中。外觀類別負責建立物件、追蹤其依賴關係以及按正確順序呼叫其方法。最終，客戶端只需呼叫外觀類別的一個方法即可完成影片轉換。
 
 ```php
 <?php
