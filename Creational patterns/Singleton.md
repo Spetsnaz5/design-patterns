@@ -250,84 +250,155 @@ clientCode();
 namespace RefactoringGuru\Singleton\RealWorld;
 
 /**
- * 實戰單例：Logger。
+ * 如果您需要在應用程式中支援多種類型的單例，可以在基底類別中定義單例的基本特徵，
+ * 同時將實際的業務邏輯（如日誌記錄）移至子類別。
  */
-class Logger
+class Singleton
 {
+    /**
+     * 實際單例的實例幾乎總是儲存在靜態欄位中。
+     * 在本例中，靜態欄位是一個陣列，每個單例子類別都可以在其中儲存自己的實例。
+     */
     private static $instances = [];
 
-    protected function __construct() { }
-
-    protected function __clone() { }
-
-    public function __wakeup() { throw new \Exception("無法反序列化單例。"); }
-
-    public static function getInstance(): Logger
+    /**
+     * 單例的建構函數不應該是公有的。
+     * 但是，如果我們想允許子類別化，它也不能是私有的。
+     */
+    protected function __construct()
     {
-        $cls = static::class;
-        if (!isset(self::$instances[$cls])) {
-            self::$instances[$cls] = new static();
-        }
-
-        return self::$instances[$cls];
     }
 
-    public function log(string $message): void
+    /**
+     * 單例不允許克隆和反序列化。
+     */
+    protected function __clone()
     {
-        $date = date('Y-m-d');
-        echo "$date: $message\n";
+    }
+
+    public function __wakeup()
+    {
+        throw new \Exception("無法反序列化單例。");
+    }
+
+    /**
+     * 用於獲取單例實例的方法。
+     */
+    public static function getInstance()
+    {
+        $subclass = static::class;
+        if (!isset(self::$instances[$subclass])) {
+            // 請注意，這裡我們使用了 "static" 關鍵字而不是實際的類別名稱。
+            // 在此上下文中，"static" 關鍵字表示「當前類別的名稱」。
+            // 這個細節非常重要，因為當在子類別上呼叫該方法時，
+            // 我們希望在此處建立該子類別的實例。
+
+            self::$instances[$subclass] = new static();
+        }
+        return self::$instances[$subclass];
     }
 }
 
 /**
- * 另一個單例：Config。
+ * 日誌類別是單例模式最著名且廣受好評的用途。
+ * 在大多數情況下，您需要一個單一的日誌物件來寫入單一的日誌檔案（控制共享資源）。
+ * 您還需要一種方便的方法來從應用程式的任何內容中存取該實例（全域存取點）。
  */
-class Config extends Logger
+class Logger extends Singleton
+{
+    /**
+     * 日誌檔案的檔案指標資源。
+     */
+    private $fileHandle;
+
+    /**
+     * 由於單例的建構函數僅被呼叫一次，因此始終僅開啟一個檔案資源。
+     *
+     * 請注意，為了簡單起見，我們在此處開啟主控台串流 (stdout) 而不是實際檔案。
+     */
+    protected function __construct()
+    {
+        $this->fileHandle = fopen('php://stdout', 'w');
+    }
+
+    /**
+     * 將日誌項目寫入開啟的檔案資源。
+     */
+    public function writeLog(string $message): void
+    {
+        $date = date('Y-m-d');
+        fwrite($this->fileHandle, "$date: $message\n");
+    }
+
+    /**
+     * 一個方便的捷徑，用於減少客戶端程式碼記錄訊息所需的程式碼量。
+     */
+    public static function log(string $message): void
+    {
+        $logger = static::getInstance();
+        $logger->writeLog($message);
+    }
+}
+
+/**
+ * 將單例模式應用於配置存儲也是一種常見做法。
+ * 通常您需要從程式的許多不同地方存取應用程式配置。
+ * 單例為您提供了這種便利。
+ */
+class Config extends Singleton
 {
     private $hashmap = [];
 
-    public function setValue(string $key, $value): void
-    {
-        $this->hashmap[$key] = $value;
-    }
-
-    public function getValue(string $key)
+    public function getValue(string $key): string
     {
         return $this->hashmap[$key];
+    }
+
+    public function setValue(string $key, string $value): void
+    {
+        $this->hashmap[$key] = $value;
     }
 }
 
 /**
- * 測試。
+ * 客戶端程式碼。
  */
-function clientCode()
-{
-    $l1 = Logger::getInstance();
-    $l1->log("開始執行！");
+Logger::log("程式已啟動！");
 
-    $l2 = Logger::getInstance();
-    $l2->log("Logger 只有一個實例。");
-
-    $c1 = Config::getInstance();
-    $c1->setValue("login", "admin");
-
-    $c2 = Config::getInstance();
-    $c1->log("Config 單例也運行良好。");
-    echo "Config login: " . $c2->getValue("login") . "\n";
+// 比較 Logger 單例的實例。
+$l1 = Logger::getInstance();
+$l2 = Logger::getInstance();
+if ($l1 === $l2) {
+    Logger::log("Logger 擁有單一實例。");
+} else {
+    Logger::log("Logger 是不同的。");
 }
 
-echo "測試單例實戰範例：\n";
-clientCode();
+// 檢查 Config 單例如何儲存資料...
+$config1 = Config::getInstance();
+$login = "test_login";
+$password = "test_password";
+$config1->setValue("login", $login);
+$config1->setValue("password", $password);
+// ...以及如何還原它。
+$config2 = Config::getInstance();
+if (
+    $login == $config2->getValue("login") &&
+    $password == $config2->getValue("password")
+) {
+    Logger::log("Config 單例也運行正常。");
+}
+
+Logger::log("程式已結束！");
 ```
 
 #### Output.txt: 執行結果
 
 ```text
-測試單例實戰範例：
-2026-02-25: 開始執行！
-2026-02-25: Logger 只有一個實例。
-2026-02-25: Config 單例也運行良好。
-Config login: admin
+2018-06-04: 程式已啟動！
+2018-06-04: Logger 擁有單一實例。
+2018-06-04: Config 單例也運行正常。
+2018-06-04: 程式已結束！
 ```
 
 ### Python 範例
