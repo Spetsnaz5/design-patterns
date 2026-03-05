@@ -24,6 +24,8 @@
 
 例如，如果你正在開發一個上傳短影片到社交媒體的應用程式，你可能會整合一個複雜的專業影片轉換函式庫。外觀類別可以提供一個 `encode(filename, format)` 方法，在內部處理所有繁瑣的編解碼器選擇、音訊混合和檔案寫入工作。
 
+![解決方案圖](https://refactoring.guru/images/patterns/diagrams/facade/live-example-en-1.5x.png)
+
 ---
 
 ## 結構 (Structure)
