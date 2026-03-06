@@ -24,7 +24,7 @@
 1.  **內在狀態 (Intrinsic State)**：包含在享元物件中，不隨情境改變而改變的共享數據（如：樹的品種、顏色、紋理）。這些數據僅需儲存一份。
 2.  **外在狀態 (Extrinsic State)**：隨情境改變而改變的數據（如：樹的座標 $x, y$）。這些數據由用戶端儲存，並在呼叫享元物件的方法時傳遞給它。
 
-![解決方案示意圖](https://refactoring.guru/images/patterns/diagrams/flyweight/example.png)
+![解決方案示意圖](https://refactoring.guru/images/patterns/diagrams/flyweight/solution1-en-1.5x.png)
 
 這樣一來，即使有數百萬棵樹，你也只需儲存幾十個享元物件（代表不同的樹種），以及數百萬個體積微小的「情境」物件（僅包含座標和對享元物件的引用）。
 
@@ -69,8 +69,7 @@ class ParticleType
     public function draw($canvas, int $x, int $y, int $vector, int $speed)
     {
         // 使用內在狀態（顏色、精靈圖）和外在狀態（座標、速度）來渲染粒子
-        echo "在 ($x, $y) 繪製 $this->color 粒子。
-";
+        echo "在 ($x, $y) 繪製 $this->color 粒子。";
     }
 }
 
