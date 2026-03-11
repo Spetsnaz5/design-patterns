@@ -67,9 +67,20 @@ class Editor
 {
     public $text = "";
 
-    public function getSelection(): string { return "被選取的文字"; }
-    public function deleteSelection(): void { /* 刪除邏輯 */ }
-    public function replaceSelection(string $text): void { $this->text = $text; }
+    public function getSelection(): string 
+    { 
+        return "被選取的文字"; 
+    }
+
+    public function deleteSelection(): void 
+    { 
+        /* 刪除邏輯 */ 
+    }
+
+    public function replaceSelection(string $text): void 
+    { 
+        $this->text = $text; 
+    }
 }
 
 /**
@@ -79,7 +90,10 @@ class CopyCommand implements Command
 {
     private $editor;
 
-    public function __construct(Editor $editor) { $this->editor = $editor; }
+    public function __construct(Editor $editor) 
+    { 
+        $this->editor = $editor; 
+    }
 
     public function execute(): bool
     {
@@ -87,7 +101,10 @@ class CopyCommand implements Command
         return false; // 不需要儲存歷史
     }
 
-    public function undo(): void { }
+    public function undo(): void 
+    {
+        //
+    }
 }
 
 /**
@@ -107,7 +124,10 @@ class CutCommand implements Command
         return true;
     }
 
-    public function undo(): void { $this->editor->text = $this->backup; }
+    public function undo(): void 
+    { 
+        $this->editor->text = $this->backup; 
+    }
 }
 
 /**
@@ -117,9 +137,15 @@ class Button
 {
     private $command;
 
-    public function __construct(Command $command) { $this->command = $command; }
+    public function __construct(Command $command) 
+    { 
+        $this->command = $command; 
+    }
 
-    public function click() { $this->command->execute(); }
+    public function click() 
+    { 
+        $this->command->execute(); 
+    }
 }
 ```
 

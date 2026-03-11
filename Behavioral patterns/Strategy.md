@@ -274,7 +274,10 @@ interface PaymentStrategy
  */
 class CreditCardPayment implements PaymentStrategy
 {
-    public function pay(int $amount): void { echo "已使用信用卡支付了 $amount 元。\n"; }
+    public function pay(int $amount): void 
+    { 
+        echo "已使用信用卡支付了 $amount 元。\n"; 
+    }
 }
 
 /**
@@ -282,7 +285,10 @@ class CreditCardPayment implements PaymentStrategy
  */
 class PayPalPayment implements PaymentStrategy
 {
-    public function pay(int $amount): void { echo "已使用 PayPal 支付了 $amount 元。\n"; }
+    public function pay(int $amount): void 
+    { 
+        echo "已使用 PayPal 支付了 $amount 元。\n"; 
+    }
 }
 
 /**
@@ -291,8 +297,16 @@ class PayPalPayment implements PaymentStrategy
 class ShoppingCart
 {
     private $strategy;
-    public function setPaymentStrategy(PaymentStrategy $s) { $this->strategy = $s; }
-    public function checkout(int $amount) { $this->strategy->pay($amount); }
+
+    public function setPaymentStrategy(PaymentStrategy $s) 
+    { 
+        $this->strategy = $s; 
+    }
+    
+    public function checkout(int $amount) 
+    { 
+        $this->strategy->pay($amount); 
+    }
 }
 
 /**
