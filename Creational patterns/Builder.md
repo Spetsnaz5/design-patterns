@@ -85,9 +85,20 @@ class Manual
 {
     public $content = "";
 
-    public function setSeats($count) { $this->content .= "座位數: $count\n"; }
-    public function setEngine($engine) { $this->content .= "引擎類型: $engine\n"; }
-    public function setGPS($gps) { $this->content .= "GPS 功能: " . ($gps ? "有" : "無") . "\n"; }
+    public function setSeats($count) 
+    { 
+        $this->content .= "座位數: $count\n"; 
+    }
+
+    public function setEngine($engine) 
+    { 
+        $this->content .= "引擎類型: $engine\n"; 
+    }
+
+    public function setGPS($gps) 
+    { 
+        $this->content .= "GPS 功能: " . ($gps ? "有" : "無") . "\n"; 
+    }
 }
 
 /**
@@ -109,17 +120,35 @@ class CarBuilder implements Builder
 {
     private $car;
 
-    public function __construct() { $this->reset(); }
+    public function __construct() 
+    { 
+        $this->reset(); 
+    }
 
-    public function reset() { $this->car = new Car(); }
+    public function reset() 
+    { 
+        $this->car = new Car(); 
+    }
 
-    public function setSeats(int $number) { $this->car->seats = $number; }
+    public function setSeats(int $number) 
+    { 
+        $this->car->seats = $number; 
+    }
 
-    public function setEngine(string $engine) { $this->car->engine = $engine; }
+    public function setEngine(string $engine) 
+    { 
+        $this->car->engine = $engine;
+    }
 
-    public function setTripComputer(bool $hasTripComputer) { $this->car->tripComputer = $hasTripComputer; }
+    public function setTripComputer(bool $hasTripComputer) 
+    { 
+        $this->car->tripComputer = $hasTripComputer; 
+    }
 
-    public function setGPS(bool $hasGPS) { $this->car->gps = $hasGPS; }
+    public function setGPS(bool $hasGPS) 
+    { 
+        $this->car->gps = $hasGPS; 
+    }
 
     public function getProduct(): Car
     {
@@ -136,17 +165,34 @@ class CarManualBuilder implements Builder
 {
     private $manual;
 
-    public function __construct() { $this->reset(); }
+    public function __construct() 
+    { 
+        $this->reset(); 
+    }
 
-    public function reset() { $this->manual = new Manual(); }
+    public function reset() 
+    { 
+        $this->manual = new Manual(); 
+    }
 
-    public function setSeats(int $number) { $this->manual->setSeats($number); }
+    public function setSeats(int $number) 
+    { 
+        $this->manual->setSeats($number); 
+    }
 
-    public function setEngine(string $engine) { $this->manual->setEngine($engine); }
+    public function setEngine(string $engine) 
+    { 
+        $this->manual->setEngine($engine); 
+    }
 
-    public function setTripComputer(bool $hasTripComputer) { /* ... */ }
+    public function setTripComputer(bool $hasTripComputer) 
+    { 
+    }
 
-    public function setGPS(bool $hasGPS) { $this->manual->setGPS($hasGPS); }
+    public function setGPS(bool $hasGPS) 
+    { 
+        $this->manual->setGPS($hasGPS); 
+    }
 
     public function getProduct(): Manual
     {

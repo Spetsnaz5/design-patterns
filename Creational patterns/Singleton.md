@@ -265,16 +265,12 @@ class Singleton
      * 單例的建構函數不應該是公有的。
      * 但是，如果我們想允許子類別化，它也不能是私有的。
      */
-    protected function __construct()
-    {
-    }
+    protected function __construct() { }
 
     /**
      * 單例不允許克隆和反序列化。
      */
-    protected function __clone()
-    {
-    }
+    protected function __clone() { }
 
     public function __wakeup()
     {
@@ -380,6 +376,7 @@ $login = "test_login";
 $password = "test_password";
 $config1->setValue("login", $login);
 $config1->setValue("password", $password);
+
 // ...以及如何還原它。
 $config2 = Config::getInstance();
 if (
