@@ -262,10 +262,8 @@ $factory = new FlyweightFactory([
 
 $factory->listFlyweights();
 
-function addCarToPoliceDatabase(
-    FlyweightFactory $ff, $plates, $owner,
-    $brand, $model, $color
-) {
+function addCarToPoliceDatabase(FlyweightFactory $ff, $plates, $owner, $brand, $model, $color) 
+{
     echo "\nClient: 正在將車輛添加到資料庫。\n";
     $flyweight = $ff->getFlyweight([$brand, $model, $color]);
 

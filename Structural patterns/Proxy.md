@@ -80,8 +80,7 @@ class ThirdPartyTVClass implements ThirdPartyTVLib
     public function downloadVideo(int $id): void
     {
         // 下載影片檔案。
-        echo "正在下載影片 $id...
-";
+        echo "正在下載影片 $id...";
     }
 }
 
