@@ -86,8 +86,7 @@ class Dot implements Graphic
 
     public function draw(): void
     {
-        echo "在 ($this->x, $this->y) 繪製一個點。
-";
+        echo "在 ($this->x, $this->y) 繪製一個點。";
     }
 }
 
@@ -106,8 +105,7 @@ class Circle extends Dot
 
     public function draw(): void
     {
-        echo "在 ($this->x, $this->y) 繪製一個半徑為 $this->radius 的圓。
-";
+        echo "在 ($this->x, $this->y) 繪製一個半徑為 $this->radius 的圓。";
     }
 }
 
@@ -140,8 +138,7 @@ class CompoundGraphic implements Graphic
      */
     public function draw(): void
     {
-        echo "繪製複合圖形：
-";
+        echo "繪製複合圖形：";
         foreach ($this->children as $child) {
             $child->draw();
         }
