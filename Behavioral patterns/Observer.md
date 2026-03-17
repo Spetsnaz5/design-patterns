@@ -68,7 +68,7 @@ class EventManager
         $this->listeners[$eventType][] = $listener;
     }
 
-    public function unsubscribe(string $eventType, \SplObserver $listener): void
+    public function unsubscribe(string $eventType, object $listener): void
     {
         // 移除邏輯...
     }
@@ -104,23 +104,23 @@ class Editor
 }
 
 /**
- * 訂閱者介面在 PHP 中通常使用內置的 SplObserver。
+ * 具體訂閱者（自定義介面，非 PHP 內建 SPL）。
  */
-class LoggingListener implements \SplObserver
+class LoggingListener
 {
-    public function update(\SplSubject $subject, $data = null): void
+    public function update(object $subject, $data = null): void
     {
         echo "日誌：有人對檔案 $data 執行了操作。
 ";
     }
 }
 
-class EmailAlertListener implements \SplObserver
+class EmailAlertListener
 {
     private $email;
     public function __construct(string $email) { $this->email = $email; }
 
-    public function update(\SplSubject $subject, $data = null): void
+    public function update(object $subject, $data = null): void
     {
         echo "郵件至 $this->email：檔案 $data 已變更。
 ";
