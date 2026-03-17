@@ -33,7 +33,7 @@
 
 ![結構圖](https://refactoring.guru/images/patterns/diagrams/prototype/structure.png)
 
-單例模式的結構包含以下主要元件：
+原型模式的結構包含以下主要元件：
 
 1.  **原型介面 (Prototype)**：宣告克隆方法。在大多數情況下，這只是一個單一的 `clone` 方法。
 2.  **具體原型 (Concrete Prototype)**：實作克隆方法。除了將原始物件的資料複製到新物件中外，該方法還可能處理克隆過程中的一些極端情況（例如克隆相關聯的物件、清理遞迴連接等）。

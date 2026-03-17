@@ -124,7 +124,7 @@ class OrcsAI extends GameAI
 /**
  * 具體類別：人類 AI。
  */
-class MonstersAI extends GameAI
+class HumansAI extends GameAI
 {
     protected function buildStructures(): void { /* ... */ }
     protected function buildUnits(): void { /* ... */ }

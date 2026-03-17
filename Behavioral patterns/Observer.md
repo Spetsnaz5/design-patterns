@@ -63,7 +63,7 @@ class EventManager
 {
     private $listeners = [];
 
-    public function subscribe(string $eventType, \SplObserver $listener): void
+    public function subscribe(string $eventType, object $listener): void
     {
         $this->listeners[$eventType][] = $listener;
     }
