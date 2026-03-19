@@ -47,51 +47,6 @@
 
 與其讓你的程式碼直接處理數十個框架類別，你建立了一個外觀類別，將所有的複雜功能封裝到一個簡單的方法中。外觀類別負責建立物件、追蹤其依賴關係以及按正確順序呼叫其方法。最終，客戶端只需呼叫外觀類別的一個方法即可完成影片轉換。
 
-```php
-<?php
-
-/**
- * 複雜子系統類別。
- */
-class VideoFile { /* ... */ }
-class OggCompressionCodec { /* ... */ }
-class MPEG4CompressionCodec { /* ... */ }
-class CodecFactory { /* ... */ }
-class BitrateReader { /* ... */ }
-class AudioMixer { /* ... */ }
-
-/**
- * 外觀類別提供了一個簡單的介面來處理複雜的任務。
- */
-class VideoConverter
-{
-    public function convert(string $filename, string $format): string
-    {
-        $file = new VideoFile($filename);
-        $sourceCodec = (new CodecFactory())->extract($file);
-        
-        if ($format == "mp4") {
-            $destinationCodec = new MPEG4CompressionCodec();
-        } else {
-            $destinationCodec = new OggCompressionCodec();
-        }
-
-        $buffer = BitrateReader::read($filename, $sourceCodec);
-        $result = BitrateReader::convert($buffer, $destinationCodec);
-        $result = (new AudioMixer())->fix($result);
-
-        return $result;
-    }
-}
-
-/**
- * 用戶端程式碼。
- */
-$converter = new VideoConverter();
-$mp4 = $converter->convert("funny-cats-video.ogg", "mp4");
-// $mp4->save();
-```
-
 ---
 
 ## 適用範圍 (Applicability)
