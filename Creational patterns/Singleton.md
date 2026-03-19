@@ -1,4 +1,4 @@
-# 單例模式 (Singleton)
+﻿# 單例模式 (Singleton)
 
 ![單例模式](https://refactoring.guru/images/patterns/content/singleton/singleton.png)
 
@@ -51,70 +51,6 @@
 
 資料庫連接類別將其建構函數設為私有，並提供一個靜態方法（如 `getInstance`）來控制實例的建立。當第一次呼叫該方法時，它會建立一個連線物件並將其儲存在靜態變數中；隨後的呼叫則直接返回該快取的實例。這確保了整個程式碼庫中所有需要存取資料庫的元件都共用同一個連線，從而節省系統資源。
 
-```php
-<?php
-
-/**
- * 資料庫類別定義了 `getInstance` 方法，讓用戶端在程式中存取相同的資料庫連接實例。
- */
-final class Database
-{
-    /**
-     * 儲存單例實例的欄位必須宣告為靜態。
-     */
-    private static $instance = null;
-
-    /**
-     * 單例的建構函數必須始終為私有，以防止直接透過 `new` 運算子呼叫。
-     */
-    private function __construct()
-    {
-        // 初始化程式碼（例如：連接到資料庫伺服器）。
-    }
-
-    /**
-     * 單例不應該被複製（Clone）。
-     */
-    private function __clone() { }
-
-    /**
-     * 單例不應該被反序列化（Unserialize）。
-     */
-    public function __wakeup()
-    {
-        throw new \Exception("無法對單例類別進行反序列化。");
-    }
-
-    /**
-     * 控制對單例實例存取的靜態方法。
-     */
-    public static function getInstance(): Database
-    {
-        if (self::$instance === null) {
-            self::$instance = new self();
-        }
-
-        return self::$instance;
-    }
-
-    /**
-     * 任何單例都應定義一些業務邏輯，供全域存取。
-     */
-    public function query(string $sql)
-    {
-        // 範例：所有的資料庫查詢都通過此方法。
-        return [];
-    }
-}
-
-// 用戶端代碼範例：
-$db1 = Database::getInstance();
-$db2 = Database::getInstance();
-
-if ($db1 === $db2) {
-    echo "單例模式運作正常，兩個變數指向同一個實例。";
-}
-```
 
 ---
 

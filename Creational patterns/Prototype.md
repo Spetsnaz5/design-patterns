@@ -1,4 +1,4 @@
-# 原型模式 (Prototype)
+﻿# 原型模式 (Prototype)
 
 ![原型模式](https://refactoring.guru/images/patterns/content/prototype/prototype-1.5x.png)
 
@@ -49,92 +49,6 @@
 
 所有的形狀類別都實作了相同的克隆介面。在 PHP 中，這可以透過內建的 `clone` 關鍵字來實現。客戶端在處理形狀物件列表時，可以輕鬆地建立這些物件的精確副本，因為每個物件都知道如何正確地複製自己（包括處理深拷貝問題）。
 
-```php
-<?php
-
-/**
- * 基礎原型類別。
- */
-abstract class Shape
-{
-    public $x;
-    public $y;
-    public $color;
-
-    /**
-     * 正常的建構函數。
-     */
-    public function __construct() { }
-
-    /**
-     * 原型建構函數。一個現有物件被用作初始化新物件的來源。
-     */
-    public function __clone()
-    {
-        // 在 PHP 中，__clone 是內建的。
-        // 當執行 $newObj = clone $oldObj 時，PHP 會執行淺拷貝。
-        // 如果類別中有物件類型的屬性，你需要在這裡手動克隆它們。
-    }
-
-    /**
-     * 抽象克隆方法。
-     */
-    abstract public function clone(): Shape;
-}
-
-/**
- * 具體原型。
- */
-class Rectangle extends Shape
-{
-    public $width;
-    public $height;
-
-    public function clone(): Shape
-    {
-        // 使用 PHP 內建的 clone 關鍵字。
-        return clone $this;
-    }
-}
-
-class Circle extends Shape
-{
-    public $radius;
-
-    public function clone(): Shape
-    {
-        return clone $this;
-    }
-}
-
-/**
- * 用戶端程式碼。
- */
-$shapes = [];
-
-$circle = new Circle();
-$circle->x = 10;
-$circle->y = 10;
-$circle->radius = 20;
-$shapes[] = $circle;
-
-// 建立克隆。
-$anotherCircle = $circle->clone();
-$shapes[] = $anotherCircle;
-
-$rectangle = new Rectangle();
-$rectangle->width = 10;
-$rectangle->height = 20;
-$shapes[] = $rectangle;
-
-// 遍歷形狀列表並建立副本。
-$shapesCopy = [];
-foreach ($shapes as $shape) {
-    $shapesCopy[] = $shape->clone();
-}
-
-echo "成功複製了 " . count($shapesCopy) . " 個形狀物件。\n";
-```
 
 ---
 
