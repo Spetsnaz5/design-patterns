@@ -47,93 +47,115 @@
 
 ![享元模式虛擬碼範例](https://refactoring.guru/images/patterns/diagrams/flyweight/example.png)
 
-在這個遊戲範例中，每個粒子（Particle）都包含一個對享元物件（ParticleType）的引用。享元物件儲存了粒子類型通用的資料（如精靈圖和顏色），而粒子物件則僅儲存其外在狀態（如座標、向量和速度）。這種方式大幅減少了記憶體佔用，因為我們不必在數百萬個粒子物件中重複儲存相同的精靈圖。
+此模式將主要的 `Tree` 類別中重複的內在狀態抽取出來，移至享元類別 `TreeType` 中。現在，相同的數據不再儲存在多個物件中，而是保存在少數幾個享元物件中，並連結到作為情境的 `Tree` 物件。客戶端程式碼使用享元工廠來建立新的樹木物件，工廠封裝了搜尋正確物件並在需要時重用它的複雜邏輯。
 
 ```php
 <?php
 
 /**
- * 享元類別：包含粒子的共享狀態（顏色、精靈圖）。
+ * 享元類別：包含樹木共享的內在狀態（名稱、顏色、紋理）。
+ * 這些欄位儲存的值對許多棵樹來說都是相同的。
+ * 例如，你不會在這裡找到樹的座標。
+ * 但多棵樹共用的紋理和顏色會在這裡。
+ * 由於這些數據通常很大，若每棵樹都儲存一份將浪費大量記憶體。
+ * 因此，我們將紋理、顏色等重複資料抽取到一個獨立物件中，
+ * 讓大量樹木物件都能共享引用。
  */
-class ParticleType
+class TreeType
 {
+    private $name;
     private $color;
-    private $sprite;
+    private $texture;
 
-    public function __construct(string $color, string $sprite)
+    public function __construct(string $name, string $color, string $texture)
     {
+        $this->name = $name;
         $this->color = $color;
-        $this->sprite = $sprite;
+        $this->texture = $texture;
     }
 
-    public function draw($canvas, int $x, int $y, int $vector, int $speed)
+    public function draw($canvas, int $x, int $y): void
     {
-        // 使用內在狀態（顏色、精靈圖）和外在狀態（座標、速度）來渲染粒子
-        echo "在 ($x, $y) 繪製 $this->color 粒子。";
+        // 1. 根據類型、顏色和紋理建立點陣圖。
+        // 2. 在畫布的 (x, y) 座標繪製點陣圖。
+        echo "在 ($x, $y) 繪製 {$this->color} 的 {$this->name}（紋理：{$this->texture}）。\n";
     }
 }
 
 /**
- * 享元工廠：封裝了建立享元的複雜邏輯。
+ * 享元工廠：決定是重用現有享元，還是建立新物件。
  */
-class ParticleFactory
+class TreeFactory
 {
-    private static $particleTypes = [];
+    private static $treeTypes = [];
 
-    public static function getParticleType(string $color, string $sprite): ParticleType
+    public static function getTreeType(string $name, string $color, string $texture): TreeType
     {
-        $key = md5($color . $sprite);
-        if (!isset(self::$particleTypes[$key])) {
-            self::$particleTypes[$key] = new ParticleType($color, $sprite);
+        $key = md5($name . $color . $texture);
+        if (!isset(self::$treeTypes[$key])) {
+            self::$treeTypes[$key] = new TreeType($name, $color, $texture);
         }
-        return self::$particleTypes[$key];
+        return self::$treeTypes[$key];
     }
 }
 
 /**
- * 情境物件：包含粒子的外在狀態。
+ * 情境物件（Tree）：包含樹木的外在狀態。
+ * 應用程式可以建立數十億個這樣的物件，因為它非常輕量：
+ * 僅有兩個整數座標和一個享元引用欄位。
  */
-class Particle
+class Tree
 {
-    private $x, $y, $vector, $speed;
+    private $x;
+    private $y;
     private $type;
 
-    public function __construct(int $x, int $y, int $vector, int $speed, ParticleType $type)
+    public function __construct(int $x, int $y, TreeType $type)
     {
         $this->x = $x;
         $this->y = $y;
-        $this->vector = $vector;
-        $this->speed = $speed;
         $this->type = $type;
     }
 
-    public function draw($canvas)
+    public function draw($canvas): void
     {
-        $this->type->draw($canvas, $this->x, $this->y, $this->vector, $this->speed);
+        $this->type->draw($canvas, $this->x, $this->y);
     }
 }
 
 /**
- * 遊戲類別：包含大量粒子。
+ * Tree 和 Forest 類別是享元的客戶端。
+ * 如果不打算進一步開發 Tree 類別，可以將兩者合併。
  */
-class Game
+class Forest
 {
-    private $particles = [];
+    private $trees = [];
 
-    public function addParticle(int $x, int $y, int $vector, int $speed, string $color, string $sprite)
+    public function plantTree(int $x, int $y, string $name, string $color, string $texture): void
     {
-        $type = ParticleFactory::getParticleType($color, $sprite);
-        $particle = new Particle($x, $y, $vector, $speed, $type);
-        $this->particles[] = $particle;
+        $type = TreeFactory::getTreeType($name, $color, $texture);
+        $this->trees[] = new Tree($x, $y, $type);
     }
 
-    public function draw($canvas)
+    public function draw($canvas): void
     {
-        foreach ($this->particles as $particle) {
-            $particle->draw($canvas);
+        foreach ($this->trees as $tree) {
+            $tree->draw($canvas);
         }
     }
 }
+
+/**
+ * 用戶端程式碼。
+ */
+$forest = new Forest();
+$forest->plantTree(1, 2, "橡樹", "綠色", "oak_texture.png");
+$forest->plantTree(3, 4, "橡樹", "綠色", "oak_texture.png"); // 重用享元
+$forest->plantTree(5, 6, "松樹", "深綠色", "pine_texture.png");
+$forest->plantTree(7, 8, "松樹", "深綠色", "pine_texture.png"); // 重用享元
+
+$canvas = null;
+$forest->draw($canvas);
 ```
 
 ---

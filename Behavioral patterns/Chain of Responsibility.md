@@ -52,103 +52,134 @@ GUI 通常按物件樹結構進行組織。例如，包含按鈕的面板位於�
 <?php
 
 /**
- * 處理者介面。
+ * 處理者介面：宣告顯示上下文幫助的方法。
  */
-interface Handler
+interface ComponentWithContextualHelp
 {
-    public function setNext(Handler $handler): Handler;
-    public function handle(string $request): ?string;
+    public function showHelp(): void;
 }
 
 /**
- * 基礎處理者類別。
+ * 簡單元件的基底類別。
  */
-abstract class AbstractHandler implements Handler
+abstract class Component implements ComponentWithContextualHelp
 {
-    private $nextHandler;
+    protected $tooltipText;
+    public $container; // 容器作為責任鏈中的「下一個」處理者。
 
-    public function setNext(Handler $handler): Handler
+    public function __construct(?string $tooltipText = null)
     {
-        $this->nextHandler = $handler;
-        return $handler;
+        $this->tooltipText = $tooltipText;
     }
 
-    public function handle(string $request): ?string
+    public function showHelp(): void
     {
-        if ($this->nextHandler) {
-            return $this->nextHandler->handle($request);
+        if ($this->tooltipText !== null) {
+            // 顯示元件的提示文字。
+            echo "顯示提示：{$this->tooltipText}\n";
+        } else {
+            // 若無提示，將請求往上傳遞給容器。
+            $this->container->showHelp();
         }
-        return null;
     }
 }
 
 /**
- * 具體處理者 A：猴子。
+ * 容器可以包含簡單元件和其他容器作為子項目。
+ * 責任鏈關係在此建立：子項目的容器設為自身。
  */
-class MonkeyHandler extends AbstractHandler
+abstract class Container extends Component
 {
-    public function handle(string $request): ?string
+    protected $children = [];
+
+    public function add(Component $child): void
     {
-        if ($request === "Banana") {
-            return "猴子：我要吃 " . $request . "。
-";
-        }
-        return parent::handle($request);
+        $this->children[] = $child;
+        $child->container = $this;
     }
 }
 
 /**
- * 具體處理者 B：松鼠。
+ * 簡單元件（按鈕）：使用預設的幫助實作，
+ * 若有提示文字則顯示，否則往上傳遞給容器。
  */
-class SquirrelHandler extends AbstractHandler
+class Button extends Component
 {
-    public function handle(string $request): ?string
+    private $text;
+
+    public function __construct(string $text, ?string $tooltipText = null)
     {
-        if ($request === "Nut") {
-            return "松鼠：我要吃 " . $request . "。
-";
-        }
-        return parent::handle($request);
+        parent::__construct($tooltipText);
+        $this->text = $text;
     }
 }
 
 /**
- * 具體處理者 C：狗。
+ * 容器（面板）：可覆寫預設實作，顯示模態幫助視窗。
  */
-class DogHandler extends AbstractHandler
+class Panel extends Container
 {
-    public function handle(string $request): ?string
+    private $modalHelpText;
+
+    public function __construct(?string $modalHelpText = null)
     {
-        if ($request === "MeatBall") {
-            return "小狗：我要吃 " . $request . "。
-";
+        parent::__construct();
+        $this->modalHelpText = $modalHelpText;
+    }
+
+    public function showHelp(): void
+    {
+        if ($this->modalHelpText !== null) {
+            // 顯示模態視窗幫助訊息。
+            echo "顯示模態視窗幫助：{$this->modalHelpText}\n";
+        } else {
+            parent::showHelp();
         }
-        return parent::handle($request);
     }
 }
 
 /**
- * 用戶端程式碼。
+ * 容器（對話方塊）：可覆寫預設實作，開啟 Wiki 說明頁面。
  */
-$monkey = new MonkeyHandler();
-$squirrel = new SquirrelHandler();
-$dog = new DogHandler();
+class Dialog extends Container
+{
+    private $wikiPageURL;
 
-// 組裝責任鏈
-$monkey->setNext($squirrel)->setNext($dog);
+    public function __construct(string $title, ?string $wikiPageURL = null)
+    {
+        parent::__construct();
+        $this->wikiPageURL = $wikiPageURL;
+    }
 
-// 發送請求
-foreach (["Nut", "Banana", "MeatBall", "Coffee"] as $food) {
-    echo "誰想吃 " . $food . "？
-";
-    $result = $monkey->handle($food);
-    if ($result) {
-        echo "  " . $result;
-    } else {
-        echo "  " . $food . " 沒人要吃。
-";
+    public function showHelp(): void
+    {
+        if ($this->wikiPageURL !== null) {
+            // 開啟 Wiki 說明頁面。
+            echo "開啟 Wiki 說明頁面：{$this->wikiPageURL}\n";
+        } else {
+            parent::showHelp();
+        }
     }
 }
+
+/**
+ * 用戶端程式碼：組裝 GUI 元件樹，並模擬按下 F1 時的行為。
+ */
+$dialog = new Dialog("預算報告", "https://example.com/wiki/BudgetReport");
+$panel = new Panel("此面板包含預算報告設定，請依需求填寫。");
+$okButton = new Button("確定", "點擊以確認並儲存操作。");
+$cancelButton = new Button("取消"); // 無提示文字，會往上傳遞
+
+$panel->add($okButton);
+$panel->add($cancelButton);
+$dialog->add($panel);
+
+// 模擬使用者對各元件按下 F1
+echo "按下 F1 於『確定』按鈕（有提示文字）：\n";
+$okButton->showHelp();
+
+echo "\n按下 F1 於『取消』按鈕（無提示，傳遞給面板）：\n";
+$cancelButton->showHelp();
 ```
 
 ---

@@ -43,80 +43,92 @@
 
 ## 虛擬碼 (Pseudocode)
 
-在本範例中，**策略**模式用於在計算機中執行不同的數學運算。
+在本範例中，**策略**模式用於導航應用程式中，讓使用者能在不同的路線規劃方式之間切換。
 
 ![策略模式虛擬碼範例](https://refactoring.guru/images/patterns/diagrams/strategy/example.png)
 
-上下文類別（計算機）不直接實作任何運算演算法。相反，它持有一個策略物件的引用。當用戶端請求執行運算時，計算機會將任務委派給連結的策略物件。用戶端可以在執行時切換策略，從而改變計算機的行為（如從加法切換到乘法）。
+導航器（上下文）不直接實作任何路線規劃演算法。相反，它持有一個策略物件的引用，並將實際的路線計算委派給它。這讓你可以在執行時動態切換策略（例如從開車路線切換為步行路線），而無需修改導航器本身的程式碼。
 
 ```php
 <?php
 
 /**
- * 策略介面。
+ * 策略介面：所有路線規劃演算法都必須實作此介面。
  */
-interface Strategy
+interface RouteStrategy
 {
-    public function execute(int $a, int $b): int;
+    public function buildRoute(string $from, string $to): string;
 }
 
 /**
- * 具體策略：加法。
+ * 具體策略：開車路線（走最快的道路）。
  */
-class ConcreteStrategyAdd implements Strategy
+class RoadStrategy implements RouteStrategy
 {
-    public function execute(int $a, int $b): int { return $a + $b; }
-}
-
-/**
- * 具體策略：減法。
- */
-class ConcreteStrategySubtract implements Strategy
-{
-    public function execute(int $a, int $b): int { return $a - $b; }
-}
-
-/**
- * 具體策略：乘法。
- */
-class ConcreteStrategyMultiply implements Strategy
-{
-    public function execute(int $a, int $b): int { return $a * $b; }
-}
-
-/**
- * 上下文。
- */
-class Context
-{
-    private $strategy;
-
-    public function setStrategy(Strategy $strategy): void
+    public function buildRoute(string $from, string $to): string
     {
-        $this->strategy = $strategy;
-    }
-
-    public function executeStrategy(int $a, int $b): int
-    {
-        return $this->strategy->execute($a, $b);
+        return "開車路線：從 $from 到 $to（走最快的道路）";
     }
 }
 
 /**
- * 用戶端程式碼。
+ * 具體策略：步行路線（走最短的人行步道）。
  */
-$context = new Context();
-
-$action = 'add'; // 假設從使用者輸入獲取
-
-if ($action == 'add') {
-    $context->setStrategy(new ConcreteStrategyAdd());
-} elseif ($action == 'subtract') {
-    $context->setStrategy(new ConcreteStrategySubtract());
+class WalkingStrategy implements RouteStrategy
+{
+    public function buildRoute(string $from, string $to): string
+    {
+        return "步行路線：從 $from 到 $to（走最短的人行步道）";
+    }
 }
 
-$result = $context->executeStrategy(10, 5);
-echo "結果：" . $result;
+/**
+ * 具體策略：大眾運輸路線（搭乘公車或捷運）。
+ */
+class PublicTransportStrategy implements RouteStrategy
+{
+    public function buildRoute(string $from, string $to): string
+    {
+        return "大眾運輸路線：從 $from 到 $to（搭乘公車或捷運）";
+    }
+}
+
+/**
+ * 上下文（導航器）：不自行實作路線規劃演算法，
+ * 而是將任務委派給目前設定的策略物件。
+ * 客戶端可在執行時透過 setRouteStrategy() 切換策略。
+ */
+class Navigator
+{
+    private $routeStrategy;
+
+    public function setRouteStrategy(RouteStrategy $strategy): void
+    {
+        $this->routeStrategy = $strategy;
+    }
+
+    public function buildRoute(string $from, string $to): void
+    {
+        echo $this->routeStrategy->buildRoute($from, $to) . "\n";
+    }
+}
+
+/**
+ * 用戶端程式碼：根據使用者選擇動態切換路線規劃策略。
+ */
+$navigator = new Navigator();
+
+// 使用者選擇開車
+$navigator->setRouteStrategy(new RoadStrategy());
+$navigator->buildRoute("台北車站", "台中車站");
+
+// 使用者改為步行
+$navigator->setRouteStrategy(new WalkingStrategy());
+$navigator->buildRoute("捷運市政府站", "台北101");
+
+// 使用者選擇大眾運輸
+$navigator->setRouteStrategy(new PublicTransportStrategy());
+$navigator->buildRoute("板橋", "新竹");
 ```
 
 ---
