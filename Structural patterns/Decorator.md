@@ -357,6 +357,7 @@ $decorator1 = new ConcreteDecoratorA($simple);
 $decorator2 = new ConcreteDecoratorB($decorator1);
 echo "Client: 現在我得到了一個裝飾過的元件：\n";
 clientCode($decorator2);
+echo "\n";
 ```
 
 #### Output.txt: 執行結果
@@ -467,6 +468,7 @@ clientCode($filtered, $text);
 echo "\n\n安全性 + Markdown 過濾：\n";
 $markdown = new MarkdownFilter($filtered);
 clientCode($markdown, $text);
+echo "\n";
 ```
 
 #### Output.txt: 執行結果
