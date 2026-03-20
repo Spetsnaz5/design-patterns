@@ -384,6 +384,7 @@ function clientCode2(Component $component1, Component $component2)
 
 echo "Client: 我不需要檢查元件類別，即使在添加新元件時也是如此：\n";
 clientCode2($tree, $simple);
+echo "\n";
 ```
 
 #### Output.txt: 執行結果
