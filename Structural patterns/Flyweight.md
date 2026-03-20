@@ -49,6 +49,106 @@
 
 此模式將主要的 `Tree` 類別中重複的內在狀態抽取出來，移至享元類別 `TreeType` 中。現在，相同的數據不再儲存在多個物件中，而是保存在少數幾個享元物件中，並連結到作為情境的 `Tree` 物件。客戶端程式碼使用享元工廠來建立新的樹木物件，工廠封裝了搜尋正確物件並在需要時重用它的複雜邏輯。
 
+```php
+<?php
+
+// 享元類別包含樹木狀態的一部分。
+// 這些欄位儲存每棵特定樹木的唯一值。
+// 例如，這裡不會有樹木的座標。
+// 但許多樹木共享的紋理和顏色在此儲存。
+// 由於這些資料通常很大，在每個樹木物件中保留它會浪費大量記憶體。
+// 因此，我們可以將紋理、顏色和其他重複資料
+// 提取到一個單獨的物件中，由許多個別的樹木物件引用。
+class TreeType
+{
+    private string $name;
+    private string $color;
+    private string $texture;
+
+    public function __construct(string $name, string $color, string $texture)
+    {
+        $this->name = $name;
+        $this->color = $color;
+        $this->texture = $texture;
+    }
+
+    public function draw($canvas, int $x, int $y): void
+    {
+        // 1. 建立指定類型、顏色和紋理的點陣圖。
+        // 2. 在畫布的 X、Y 座標上繪製點陣圖。
+    }
+}
+
+// 享元工廠決定是重用現有的享元，還是建立新物件。
+class TreeFactory
+{
+    private static array $treeTypes = [];
+
+    public static function getTreeType(string $name, string $color, string $texture): TreeType
+    {
+        foreach (self::$treeTypes as $type) {
+            if ($type->name === $name
+                && $type->color === $color
+                && $type->texture === $texture) {
+                return $type;
+            }
+        }
+        $type = new TreeType($name, $color, $texture);
+        self::$treeTypes[] = $type;
+        return $type;
+    }
+}
+
+// 情境物件包含樹木狀態的外在部分。
+// 應用程式可以建立數十億個這樣的物件，
+// 因為它們非常小：只有兩個整數座標和一個引用欄位。
+class Tree
+{
+    private int $x;
+    private int $y;
+    private TreeType $type;
+
+    public function __construct(int $x, int $y, TreeType $type)
+    {
+        $this->x = $x;
+        $this->y = $y;
+        $this->type = $type;
+    }
+
+    public function draw($canvas): void
+    {
+        $this->type->draw($canvas, $this->x, $this->y);
+    }
+}
+
+// Tree 和 Forest 類別是享元的客戶端。
+// 如果你不打算進一步開發 Tree 類別，可以將它們合併。
+class Forest
+{
+    private array $trees = [];
+
+    public function plantTree(int $x, int $y, string $name, string $color, string $texture): void
+    {
+        $type = TreeFactory::getTreeType($name, $color, $texture);
+        $tree = new Tree($x, $y, $type);
+        $this->trees[] = $tree;
+    }
+
+    public function draw($canvas): void
+    {
+        foreach ($this->trees as $tree) {
+            $tree->draw($canvas);
+        }
+    }
+}
+
+// 使用範例
+$forest = new Forest();
+$forest->plantTree(1, 2, 'Oak', 'green', 'rough');
+$forest->plantTree(3, 4, 'Pine', 'dark-green', 'smooth');
+$forest->draw($canvas);
+```
+
 ---
 
 ## 適用範圍 (Applicability)

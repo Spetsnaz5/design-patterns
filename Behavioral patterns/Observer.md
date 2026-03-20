@@ -53,6 +53,133 @@
 
 當檔案發生變更時，編輯器會發送一個「保存」事件。訂閱了該事件的 `LoggingListener` 會將事件紀錄到日誌中，而 `EmailAlertListener` 則會發送電子郵件通知管理員。你可以隨時動態地添加或刪除訂閱者，而無需修改編輯器的程式碼。
 
+```php
+<?php
+
+// 基礎發布者類別包含訂閱管理程式碼和通知方法。
+class EventManager
+{
+    private array $listeners = [];
+
+    public function subscribe(string $eventType, EventListener $listener): void
+    {
+        $this->listeners[$eventType][] = $listener;
+    }
+
+    public function unsubscribe(string $eventType, EventListener $listener): void
+    {
+        $this->listeners[$eventType] = array_filter(
+            $this->listeners[$eventType] ?? [],
+            fn($l) => $l !== $listener
+        );
+    }
+
+    public function notify(string $eventType, string $data): void
+    {
+        foreach ($this->listeners[$eventType] ?? [] as $listener) {
+            $listener->update($data);
+        }
+    }
+}
+
+// 具體發布者包含一些訂閱者感興趣的真實業務邏輯。
+// 我們可以從基礎發布者派生此類別，但在實際情況中並不總是可行，
+// 因為具體發布者可能已經是某個子類別。
+// 在這種情況下，你可以通過組合來補充訂閱邏輯，就像我們在這裡做的那樣。
+class Editor
+{
+    public EventManager $events;
+    private File $file;
+
+    public function __construct()
+    {
+        $this->events = new EventManager();
+    }
+
+    // 業務邏輯方法可以通知訂閱者有關更改的資訊。
+    public function openFile(string $path): void
+    {
+        $this->file = new File($path);
+        $this->events->notify("open", $this->file->name);
+    }
+
+    public function saveFile(): void
+    {
+        $this->file->write();
+        $this->events->notify("save", $this->file->name);
+    }
+
+    // ...
+}
+
+// 以下是訂閱者介面。如果你的程式語言支援函數型別，
+// 可以用一組函數替換整個訂閱者層次結構。
+interface EventListener
+{
+    public function update(string $filename): void;
+}
+
+// 具體訂閱者對其所附屬發布者發出的更新做出反應。
+class LoggingListener implements EventListener
+{
+    private File $log;
+    private string $message;
+
+    public function __construct(string $logFilename, string $message)
+    {
+        $this->log = new File($logFilename);
+        $this->message = $message;
+    }
+
+    public function update(string $filename): void
+    {
+        $this->log->write(str_replace('%s', $filename, $this->message));
+    }
+}
+
+class EmailAlertsListener implements EventListener
+{
+    private string $email;
+    private string $message;
+
+    public function __construct(string $email, string $message)
+    {
+        $this->email = $email;
+        $this->message = $message;
+    }
+
+    public function update(string $filename): void
+    {
+        system_email($this->email, str_replace('%s', $filename, $this->message));
+    }
+}
+
+// 應用程式可以在執行時設定發布者和訂閱者。
+class Application
+{
+    public function config(): void
+    {
+        $editor = new Editor();
+
+        $logger = new LoggingListener(
+            "/path/to/log.txt",
+            "Someone has opened the file: %s"
+        );
+        $editor->events->subscribe("open", $logger);
+
+        $emailAlerts = new EmailAlertsListener(
+            "admin@example.com",
+            "Someone has changed the file: %s"
+        );
+        $editor->events->subscribe("save", $emailAlerts);
+    }
+}
+
+// 使用範例
+$app = new Application();
+$app->config();
+```
+
 ---
 
 ## 適用範圍 (Applicability)

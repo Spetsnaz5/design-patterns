@@ -47,6 +47,129 @@
 
 代理類別實作了與原始服務相同的介面。當客戶端請求影片列表或資訊時，代理會先檢查其快取。如果快取中已有資料，代理會直接返回結果，而無需發送昂貴的網路請求。如果快取不存在，代理則會呼叫真實服務獲取資料並存入快取。這種方式對客戶端是透明的，因為它與代理互動的方式與跟原始服務互動的方式完全一致。
 
+```php
+<?php
+
+// 遠端服務的介面。
+interface ThirdPartyYouTubeLib
+{
+    public function listVideos(): array;
+    public function getVideoInfo(string $id): array;
+    public function downloadVideo(string $id): void;
+}
+
+// 服務連接器的具體實作。此類別的方法可以向 YouTube 請求資訊。
+// 請求速度取決於使用者的網路連線以及 YouTube 的回應速度。
+// 如果同時發出大量請求（即使請求的是相同資訊），應用程式會變慢。
+class ThirdPartyYouTubeClass implements ThirdPartyYouTubeLib
+{
+    public function listVideos(): array
+    {
+        // 向 YouTube 發送 API 請求。
+    }
+
+    public function getVideoInfo(string $id): array
+    {
+        // 取得某影片的元資料。
+    }
+
+    public function downloadVideo(string $id): void
+    {
+        // 從 YouTube 下載影片檔案。
+    }
+}
+
+// 為了節省頻寬，我們可以快取請求結果並保存一段時間。
+// 但可能無法將此類程式碼直接放入服務類別中
+//（例如，它可能是第三方函式庫的一部分，或被定義為 `final`）。
+// 因此，我們將快取程式碼放入一個新的代理類別中，
+// 該類別實作與服務類別相同的介面。
+// 只有在必須發送真實請求時，它才委派給服務物件。
+class CachedYouTubeClass implements ThirdPartyYouTubeLib
+{
+    private ThirdPartyYouTubeLib $service;
+    private ?array $listCache = null;
+    private ?array $videoCache = null;
+    private bool $needReset = false;
+
+    public function __construct(ThirdPartyYouTubeLib $service)
+    {
+        $this->service = $service;
+    }
+
+    public function listVideos(): array
+    {
+        if ($this->listCache === null || $this->needReset) {
+            $this->listCache = $this->service->listVideos();
+        }
+        return $this->listCache;
+    }
+
+    public function getVideoInfo(string $id): array
+    {
+        if ($this->videoCache === null || $this->needReset) {
+            $this->videoCache = $this->service->getVideoInfo($id);
+        }
+        return $this->videoCache;
+    }
+
+    public function downloadVideo(string $id): void
+    {
+        if (!$this->downloadExists($id) || $this->needReset) {
+            $this->service->downloadVideo($id);
+        }
+    }
+}
+
+// GUI 類別原本直接與服務物件互動，
+// 只要它透過介面與服務物件互動，就保持不變。
+// 由於代理物件和真實服務物件都實作了相同的介面，
+// 我們可以安全地傳入代理物件來替代真實的服務物件。
+class YouTubeManager
+{
+    protected ThirdPartyYouTubeLib $service;
+
+    public function __construct(ThirdPartyYouTubeLib $service)
+    {
+        $this->service = $service;
+    }
+
+    public function renderVideoPage(string $id): void
+    {
+        $info = $this->service->getVideoInfo($id);
+        // 渲染影片頁面。
+    }
+
+    public function renderListPanel(): void
+    {
+        $list = $this->service->listVideos();
+        // 渲染影片縮圖列表。
+    }
+
+    public function reactOnUserInput(): void
+    {
+        $this->renderVideoPage();
+        $this->renderListPanel();
+    }
+}
+
+// 應用程式可以動態設定代理。
+class Application
+{
+    public function init(): void
+    {
+        $aYouTubeService = new ThirdPartyYouTubeClass();
+        $aYouTubeProxy = new CachedYouTubeClass($aYouTubeService);
+        $manager = new YouTubeManager($aYouTubeProxy);
+        $manager->reactOnUserInput();
+    }
+}
+
+// 使用範例
+$app = new Application();
+$app->init();
+```
+
 ---
 
 ## 適用範圍 (Applicability)

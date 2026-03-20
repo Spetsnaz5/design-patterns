@@ -50,6 +50,139 @@
 
 該集合提供了多種建立疊代器的方法。疊代器可以按照「朋友」或「同事」等不同關係來遍歷社交網路中的個人檔案。客戶端代碼不關心集合的底層 API（如 REST 請求或資料庫查詢），它只需使用疊代器介面即可獲取所需的資料。
 
+```php
+<?php
+
+// 集合介面必須宣告建立疊代器的工廠方法。
+// 如果程式中有不同類型的迭代方式，可以宣告多個方法。
+interface SocialNetwork
+{
+    public function createFriendsIterator(string $profileId): ProfileIterator;
+    public function createCoworkersIterator(string $profileId): ProfileIterator;
+}
+
+// 每個具體集合都與它回傳的一組具體疊代器類別耦合。
+// 但客戶端不是，因為這些方法的簽名回傳的是疊代器介面。
+class Facebook implements SocialNetwork
+{
+    // ... 集合的大部分程式碼應在此處 ...
+
+    // 疊代器建立程式碼。
+    public function createFriendsIterator(string $profileId): ProfileIterator
+    {
+        return new FacebookIterator($this, $profileId, "friends");
+    }
+
+    public function createCoworkersIterator(string $profileId): ProfileIterator
+    {
+        return new FacebookIterator($this, $profileId, "coworkers");
+    }
+}
+
+// 所有疊代器的通用介面。
+interface ProfileIterator
+{
+    public function getNext(): Profile;
+    public function hasMore(): bool;
+}
+
+// 具體疊代器類別。
+class FacebookIterator implements ProfileIterator
+{
+    // 疊代器需要一個指向它所遍歷集合的引用。
+    private Facebook $facebook;
+    private string $profileId;
+    private string $type;
+
+    // 疊代器物件獨立於其他疊代器遍歷集合。
+    // 因此，它必須儲存疊代狀態。
+    private int $currentPosition = 0;
+    private ?array $cache = null;
+
+    public function __construct(Facebook $facebook, string $profileId, string $type)
+    {
+        $this->facebook = $facebook;
+        $this->profileId = $profileId;
+        $this->type = $type;
+    }
+
+    private function lazyInit(): void
+    {
+        if ($this->cache === null) {
+            $this->cache = $this->facebook->socialGraphRequest(
+                $this->profileId,
+                $this->type
+            );
+        }
+    }
+
+    // 每個具體疊代器類別對通用疊代器介面都有自己的實作。
+    public function getNext(): Profile
+    {
+        if ($this->hasMore()) {
+            $result = $this->cache[$this->currentPosition];
+            $this->currentPosition++;
+            return $result;
+        }
+    }
+
+    public function hasMore(): bool
+    {
+        $this->lazyInit();
+        return $this->currentPosition < count($this->cache);
+    }
+}
+
+// 另一個有用的技巧：你可以將疊代器傳遞給客戶端類別，
+// 而不是讓它存取整個集合，這樣就不會將集合暴露給客戶端。
+//
+// 另一個好處是：你可以在執行時通過傳遞不同的疊代器，
+// 改變客戶端處理集合的方式。
+// 這是可能的，因為客戶端程式碼不與具體的疊代器類別耦合。
+class SocialSpammer
+{
+    public function send(ProfileIterator $iterator, string $message): void
+    {
+        while ($iterator->hasMore()) {
+            $profile = $iterator->getNext();
+            System::sendEmail($profile->getEmail(), $message);
+        }
+    }
+}
+
+// 應用程式類別設定集合和疊代器，然後將它們傳遞給客戶端程式碼。
+class Application
+{
+    private SocialNetwork $network;
+    private SocialSpammer $spammer;
+
+    public function config(): void
+    {
+        if (workingWithFacebook()) {
+            $this->network = new Facebook();
+        }
+        $this->spammer = new SocialSpammer();
+    }
+
+    public function sendSpamToFriends(Profile $profile): void
+    {
+        $iterator = $this->network->createFriendsIterator($profile->getId());
+        $this->spammer->send($iterator, "Very important message");
+    }
+
+    public function sendSpamToCoworkers(Profile $profile): void
+    {
+        $iterator = $this->network->createCoworkersIterator($profile->getId());
+        $this->spammer->send($iterator, "Very important message");
+    }
+}
+
+// 使用範例
+$app = new Application();
+$app->config();
+$app->sendSpamToFriends($profile);
+```
+
 ---
 
 ## 適用範圍 (Applicability)

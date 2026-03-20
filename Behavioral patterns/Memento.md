@@ -49,6 +49,113 @@
 
 命令物件在執行操作之前（如「剪下」），會呼叫編輯器（原發器）的建立快照方法。這會產生一個備忘錄物件，內含編輯器當前的狀態。命令將此備忘錄儲存在歷史記錄中。當需要「撤銷」時，負責人（歷史記錄）將最後一個備忘錄傳回給編輯器，使其恢復先前的狀態。
 
+```php
+<?php
+
+// 原發器持有一些可能隨時間變化的重要資料。
+// 它還定義了一個將狀態儲存到備忘錄的方法，
+// 以及另一個從備忘錄恢復狀態的方法。
+class Editor
+{
+    private string $text = "";
+    private int $curX = 0;
+    private int $curY = 0;
+    private int $selectionWidth = 0;
+
+    public function setText(string $text): void
+    {
+        $this->text = $text;
+    }
+
+    public function setCursor(int $x, int $y): void
+    {
+        $this->curX = $x;
+        $this->curY = $y;
+    }
+
+    public function setSelectionWidth(int $width): void
+    {
+        $this->selectionWidth = $width;
+    }
+
+    // 將當前狀態儲存到備忘錄中。
+    public function createSnapshot(): Snapshot
+    {
+        // 備忘錄是不可變物件，因此原發器
+        // 透過構造函數參數將狀態傳遞給備忘錄。
+        return new Snapshot(
+            $this,
+            $this->text,
+            $this->curX,
+            $this->curY,
+            $this->selectionWidth
+        );
+    }
+}
+
+// 備忘錄類別儲存編輯器過去的狀態。
+class Snapshot
+{
+    private Editor $editor;
+    private string $text;
+    private int $curX;
+    private int $curY;
+    private int $selectionWidth;
+
+    public function __construct(
+        Editor $editor,
+        string $text,
+        int $curX,
+        int $curY,
+        int $selectionWidth
+    ) {
+        $this->editor = $editor;
+        $this->text = $text;
+        $this->curX = $curX;
+        $this->curY = $curY;
+        $this->selectionWidth = $selectionWidth;
+    }
+
+    // 在某個時刻，可以使用備忘錄物件恢復編輯器的先前狀態。
+    public function restore(): void
+    {
+        $this->editor->setText($this->text);
+        $this->editor->setCursor($this->curX, $this->curY);
+        $this->editor->setSelectionWidth($this->selectionWidth);
+    }
+}
+
+// 命令物件可以充當負責人。在這種情況下，
+// 命令在改變原發器狀態之前先取得備忘錄。
+// 當請求撤銷時，它從備忘錄恢復原發器的狀態。
+class Command
+{
+    private ?Snapshot $backup = null;
+
+    public function makeBackup(): void
+    {
+        $this->backup = $this->editor->createSnapshot();
+    }
+
+    public function undo(): void
+    {
+        if ($this->backup !== null) {
+            $this->backup->restore();
+        }
+    }
+
+    // ...
+}
+
+// 使用範例
+$editor = new Editor();
+$editor->setText("Hello World");
+$command = new Command();
+$command->makeBackup();
+$editor->setText("Changed text");
+$command->undo();
+```
+
 ---
 
 ## 適用範圍 (Applicability)

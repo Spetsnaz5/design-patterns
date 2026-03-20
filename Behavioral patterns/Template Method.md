@@ -52,6 +52,128 @@
 
 遊戲中的所有種族（如獸人或人類）都有相似的行為模式：收集資源、建造建築、訓練士兵以及發動攻擊。抽象基底類別定義了執行這些步驟的順序。對於所有種族都相同的步驟（如收集資源），基底類別提供了預設實作。而那些對於不同種族有顯著差異的步驟（如建造特定建築），則留給子類別去實作。
 
+```php
+<?php
+
+// 抽象類別定義了包含演算法骨架的範本方法，
+// 通常由對抽象原始操作的呼叫組成。
+// 具體子類別實作這些操作，但保留範本方法本身不變。
+abstract class GameAI
+{
+    // 範本方法定義演算法的骨架。
+    public function turn(): void
+    {
+        $this->collectResources();
+        $this->buildStructures();
+        $this->buildUnits();
+        $this->attack();
+    }
+
+    // 某些步驟可以直接在基礎類別中實作。
+    public function collectResources(): void
+    {
+        foreach ($this->builtStructures as $s) {
+            $s->collect();
+        }
+    }
+
+    // 還有一些可以定義為抽象的。
+    abstract public function buildStructures(): void;
+
+    abstract public function buildUnits(): void;
+
+    // 一個類別可以有多個範本方法。
+    public function attack(): void
+    {
+        $enemy = $this->closestEnemy();
+        if ($enemy === null) {
+            $this->sendScouts($map->center);
+        } else {
+            $this->sendWarriors($enemy->position);
+        }
+    }
+
+    abstract public function sendScouts(Position $position): void;
+
+    abstract public function sendWarriors(Position $position): void;
+}
+
+// 具體類別必須實作基礎類別的所有抽象操作，
+// 但不能覆寫範本方法本身。
+class OrcsAI extends GameAI
+{
+    public function buildStructures(): void
+    {
+        if ($thereAreSomeResources) {
+            // 建造農場，然後兵營，然後要塞。
+        }
+    }
+
+    public function buildUnits(): void
+    {
+        if ($thereArePlentyOfResources) {
+            if ($thereAreNoScouts) {
+                // 訓練農奴，加入偵察小組。
+            } else {
+                // 訓練戰士，加入戰士小組。
+            }
+        }
+    }
+
+    // ...
+
+    public function sendScouts(Position $position): void
+    {
+        if (count($this->scouts) > 0) {
+            // 將偵察兵派往該位置。
+        }
+    }
+
+    public function sendWarriors(Position $position): void
+    {
+        if (count($this->warriors) > 5) {
+            // 將戰士派往該位置。
+        }
+    }
+}
+
+// 子類別也可以覆寫一些帶有預設實作的操作。
+class MonstersAI extends GameAI
+{
+    public function collectResources(): void
+    {
+        // 怪物不收集資源。
+    }
+
+    public function buildStructures(): void
+    {
+        // 怪物不建造建築。
+    }
+
+    public function buildUnits(): void
+    {
+        // 怪物不訓練單位。
+    }
+
+    public function sendScouts(Position $position): void
+    {
+        // ...
+    }
+
+    public function sendWarriors(Position $position): void
+    {
+        // ...
+    }
+}
+
+// 使用範例
+$orcs = new OrcsAI();
+$orcs->turn();
+
+$monsters = new MonstersAI();
+$monsters->turn();
+```
+
 ---
 
 ## 適用範圍 (Applicability)

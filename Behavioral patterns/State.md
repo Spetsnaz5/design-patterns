@@ -52,6 +52,196 @@
 
 音樂播放器物件包含一個狀態物件的引用，該狀態物件負責執行與播放器狀態相關的所有工作。當你點擊播放器的按鈕時，播放器會將請求委派給當前的狀態物件。狀態物件在執行完動作後，可以根據需要將播放器切換到另一個狀態。
 
+```php
+<?php
+
+// AudioPlayer 類別充當上下文。
+// 它還持有一個指向某個狀態類別實例的引用，
+// 該實例代表音訊播放器的當前狀態。
+class AudioPlayer
+{
+    public State $state;
+    private $UI;
+    private int $volume = 0;
+    private array $playlist = [];
+    private string $currentSong = "";
+
+    public function __construct()
+    {
+        $this->state = new ReadyState($this);
+
+        // 上下文將使用者輸入的處理委派給狀態物件。
+        // 結果自然取決於當前活動的狀態，
+        // 因為每個狀態都可以以不同方式處理輸入。
+        $UI = new UserInterface();
+        $UI->lockButton->onClick([$this, 'clickLock']);
+        $UI->playButton->onClick([$this, 'clickPlay']);
+        $UI->nextButton->onClick([$this, 'clickNext']);
+        $UI->prevButton->onClick([$this, 'clickPrevious']);
+    }
+
+    // 其他物件必須能夠切換音訊播放器的活動狀態。
+    public function changeState(State $state): void
+    {
+        $this->state = $state;
+    }
+
+    // UI 方法將執行委派給當前活動的狀態。
+    public function clickLock(): void
+    {
+        $this->state->clickLock();
+    }
+
+    public function clickPlay(): void
+    {
+        $this->state->clickPlay();
+    }
+
+    public function clickNext(): void
+    {
+        $this->state->clickNext();
+    }
+
+    public function clickPrevious(): void
+    {
+        $this->state->clickPrevious();
+    }
+
+    // 狀態可以呼叫上下文中的一些服務方法。
+    public function startPlayback(): void
+    {
+        // ...
+    }
+
+    public function stopPlayback(): void
+    {
+        // ...
+    }
+
+    public function nextSong(): void
+    {
+        // ...
+    }
+
+    public function previousSong(): void
+    {
+        // ...
+    }
+
+    public function fastForward(int $time): void
+    {
+        // ...
+    }
+
+    public function rewind(int $time): void
+    {
+        // ...
+    }
+}
+
+// 基礎狀態類別宣告所有具體狀態應實作的方法，
+// 並提供一個指向與狀態關聯的上下文物件的反向引用。
+// 狀態可以使用反向引用將上下文轉換到另一個狀態。
+abstract class State
+{
+    protected AudioPlayer $player;
+
+    // 上下文透過狀態建構函數傳遞自身。
+    // 這可以幫助狀態在需要時取得一些有用的上下文資料。
+    public function __construct(AudioPlayer $player)
+    {
+        $this->player = $player;
+    }
+
+    abstract public function clickLock(): void;
+    abstract public function clickPlay(): void;
+    abstract public function clickNext(): void;
+    abstract public function clickPrevious(): void;
+}
+
+// 具體狀態實作與上下文狀態相關的各種行為。
+class LockedState extends State
+{
+    // 解鎖已鎖定的播放器時，它可能進入兩種狀態之一。
+    public function clickLock(): void
+    {
+        if ($this->player->playing) {
+            $this->player->changeState(new PlayingState($this->player));
+        } else {
+            $this->player->changeState(new ReadyState($this->player));
+        }
+    }
+
+    public function clickPlay(): void
+    {
+        // 已鎖定，不執行任何操作。
+    }
+
+    public function clickNext(): void
+    {
+        // 已鎖定，不執行任何操作。
+    }
+
+    public function clickPrevious(): void
+    {
+        // 已鎖定，不執行任何操作。
+    }
+}
+
+// 它們也可以觸發上下文中的狀態轉換。
+class ReadyState extends State
+{
+    public function clickLock(): void
+    {
+        $this->player->changeState(new LockedState($this->player));
+    }
+
+    public function clickPlay(): void
+    {
+        $this->player->startPlayback();
+        $this->player->changeState(new PlayingState($this->player));
+    }
+
+    public function clickNext(): void
+    {
+        $this->player->nextSong();
+    }
+
+    public function clickPrevious(): void
+    {
+        $this->player->previousSong();
+    }
+}
+
+class PlayingState extends State
+{
+    public function clickLock(): void
+    {
+        $this->player->changeState(new LockedState($this->player));
+    }
+
+    public function clickPlay(): void
+    {
+        $this->player->stopPlayback();
+        $this->player->changeState(new ReadyState($this->player));
+    }
+
+    public function clickNext(): void
+    {
+        if ($event->doubleclick) {
+            $this->player->nextSong();
+        } else {
+            $this->player->fastForward(5);
+        }
+    }
+}
+
+// 使用範例
+$player = new AudioPlayer();
+$player->clickPlay();
+$player->clickNext();
+```
+
 ---
 
 ## 適用範圍 (Applicability)

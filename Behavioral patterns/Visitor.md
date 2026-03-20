@@ -50,6 +50,124 @@
 
 與其在每個圖形類別中直接實作導出邏輯，我們建立了一個專門負責導出的訪問者類別。當需要導出整個圖形列表時，我們只需將該訪問者傳遞給每個圖形。每個圖形會呼叫訪問者對應於其類別的方法（例如，圓形會呼叫「訪問圓形」方法），從而執行正確的導出行為。
 
+```php
+<?php
+
+// 元素介面宣告了一個 `accept` 方法，
+// 該方法接受基礎訪問者介面作為參數。
+interface Shape
+{
+    public function move(int $x, int $y): void;
+    public function draw(): void;
+    public function accept(Visitor $v): void;
+}
+
+// 每個具體元素類別必須實作 `accept` 方法，
+// 以便呼叫訪問者中對應於元素類別的方法。
+class Dot implements Shape
+{
+    // ...
+
+    // 注意，我們呼叫 `visitDot`，與當前類別名稱相對應。
+    // 這樣，訪問者就能知道它所處理的元素類別。
+    public function accept(Visitor $v): void
+    {
+        $v->visitDot($this);
+    }
+}
+
+class Circle implements Shape
+{
+    // ...
+
+    public function accept(Visitor $v): void
+    {
+        $v->visitCircle($this);
+    }
+}
+
+class Rectangle implements Shape
+{
+    // ...
+
+    public function accept(Visitor $v): void
+    {
+        $v->visitRectangle($this);
+    }
+}
+
+class CompoundShape implements Shape
+{
+    // ...
+
+    public function accept(Visitor $v): void
+    {
+        $v->visitCompoundShape($this);
+    }
+}
+
+// 訪問者介面宣告了一組與元素類別對應的訪問方法。
+// 訪問方法的簽名讓訪問者能識別它正在處理的元素的確切類別。
+interface Visitor
+{
+    public function visitDot(Dot $d): void;
+    public function visitCircle(Circle $c): void;
+    public function visitRectangle(Rectangle $r): void;
+    public function visitCompoundShape(CompoundShape $cs): void;
+}
+
+// 具體訪問者實作了相同演算法的多個版本，
+// 可以與所有具體元素類別搭配使用。
+//
+// 當與組合模式（Composite tree）等複雜物件結構配合使用時，
+// 你能從訪問者模式中獲得最大收益。
+// 在這種情況下，在對結構中的各種物件執行訪問者方法時，
+// 儲存演算法的一些中間狀態可能會有所幫助。
+class XMLExportVisitor implements Visitor
+{
+    public function visitDot(Dot $d): void
+    {
+        // 匯出點的 ID 和中心座標。
+    }
+
+    public function visitCircle(Circle $c): void
+    {
+        // 匯出圓形的 ID、中心座標和半徑。
+    }
+
+    public function visitRectangle(Rectangle $r): void
+    {
+        // 匯出矩形的 ID、左上角座標、寬度和高度。
+    }
+
+    public function visitCompoundShape(CompoundShape $cs): void
+    {
+        // 匯出形狀的 ID 以及其子元素的 ID 列表。
+    }
+}
+
+// 客戶端程式碼可以在任何元素集合上執行訪問者操作，
+// 而無需了解它們的具體類別。
+// accept 操作將呼叫導向訪問者物件中的適當操作。
+class Application
+{
+    private array $allShapes = [];
+
+    public function export(): void
+    {
+        $exportVisitor = new XMLExportVisitor();
+
+        foreach ($this->allShapes as $shape) {
+            $shape->accept($exportVisitor);
+        }
+    }
+}
+
+// 使用範例
+$app = new Application();
+$app->export();
+```
+
 ---
 
 ## 適用範圍 (Applicability)

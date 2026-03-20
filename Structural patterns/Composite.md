@@ -53,6 +53,134 @@
 
 所有的圖形元件都遵循一個通用的繪製介面。客戶端程式碼可以像操作簡單的點或圓一樣，來操作包含多個子元件的複合圖形。由於複合圖形類別會遞迴地將繪製請求傳遞給其所有子元件，整個圖形樹都能以統一的方式被渲染。
 
+```php
+<?php
+
+// 元件介面宣告組合中所有簡單和複雜物件的共同操作。
+interface Graphic
+{
+    public function move(int $x, int $y): void;
+    public function draw(): void;
+}
+
+// 葉節點類別代表組合中的末端物件。
+// 葉節點物件不能有子物件。
+// 通常，葉節點執行實際工作，而複合物件只委派給子元件。
+class Dot implements Graphic
+{
+    protected int $x;
+    protected int $y;
+
+    public function __construct(int $x, int $y)
+    {
+        $this->x = $x;
+        $this->y = $y;
+    }
+
+    public function move(int $x, int $y): void
+    {
+        $this->x += $x;
+        $this->y += $y;
+    }
+
+    public function draw(): void
+    {
+        // 在 X、Y 座標繪製一個點。
+    }
+}
+
+// 所有元件類別都可以繼承其他元件。
+class Circle extends Dot
+{
+    private int $radius;
+
+    public function __construct(int $x, int $y, int $radius)
+    {
+        parent::__construct($x, $y);
+        $this->radius = $radius;
+    }
+
+    public function draw(): void
+    {
+        // 在 X、Y 座標以半徑 R 繪製一個圓形。
+    }
+}
+
+// 複合類別代表可能有子元件的複雜元件。
+// 複合物件通常將實際工作委派給其子元件，然後「匯總」結果。
+class CompoundGraphic implements Graphic
+{
+    private array $children = [];
+
+    // 複合物件可以向其子列表中添加或刪除其他元件（簡單或複雜）。
+    public function add(Graphic $child): void
+    {
+        // 將子元件加入子陣列。
+        $this->children[] = $child;
+    }
+
+    public function remove(Graphic $child): void
+    {
+        // 從子陣列中移除子元件。
+        $this->children = array_filter(
+            $this->children,
+            fn($c) => $c !== $child
+        );
+    }
+
+    public function move(int $x, int $y): void
+    {
+        foreach ($this->children as $child) {
+            $child->move($x, $y);
+        }
+    }
+
+    // 複合元件以特定方式執行主要邏輯。
+    // 它遞迴遍歷所有子元件，收集並匯總其結果。
+    // 由於複合元件的子元件也會將這些呼叫傳遞給自己的子元件，
+    // 最終整個物件樹都會被遍歷。
+    public function draw(): void
+    {
+        // 1. 對每個子元件：
+        //    - 繪製元件。
+        //    - 更新邊界矩形。
+        // 2. 使用邊界座標繪製虛線矩形。
+    }
+}
+
+// 客戶端程式碼透過基礎介面與所有元件互動。
+// 這樣，客戶端程式碼既能支援簡單的葉節點，也能支援複雜的複合物件。
+class ImageEditor
+{
+    private CompoundGraphic $all;
+
+    public function load(): void
+    {
+        $this->all = new CompoundGraphic();
+        $this->all->add(new Dot(1, 2));
+        $this->all->add(new Circle(5, 3, 10));
+        // ...
+    }
+
+    // 將選取的元件合併為一個複合元件。
+    public function groupSelected(array $components): void
+    {
+        $group = new CompoundGraphic();
+        foreach ($components as $component) {
+            $group->add($component);
+            $this->all->remove($component);
+        }
+        $this->all->add($group);
+        // 所有元件都將被繪製。
+        $this->all->draw();
+    }
+}
+
+// 使用範例
+$editor = new ImageEditor();
+$editor->load();
+```
+
 ---
 
 ## 適用範圍 (Applicability)

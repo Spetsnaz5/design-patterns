@@ -49,6 +49,100 @@
 
 導航器（上下文）不直接實作任何路線規劃演算法。相反，它持有一個策略物件的引用，並將實際的路線計算委派給它。這讓你可以在執行時動態切換策略（例如從開車路線切換為步行路線），而無需修改導航器本身的程式碼。
 
+```php
+<?php
+
+// 策略介面宣告所有支援版本演算法的通用操作。
+// 上下文使用此介面呼叫由具體策略定義的演算法。
+interface Strategy
+{
+    public function execute(int $a, int $b): int;
+}
+
+// 具體策略在遵循策略基礎介面的同時實作演算法。
+// 介面使它們在上下文中可相互替換。
+class ConcreteStrategyAdd implements Strategy
+{
+    public function execute(int $a, int $b): int
+    {
+        return $a + $b;
+    }
+}
+
+class ConcreteStrategySubtract implements Strategy
+{
+    public function execute(int $a, int $b): int
+    {
+        return $a - $b;
+    }
+}
+
+class ConcreteStrategyMultiply implements Strategy
+{
+    public function execute(int $a, int $b): int
+    {
+        return $a * $b;
+    }
+}
+
+// 上下文定義客戶端感興趣的介面。
+class Context
+{
+    // 上下文持有一個指向某個策略物件的引用。
+    // 上下文不知道策略的具體類別。
+    // 它應該透過策略介面與所有策略互動。
+    private Strategy $strategy;
+
+    // 通常，上下文透過建構函數接受策略，
+    // 並提供一個設定器以便在執行時切換策略。
+    public function setStrategy(Strategy $strategy): void
+    {
+        $this->strategy = $strategy;
+    }
+
+    // 上下文將部分工作委派給策略物件，
+    // 而不是自行實作演算法的多個版本。
+    public function executeStrategy(int $a, int $b): int
+    {
+        return $this->strategy->execute($a, $b);
+    }
+}
+
+// 客戶端程式碼選擇一個具體策略並將其傳遞給上下文。
+// 客戶端應了解各策略之間的差異，以便做出正確的選擇。
+class ExampleApplication
+{
+    public function main(): void
+    {
+        $context = new Context();
+
+        // 讀取第一個數字。
+        // 讀取最後一個數字。
+        // 從使用者輸入讀取所需的操作。
+
+        if ($action === "addition") {
+            $context->setStrategy(new ConcreteStrategyAdd());
+        }
+
+        if ($action === "subtraction") {
+            $context->setStrategy(new ConcreteStrategySubtract());
+        }
+
+        if ($action === "multiplication") {
+            $context->setStrategy(new ConcreteStrategyMultiply());
+        }
+
+        $result = $context->executeStrategy($firstNumber, $secondNumber);
+
+        // 列印結果。
+    }
+}
+
+// 使用範例
+$app = new ExampleApplication();
+$app->main();
+```
+
 ---
 
 ## 適用範圍 (Applicability)

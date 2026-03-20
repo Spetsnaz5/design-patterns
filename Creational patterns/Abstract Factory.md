@@ -57,6 +57,145 @@
 
 同一個應用程式中的所有 UI 元素都應該具有相同的風格。當我們在 Windows 上執行時，應用程式會建立 Windows 風格的元件；在 macOS 上執行時，則建立 macOS 風格的元件。由於客戶端程式碼是透過抽象介面來操作工廠和產品的，因此我們可以隨時更換工廠實例，而無需修改任何業務邏輯。
 
+```php
+<?php
+
+// 抽象工廠介面宣告一組方法，用於建立各種抽象產品。
+// 這些產品稱為一個家族，由高層主題或概念聯繫在一起。
+// 同一個家族的產品通常能夠相互協作。一個產品家族可能有多個變體，
+// 但一個變體的產品與另一個變體的產品不相容。
+interface GUIFactory
+{
+    public function createButton(): Button;
+    public function createCheckbox(): Checkbox;
+}
+
+// 具體工廠產生屬於同一變體的一系列產品。
+// 工廠保證結果產品相容。具體工廠方法的簽名
+// 回傳抽象產品，而在方法內部則實例化具體產品。
+class WinFactory implements GUIFactory
+{
+    public function createButton(): Button
+    {
+        return new WinButton();
+    }
+
+    public function createCheckbox(): Checkbox
+    {
+        return new WinCheckbox();
+    }
+}
+
+// 每個具體工廠都有對應的產品變體。
+class MacFactory implements GUIFactory
+{
+    public function createButton(): Button
+    {
+        return new MacButton();
+    }
+
+    public function createCheckbox(): Checkbox
+    {
+        return new MacCheckbox();
+    }
+}
+
+// 產品家族中每個不同的產品都應該有基礎介面。
+// 所有產品的變體都必須實作此介面。
+interface Button
+{
+    public function paint(): void;
+}
+
+// 具體產品由對應的具體工廠建立。
+class WinButton implements Button
+{
+    public function paint(): void
+    {
+        // 以 Windows 風格渲染按鈕。
+    }
+}
+
+class MacButton implements Button
+{
+    public function paint(): void
+    {
+        // 以 macOS 風格渲染按鈕。
+    }
+}
+
+// 這是另一個產品的基礎介面。所有產品都能夠相互互動，
+// 但只有同一個具體變體的產品之間才能進行正確的互動。
+interface Checkbox
+{
+    public function paint(): void;
+}
+
+class WinCheckbox implements Checkbox
+{
+    public function paint(): void
+    {
+        // 以 Windows 風格渲染核取方塊。
+    }
+}
+
+class MacCheckbox implements Checkbox
+{
+    public function paint(): void
+    {
+        // 以 macOS 風格渲染核取方塊。
+    }
+}
+
+// 客戶端程式碼僅透過抽象類型與工廠和產品互動：
+// GUIFactory、Button 和 Checkbox。
+// 這讓你可以將任何工廠或產品子類別傳入客戶端程式碼而不破壞它。
+class Application
+{
+    private GUIFactory $factory;
+    private Button $button;
+
+    public function __construct(GUIFactory $factory)
+    {
+        $this->factory = $factory;
+    }
+
+    public function createUI(): void
+    {
+        $this->button = $this->factory->createButton();
+    }
+
+    public function paint(): void
+    {
+        $this->button->paint();
+    }
+}
+
+// 應用程式根據目前的設定或環境設定選擇工廠類型，
+// 並在執行時（通常在初始化階段）建立它。
+class ApplicationConfigurator
+{
+    public function main(): void
+    {
+        $config = readApplicationConfigFile();
+
+        if ($config['OS'] === 'Windows') {
+            $factory = new WinFactory();
+        } elseif ($config['OS'] === 'Mac') {
+            $factory = new MacFactory();
+        } else {
+            throw new \Exception('Error! Unknown operating system.');
+        }
+
+        $app = new Application($factory);
+    }
+}
+
+
+// 使用範例
+$configurator = new ApplicationConfigurator();
+$configurator->main();
+```
 
 ---
 

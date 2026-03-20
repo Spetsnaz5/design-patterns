@@ -48,6 +48,118 @@
 
 與其讓組件之間相互傳遞資訊，中介者會攔截組件發出的事件，並將其轉發給其他需要的組件。例如，勾選「我有狗」勾選框後，中介者會自動顯示原本隱藏的「狗的名字」輸入欄位。
 
+```php
+<?php
+
+// 中介者介面宣告了元件用來通知中介者各種事件的方法。
+// 中介者可以對這些事件做出反應，並將執行傳遞給其他元件。
+interface Mediator
+{
+    public function notify(Component $sender, string $event): void;
+}
+
+// 具體中介者類別。各個元件之間錯綜複雜的連接關係
+// 已被解開並移入中介者中。
+class AuthenticationDialog implements Mediator
+{
+    private string $title;
+    private Checkbox $loginOrRegisterChkBx;
+    private Textbox $loginUsername;
+    private Textbox $loginPassword;
+    private Textbox $registrationUsername;
+    private Textbox $registrationPassword;
+    private Textbox $registrationEmail;
+    private Button $okBtn;
+    private Button $cancelBtn;
+
+    public function __construct()
+    {
+        // 透過將當前中介者傳入建構函數來建立所有元件物件，以建立連結。
+    }
+
+    // 當某個元件發生事件時，它通知中介者。
+    // 收到通知後，中介者可自行處理，或將請求傳遞給另一個元件。
+    public function notify(Component $sender, string $event): void
+    {
+        if ($sender === $this->loginOrRegisterChkBx && $event === "check") {
+            if ($this->loginOrRegisterChkBx->checked) {
+                $this->title = "Log in";
+                // 1. 顯示登入表單元件。
+                // 2. 隱藏註冊表單元件。
+            } else {
+                $this->title = "Register";
+                // 1. 顯示註冊表單元件。
+                // 2. 隱藏登入表單元件。
+            }
+        }
+
+        if ($sender === $this->okBtn && $event === "click") {
+            if ($this->loginOrRegisterChkBx->checked) {
+                // 嘗試使用登入憑證尋找使用者。
+                // if (!found)
+                //     在登入欄位上方顯示錯誤訊息。
+            } else {
+                // 1. 使用註冊欄位的資料建立使用者帳號。
+                // 2. 讓該使用者登入。
+                // ...
+            }
+        }
+    }
+}
+
+// 元件透過中介者介面與中介者溝通。
+// 這樣，你就可以透過將元件與不同的中介者物件連結，
+// 在其他情境中重用相同的元件。
+class Component
+{
+    protected Mediator $dialog;
+
+    public function __construct(Mediator $dialog)
+    {
+        $this->dialog = $dialog;
+    }
+
+    public function click(): void
+    {
+        $this->dialog->notify($this, "click");
+    }
+
+    public function keypress(): void
+    {
+        $this->dialog->notify($this, "keypress");
+    }
+}
+
+// 具體元件彼此不直接溝通。它們只有一個溝通管道，
+// 即向中介者發送通知。
+class Button extends Component
+{
+    // ...
+}
+
+class Textbox extends Component
+{
+    // ...
+}
+
+class Checkbox extends Component
+{
+    public bool $checked = false;
+
+    public function check(): void
+    {
+        $this->dialog->notify($this, "check");
+    }
+
+    // ...
+}
+
+// 使用範例
+$dialog = new AuthenticationDialog();
+$checkbox = new Checkbox($dialog);
+$checkbox->check();
+```
+
 ---
 
 ## 適用範圍 (Applicability)

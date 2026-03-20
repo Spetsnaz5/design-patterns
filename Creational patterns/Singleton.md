@@ -51,6 +51,62 @@
 
 資料庫連接類別將其建構函數設為私有，並提供一個靜態方法（如 `getInstance`）來控制實例的建立。當第一次呼叫該方法時，它會建立一個連線物件並將其儲存在靜態變數中；隨後的呼叫則直接返回該快取的實例。這確保了整個程式碼庫中所有需要存取資料庫的元件都共用同一個連線，從而節省系統資源。
 
+```php
+<?php
+
+// Database 類別定義 `getInstance` 方法，
+// 讓客戶端在整個程式中存取同一個資料庫連線實例。
+class Database
+{
+    // 儲存 Singleton 實例的欄位應宣告為 static。
+    private static ?Database $instance = null;
+
+    // Singleton 的建構子應始終為 private，
+    // 以防止直接使用 `new` 運算子進行建構呼叫。
+    private function __construct()
+    {
+        // 一些初始化程式碼，例如實際連線到資料庫伺服器。
+        // ...
+    }
+
+    // 控制 Singleton 實例存取的靜態方法。
+    public static function getInstance(): Database
+    {
+        if (self::$instance === null) {
+            // 確保在此執行緒等待鎖釋放期間，
+            // 實例尚未被另一個執行緒初始化。
+            self::$instance = new Database();
+        }
+        return self::$instance;
+    }
+
+    // 最後，任何 Singleton 都應該定義一些可以在其實例上執行的業務邏輯。
+    public function query(string $sql): void
+    {
+        // 例如，應用程式的所有資料庫查詢都通過此方法。
+        // 因此，你可以在這裡放置節流或快取邏輯。
+        // ...
+    }
+}
+
+class Application
+{
+    public function main(): void
+    {
+        $foo = Database::getInstance();
+        $foo->query('SELECT ...');
+        // ...
+        $bar = Database::getInstance();
+        $bar->query('SELECT ...');
+        // `bar` 變數將包含與 `foo` 變數相同的物件。
+    }
+}
+
+
+// 使用範例
+$app = new Application();
+$app->main();
+```
 
 ---
 

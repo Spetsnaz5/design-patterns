@@ -48,6 +48,189 @@
 
 有些操作（例如「複製」）不需要儲存歷史記錄，也不會被推入歷史記錄棧中。而那些會改變編輯器狀態的操作（例如「剪下」或「貼上」），則會在執行前保存編輯器的狀態快照。當點擊「撤銷」時，程式會從歷史記錄中取出最後一個命令，並執行其復原方法。
 
+```php
+<?php
+
+// 命令基礎類別定義所有具體命令的通用介面。
+abstract class Command
+{
+    protected Application $app;
+    protected Editor $editor;
+    protected string $backup = "";
+
+    public function __construct(Application $app, Editor $editor)
+    {
+        $this->app = $app;
+        $this->editor = $editor;
+    }
+
+    // 備份編輯器的狀態。
+    public function saveBackup(): void
+    {
+        $this->backup = $this->editor->text;
+    }
+
+    // 恢復編輯器的狀態。
+    public function undo(): void
+    {
+        $this->editor->text = $this->backup;
+    }
+
+    // 執行方法被宣告為抽象，強制所有具體命令提供各自的實作。
+    // 該方法必須根據命令是否更改編輯器狀態，回傳 true 或 false。
+    abstract public function execute(): bool;
+}
+
+// 具體命令在此定義。
+class CopyCommand extends Command
+{
+    // 複製命令不會儲存到歷史記錄，因為它不改變編輯器的狀態。
+    public function execute(): bool
+    {
+        $this->app->clipboard = $this->editor->getSelection();
+        return false;
+    }
+}
+
+class CutCommand extends Command
+{
+    // 剪切命令確實改變了編輯器的狀態，
+    // 因此必須儲存到歷史記錄中。
+    // 只要該方法回傳 true，它就會被儲存。
+    public function execute(): bool
+    {
+        $this->saveBackup();
+        $this->app->clipboard = $this->editor->getSelection();
+        $this->editor->deleteSelection();
+        return true;
+    }
+}
+
+class PasteCommand extends Command
+{
+    public function execute(): bool
+    {
+        $this->saveBackup();
+        $this->editor->replaceSelection($this->app->clipboard);
+        return true;
+    }
+}
+
+// 撤銷操作也是一個命令。
+class UndoCommand extends Command
+{
+    public function execute(): bool
+    {
+        $this->app->undo();
+        return false;
+    }
+}
+
+// 全域命令歷史記錄只是一個堆疊。
+class CommandHistory
+{
+    private array $history = [];
+
+    // 後進...
+    public function push(Command $c): void
+    {
+        // 將命令推入歷史陣列末尾。
+        $this->history[] = $c;
+    }
+
+    // ...先出
+    public function pop(): ?Command
+    {
+        // 從歷史記錄取得最近的命令。
+        return array_pop($this->history);
+    }
+}
+
+// 編輯器類別擁有實際的文字編輯操作。
+// 它扮演接收者的角色：所有命令最終都委派給編輯器的方法執行。
+class Editor
+{
+    public string $text = "";
+
+    public function getSelection(): string
+    {
+        // 回傳選取的文字。
+    }
+
+    public function deleteSelection(): void
+    {
+        // 刪除選取的文字。
+    }
+
+    public function replaceSelection(string $text): void
+    {
+        // 在當前位置插入剪貼板的內容。
+    }
+}
+
+// 應用程式類別設定物件關係。它充當發送者：
+// 當需要完成某事時，它建立一個命令物件並執行它。
+class Application
+{
+    public string $clipboard = "";
+    public array $editors = [];
+    public Editor $activeEditor;
+    public CommandHistory $history;
+
+    // 將命令指派給 UI 物件的程式碼可能如下所示。
+    public function createUI(): void
+    {
+        // ...
+        $copy = function () {
+            $this->executeCommand(new CopyCommand($this, $this->activeEditor));
+        };
+        // $copyButton->setCommand($copy);
+        // $shortcuts->onKeyPress("Ctrl+C", $copy);
+
+        $cut = function () {
+            $this->executeCommand(new CutCommand($this, $this->activeEditor));
+        };
+        // $cutButton->setCommand($cut);
+        // $shortcuts->onKeyPress("Ctrl+X", $cut);
+
+        $paste = function () {
+            $this->executeCommand(new PasteCommand($this, $this->activeEditor));
+        };
+        // $pasteButton->setCommand($paste);
+        // $shortcuts->onKeyPress("Ctrl+V", $paste);
+
+        $undo = function () {
+            $this->executeCommand(new UndoCommand($this, $this->activeEditor));
+        };
+        // $undoButton->setCommand($undo);
+        // $shortcuts->onKeyPress("Ctrl+Z", $undo);
+    }
+
+    // 執行命令，並檢查是否需要將其加入歷史記錄。
+    public function executeCommand(Command $command): void
+    {
+        if ($command->execute()) {
+            $this->history->push($command);
+        }
+    }
+
+    // 從歷史記錄取得最近的命令，並執行其撤銷方法。
+    // 注意：我們不知道該命令的類別，但不必知道，
+    // 因為命令本身知道如何撤銷自己的操作。
+    public function undo(): void
+    {
+        $command = $this->history->pop();
+        if ($command !== null) {
+            $command->undo();
+        }
+    }
+}
+
+// 使用範例
+$app = new Application();
+$app->createUI();
+```
+
 ---
 
 ## 適用範圍 (Applicability)

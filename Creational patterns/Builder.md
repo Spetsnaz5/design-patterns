@@ -62,6 +62,178 @@
 
 作為一個生成器，它能讓你分步驟地建立複雜物件。生成器不允許其他物件在構造過程中存取正在建立的產品。主管類別（Director）定義了構造步驟的順序，而生成器則實作了這些步驟。最終，客戶端從生成器中獲取完整的產品實例。
 
+```php
+<?php
+
+// 使用 Builder 模式只有在你的產品相當複雜且需要大量設定時才有意義。
+// 以下兩個產品雖然相關，但沒有共同的介面。
+class Car
+{
+    // 汽車可以有 GPS、行車電腦和若干座位。
+    // 不同型號的汽車（跑車、SUV、敞篷車）可能安裝或啟用不同的功能。
+}
+
+class Manual
+{
+    // 每輛汽車都應該有與其設定對應的使用手冊，描述所有功能。
+}
+
+// 建造者介面指定建立產品物件的不同部件的方法。
+interface Builder
+{
+    public function reset(): void;
+    public function setSeats(int $number): void;
+    public function setEngine(Engine $engine): void;
+    public function setTripComputer(bool $enabled): void;
+    public function setGPS(bool $enabled): void;
+}
+
+// 具體建造者類別遵循建造者介面，
+// 並提供建造步驟的具體實作。你的程式可能有多個不同實作的建造者變體。
+class CarBuilder implements Builder
+{
+    private Car $car;
+
+    // 全新的建造者實例應包含一個空白產品物件，供後續組裝使用。
+    public function __construct()
+    {
+        $this->reset();
+    }
+
+    // reset 方法清空正在建造的物件。
+    public function reset(): void
+    {
+        $this->car = new Car();
+    }
+
+    // 所有生產步驟都作用於同一個產品實例。
+    public function setSeats(int $number): void
+    {
+        // 設定汽車的座位數量。
+    }
+
+    public function setEngine(Engine $engine): void
+    {
+        // 安裝指定的引擎。
+    }
+
+    public function setTripComputer(bool $enabled): void
+    {
+        // 安裝行車電腦。
+    }
+
+    public function setGPS(bool $enabled): void
+    {
+        // 安裝全球定位系統。
+    }
+
+    // 具體建造者應提供自己的方法來擷取結果。
+    // 這是因為各種建造者可能建立完全不同且不遵循相同介面的產品。
+    // 因此，此類方法無法在建造者介面中宣告。
+    //
+    // 通常，在將最終結果回傳給客戶端後，建造者實例預期可以開始生產另一個產品。
+    // 這就是為什麼通常的做法是在 getProduct 方法結尾呼叫 reset 方法。
+    // 然而，此行為並非強制，你也可以讓建造者等待客戶端明確的 reset 呼叫後再處理前一個結果。
+    public function getProduct(): Car
+    {
+        $product = $this->car;
+        $this->reset();
+        return $product;
+    }
+}
+
+// 與其他創建型模式不同，Builder 讓你建構不遵循共同介面的產品。
+class CarManualBuilder implements Builder
+{
+    private Manual $manual;
+
+    public function __construct()
+    {
+        $this->reset();
+    }
+
+    public function reset(): void
+    {
+        $this->manual = new Manual();
+    }
+
+    public function setSeats(int $number): void
+    {
+        // 記錄汽車座位功能。
+    }
+
+    public function setEngine(Engine $engine): void
+    {
+        // 新增引擎說明。
+    }
+
+    public function setTripComputer(bool $enabled): void
+    {
+        // 新增行車電腦說明。
+    }
+
+    public function setGPS(bool $enabled): void
+    {
+        // 新增 GPS 說明。
+    }
+
+    public function getProduct(): Manual
+    {
+        // 回傳手冊並重置建造者。
+        $product = $this->manual;
+        $this->reset();
+        return $product;
+    }
+}
+
+// 指揮者只負責以特定順序執行建造步驟。
+// 當需要按照特定順序或設定生產產品時很有幫助。
+// 嚴格來說，指揮者類別是可選的，因為客戶端可以直接控制建造者。
+class Director
+{
+    // 指揮者與客戶端程式碼傳入的任何建造者實例合作。
+    // 這樣一來，客戶端程式碼可以改變最終組裝的產品類型。
+    // 指揮者可以使用相同的建造步驟建構多個產品變體。
+    public function constructSportsCar(Builder $builder): void
+    {
+        $builder->reset();
+        $builder->setSeats(2);
+        $builder->setEngine(new SportEngine());
+        $builder->setTripComputer(true);
+        $builder->setGPS(true);
+    }
+
+    public function constructSUV(Builder $builder): void
+    {
+        // ...
+    }
+}
+
+// 客戶端程式碼建立建造者物件，將其傳入指揮者，然後啟動建造流程。
+// 最終結果從建造者物件取得。
+class Application
+{
+    public function makeCar(): void
+    {
+        $director = new Director();
+
+        $carBuilder = new CarBuilder();
+        $director->constructSportsCar($carBuilder);
+        $car = $carBuilder->getProduct();
+
+        $manualBuilder = new CarManualBuilder();
+        $director->constructSportsCar($manualBuilder);
+        // 最終產品通常從建造者物件取得，
+        // 因為指揮者不知道且不依賴具體的建造者和產品。
+        $manual = $manualBuilder->getProduct();
+    }
+}
+
+
+// 使用範例
+$app = new Application();
+$app->makeCar();
+```
 
 ---
 

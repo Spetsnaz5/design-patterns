@@ -49,6 +49,169 @@
 
 該範例中的資料來源類別僅負責處理簡單的讀寫操作。透過使用裝飾器，我們可以在數據被寫入磁碟前先對其進行壓縮，然後再進行加密。同樣地，讀取數據時，裝飾器會按照相反的順序執行解密與解壓縮。由於這些裝飾器實作了與原始資料來源相同的介面，因此客戶端程式碼可以透明地與它們進行互動。
 
+```php
+<?php
+
+// 元件介面定義可被裝飾器更改的操作。
+interface DataSource
+{
+    public function writeData(string $data): void;
+    public function readData(): string;
+}
+
+// 具體元件提供操作的預設實作。程式中可能有這些類別的多種變體。
+class FileDataSource implements DataSource
+{
+    private string $filename;
+
+    public function __construct(string $filename)
+    {
+        $this->filename = $filename;
+    }
+
+    public function writeData(string $data): void
+    {
+        // 將資料寫入檔案。
+    }
+
+    public function readData(): string
+    {
+        // 從檔案讀取資料。
+    }
+}
+
+// 基礎裝飾器類別遵循與其他元件相同的介面。
+// 此類別的主要目的是定義所有具體裝飾器的包裝介面。
+// 包裝程式碼的預設實作包含儲存被包裝元件的欄位及初始化手段。
+class DataSourceDecorator implements DataSource
+{
+    protected DataSource $wrappee;
+
+    public function __construct(DataSource $source)
+    {
+        $this->wrappee = $source;
+    }
+
+    // 基礎裝飾器只是將所有工作委派給被包裝的元件。
+    // 額外的行為可以在具體裝飾器中添加。
+    public function writeData(string $data): void
+    {
+        $this->wrappee->writeData($data);
+    }
+
+    // 具體裝飾器可以呼叫操作的父類別實作，
+    // 而不是直接呼叫被包裝的物件。
+    // 這種方法簡化了裝飾器類別的擴展。
+    public function readData(): string
+    {
+        return $this->wrappee->readData();
+    }
+}
+
+// 具體裝飾器必須呼叫被包裝物件的方法，
+// 但可以在結果中添加自己的內容。
+// 裝飾器可以在呼叫被包裝物件之前或之後執行添加的行為。
+class EncryptionDecorator extends DataSourceDecorator
+{
+    public function writeData(string $data): void
+    {
+        // 1. 加密傳入的資料。
+        // 2. 將加密後的資料傳遞給被包裝元件的 writeData 方法。
+    }
+
+    public function readData(): string
+    {
+        // 1. 從被包裝元件的 readData 方法取得資料。
+        // 2. 如果資料已加密，嘗試解密。
+        // 3. 回傳結果。
+    }
+}
+
+// 你可以用多層裝飾器包裝物件。
+class CompressionDecorator extends DataSourceDecorator
+{
+    public function writeData(string $data): void
+    {
+        // 1. 壓縮傳入的資料。
+        // 2. 將壓縮後的資料傳遞給被包裝元件的 writeData 方法。
+    }
+
+    public function readData(): string
+    {
+        // 1. 從被包裝元件的 readData 方法取得資料。
+        // 2. 如果資料已壓縮，嘗試解壓縮。
+        // 3. 回傳結果。
+    }
+}
+
+// 選項 1：裝飾器組合的簡單範例。
+class Application
+{
+    public function dumbUsageExample(): void
+    {
+        $source = new FileDataSource("somefile.dat");
+        $source->writeData($salaryRecords);
+        // 目標檔案已寫入純文字資料。
+
+        $source = new CompressionDecorator($source);
+        $source->writeData($salaryRecords);
+        // 目標檔案已寫入壓縮資料。
+
+        $source = new EncryptionDecorator($source);
+        // source 變數現在包含：加密 > 壓縮 > FileDataSource
+        $source->writeData($salaryRecords);
+        // 檔案已寫入壓縮並加密後的資料。
+    }
+}
+
+// 選項 2：使用外部資料來源的客戶端程式碼。
+// SalaryManager 物件不知道也不關心資料儲存的細節。
+// 它們只使用應用程式設定器提供的預設定資料來源。
+class SalaryManager
+{
+    private DataSource $source;
+
+    public function __construct(DataSource $source)
+    {
+        $this->source = $source;
+    }
+
+    public function load(): string
+    {
+        return $this->source->readData();
+    }
+
+    public function save(): void
+    {
+        $this->source->writeData($salaryRecords);
+    }
+    // ...其他有用的方法...
+}
+
+// 應用程式可以在執行時根據設定或環境組裝不同的裝飾器堆疊。
+class ApplicationConfigurator
+{
+    public function configurationExample(): void
+    {
+        $source = new FileDataSource("salary.dat");
+        if ($enabledEncryption) {
+            $source = new EncryptionDecorator($source);
+        }
+        if ($enabledCompression) {
+            $source = new CompressionDecorator($source);
+        }
+
+        $logger = new SalaryManager($source);
+        $salary = $logger->load();
+        // ...
+    }
+}
+
+// 使用範例
+$configurator = new ApplicationConfigurator();
+$configurator->configurationExample();
+```
+
 ---
 
 ## 適用範圍 (Applicability)

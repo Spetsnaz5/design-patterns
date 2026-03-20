@@ -49,6 +49,127 @@
 
 所有的形狀類別都實作了相同的克隆介面。在 PHP 中，這可以透過內建的 `clone` 關鍵字來實現。客戶端在處理形狀物件列表時，可以輕鬆地建立這些物件的精確副本，因為每個物件都知道如何正確地複製自己（包括處理深拷貝問題）。
 
+```php
+<?php
+
+// 基礎原型。
+abstract class Shape
+{
+    public int $X;
+    public int $Y;
+    public string $color;
+
+    // 一般建構子。
+    public function __construct()
+    {
+        // ...
+    }
+
+    // 原型建構子。從現有物件的值初始化全新的物件。
+    public function copyFrom(Shape $source): void
+    {
+        $this->X = $source->X;
+        $this->Y = $source->Y;
+        $this->color = $source->color;
+    }
+
+    // clone 操作回傳其中一個 Shape 子類別。
+    abstract public function clone(): static;
+}
+
+// 具體原型。克隆方法透過呼叫當前類別的建構子並傳入當前物件作為參數，
+// 一次性建立新物件。在建構子中執行所有實際的複製，有助於保持結果的一致性：
+// 建構子在新物件完全建置前不會回傳結果；
+// 因此，沒有物件能夠持有對部分建置的複製品的參考。
+class Rectangle extends Shape
+{
+    public int $width;
+    public int $height;
+
+    public function copyFrom(Shape $source): void
+    {
+        // 需要呼叫父類別方法以複製父類別中定義的私有欄位。
+        parent::copyFrom($source);
+        if ($source instanceof Rectangle) {
+            $this->width = $source->width;
+            $this->height = $source->height;
+        }
+    }
+
+    public function clone(): static
+    {
+        $clone = new Rectangle();
+        $clone->copyFrom($this);
+        return $clone;
+    }
+}
+
+class Circle extends Shape
+{
+    public int $radius;
+
+    public function copyFrom(Shape $source): void
+    {
+        parent::copyFrom($source);
+        if ($source instanceof Circle) {
+            $this->radius = $source->radius;
+        }
+    }
+
+    public function clone(): static
+    {
+        $clone = new Circle();
+        $clone->copyFrom($this);
+        return $clone;
+    }
+}
+
+// 客戶端程式碼某處。
+class Application
+{
+    private array $shapes = [];
+
+    public function __construct()
+    {
+        $circle = new Circle();
+        $circle->X = 10;
+        $circle->Y = 10;
+        $circle->radius = 20;
+        $this->shapes[] = $circle;
+
+        $anotherCircle = $circle->clone();
+        $this->shapes[] = $anotherCircle;
+        // `anotherCircle` 變數包含 `circle` 物件的精確副本。
+
+        $rectangle = new Rectangle();
+        $rectangle->width = 10;
+        $rectangle->height = 20;
+        $this->shapes[] = $rectangle;
+    }
+
+    public function businessLogic(): void
+    {
+        // 原型很棒，因為它讓你在不知道物件類型的情況下產生副本。
+        $shapesCopy = [];
+
+        // 例如，我們不知道 shapes 陣列中的確切元素。
+        // 我們只知道它們都是 shapes。但由於多態性，
+        // 當我們在 shape 上呼叫 clone 方法時，
+        // 程式會檢查其真實類別並執行在該類別中定義的適當 clone 方法。
+        // 這就是為什麼我們會得到適當的複製品，而不是一組簡單的 Shape 物件。
+        foreach ($this->shapes as $s) {
+            $shapesCopy[] = $s->clone();
+        }
+
+        // `shapesCopy` 陣列包含 `shapes` 陣列子項目的精確副本。
+    }
+}
+
+
+// 使用範例
+$app = new Application();
+$app->businessLogic();
+```
 
 ---
 

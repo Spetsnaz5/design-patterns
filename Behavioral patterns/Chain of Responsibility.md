@@ -48,6 +48,119 @@
 
 GUI 通常按物件樹結構進行組織。例如，包含按鈕的面板位於應用程式視窗的內部。如果你的滑鼠停留在按鈕上並按下 `F1` 鍵，該按鈕就會處理該請求並顯示輔助資訊。如果按鈕沒有輔助資訊，請求就會傳遞給面板，以此類推，直到找到能夠處理請求的元件或到達視窗物件為止。
 
+```php
+<?php
+
+// 處理者介面宣告執行請求的方法。
+interface ComponentWithContextualHelp
+{
+    public function showHelp(): void;
+}
+
+// 簡單元件的基礎類別。
+abstract class Component implements ComponentWithContextualHelp
+{
+    protected ?string $tooltipText = null;
+
+    // 元件的容器充當處理者鏈中的下一個連結。
+    protected ?Container $container = null;
+
+    // 如果元件有指定的說明文字，則顯示工具提示。
+    // 否則，如果容器存在，則將呼叫轉發給容器。
+    public function showHelp(): void
+    {
+        if ($this->tooltipText !== null) {
+            // 顯示工具提示。
+        } else {
+            $this->container?->showHelp();
+        }
+    }
+}
+
+// 容器可以包含簡單元件和其他容器作為子元件。
+// 鏈關係在此建立。此類別從父類別繼承 showHelp 行為。
+abstract class Container extends Component
+{
+    protected array $children = [];
+
+    public function add(Component $child): void
+    {
+        $this->children[] = $child;
+        $child->container = $this;
+    }
+}
+
+// 基本元件可以使用預設的說明實作...
+class Button extends Component
+{
+    // ...
+}
+
+// 但複雜元件可以覆寫預設實作。
+// 如果無法以新方式提供說明文字，
+// 元件始終可以呼叫基礎實作（見 Component 類別）。
+class Panel extends Container
+{
+    public string $modalHelpText = "";
+
+    public function showHelp(): void
+    {
+        if (!empty($this->modalHelpText)) {
+            // 顯示包含說明文字的對話方塊。
+        } else {
+            parent::showHelp();
+        }
+    }
+}
+
+// ...與上方相同...
+class Dialog extends Container
+{
+    public string $wikiPageURL = "";
+
+    public function showHelp(): void
+    {
+        if (!empty($this->wikiPageURL)) {
+            // 開啟 Wiki 說明頁面。
+        } else {
+            parent::showHelp();
+        }
+    }
+}
+
+// 客戶端程式碼。
+class Application
+{
+    // 每個應用程式以不同方式設定責任鏈。
+    public function createUI(): void
+    {
+        $dialog = new Dialog("Budget Reports");
+        $dialog->wikiPageURL = "http://...";
+        $panel = new Panel(0, 0, 400, 800);
+        $panel->modalHelpText = "This panel does...";
+        $ok = new Button(250, 760, 50, 20, "OK");
+        $ok->tooltipText = "This is an OK button that...";
+        $cancel = new Button(320, 760, 50, 20, "Cancel");
+        // ...
+        $panel->add($ok);
+        $panel->add($cancel);
+        $dialog->add($panel);
+    }
+
+    // 想像一下這裡發生了什麼。
+    public function onF1KeyPress(): void
+    {
+        $component = $this->getComponentAtMouseCoords();
+        $component->showHelp();
+    }
+}
+
+// 使用範例
+$app = new Application();
+$app->createUI();
+$app->onF1KeyPress();
+```
+
 ---
 
 ## 適用範圍 (Applicability)

@@ -57,6 +57,95 @@ Refactoring Guru 的文章中提到，這兩個術語認在不同的語境下有
 
 遠端控制器（抽象部分）與裝置（實作部分）屬於兩個獨立的類別層次結構。遠端控制器物件透過一個通用的裝置介面與具體的電視或收音機物件互動。這使得我們可以在不更動裝置程式碼的情況下，開發更高級的遠端控制器（如具有靜音按鈕的版本），同時也能在不更動遙控器程式碼的情況下，新增支援的裝置類型。
 
+```php
+<?php
+
+// 「抽象部分」為兩個類別層次結構中的「控制」部分定義介面。
+// 它持有一個指向「實作部分」層次結構中物件的引用，
+// 並將所有實際工作委派給該物件。
+class RemoteControl
+{
+    protected Device $device;
+
+    public function __construct(Device $device)
+    {
+        $this->device = $device;
+    }
+
+    public function togglePower(): void
+    {
+        if ($this->device->isEnabled()) {
+            $this->device->disable();
+        } else {
+            $this->device->enable();
+        }
+    }
+
+    public function volumeDown(): void
+    {
+        $this->device->setVolume($this->device->getVolume() - 10);
+    }
+
+    public function volumeUp(): void
+    {
+        $this->device->setVolume($this->device->getVolume() + 10);
+    }
+
+    public function channelDown(): void
+    {
+        $this->device->setChannel($this->device->getChannel() - 1);
+    }
+
+    public function channelUp(): void
+    {
+        $this->device->setChannel($this->device->getChannel() + 1);
+    }
+}
+
+// 你可以在不依賴裝置類別的情況下，獨立擴展抽象部分的類別。
+class AdvancedRemoteControl extends RemoteControl
+{
+    public function mute(): void
+    {
+        $this->device->setVolume(0);
+    }
+}
+
+// 「實作部分」介面宣告所有具體實作類別共有的方法。
+// 它不必與抽象部分的介面相符，實際上兩者可以完全不同。
+// 通常，實作介面只提供基本操作，
+// 而抽象部分則基於這些基本操作定義更高層次的操作。
+interface Device
+{
+    public function isEnabled(): bool;
+    public function enable(): void;
+    public function disable(): void;
+    public function getVolume(): int;
+    public function setVolume(int $percent): void;
+    public function getChannel(): int;
+    public function setChannel(int $channel): void;
+}
+
+// 所有裝置都遵循相同的介面。
+class Tv implements Device
+{
+    // ...
+}
+
+class Radio implements Device
+{
+    // ...
+}
+
+// 客戶端程式碼。
+$tv = new Tv();
+$remote = new RemoteControl($tv);
+$remote->togglePower();
+
+$radio = new Radio();
+$remote = new AdvancedRemoteControl($radio);
+```
+
 ---
 
 ## 適用範圍 (Applicability)

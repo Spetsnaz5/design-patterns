@@ -55,6 +55,112 @@
 
 通用對話方塊（Dialog）類別使用按鈕（Button）來渲染其介面。雖然對話方塊在不同作業系統下的外觀略有不同，但其基本邏輯是一樣的。透過工廠方法，我們可以讓子類別（如 WindowsDialog 或 WebDialog）來決定建立哪種具體按鈕，而對話方塊基底類別只需負責處理通用的點擊事件即可。
 
+```php
+<?php
+
+// 建立者類別宣告工廠方法，必須回傳產品類別的物件。
+// 建立者的子類別通常提供此方法的實作。
+abstract class Dialog
+{
+    // 建立者也可以提供工廠方法的預設實作。
+    abstract public function createButton(): Button;
+
+    // 注意，儘管名稱如此，建立者的主要職責並非建立產品。
+    // 它通常包含依賴工廠方法回傳的產品物件的核心業務邏輯。
+    // 子類別可以透過覆寫工廠方法並回傳不同類型的產品，間接改變業務邏輯。
+    public function render(): void
+    {
+        // 呼叫工廠方法建立產品物件。
+        $okButton = $this->createButton();
+        // 使用產品。
+        $okButton->onClick('closeDialog');
+        $okButton->render();
+    }
+}
+
+// 具體建立者覆寫工廠方法以改變回傳產品的類型。
+class WindowsDialog extends Dialog
+{
+    public function createButton(): Button
+    {
+        return new WindowsButton();
+    }
+}
+
+class WebDialog extends Dialog
+{
+    public function createButton(): Button
+    {
+        return new HTMLButton();
+    }
+}
+
+// 產品介面宣告所有具體產品必須實作的操作。
+interface Button
+{
+    public function render(): void;
+    public function onClick(string $f): void;
+}
+
+// 具體產品提供產品介面的各種實作。
+class WindowsButton implements Button
+{
+    public function render(): void
+    {
+        // 以 Windows 風格渲染按鈕。
+    }
+
+    public function onClick(string $f): void
+    {
+        // 綁定原生 OS 點擊事件。
+    }
+}
+
+class HTMLButton implements Button
+{
+    public function render(): void
+    {
+        // 回傳按鈕的 HTML 表示。
+    }
+
+    public function onClick(string $f): void
+    {
+        // 綁定網頁瀏覽器點擊事件。
+    }
+}
+
+class Application
+{
+    private Dialog $dialog;
+
+    // 應用程式根據目前的設定或環境設定選擇建立者類型。
+    public function initialize(): void
+    {
+        $config = readApplicationConfigFile();
+
+        if ($config['OS'] === 'Windows') {
+            $this->dialog = new WindowsDialog();
+        } elseif ($config['OS'] === 'Web') {
+            $this->dialog = new WebDialog();
+        } else {
+            throw new \Exception('Error! Unknown operating system.');
+        }
+    }
+
+    // 客戶端透過基礎介面與具體建立者的實例一起工作。
+    // 只要客戶端透過基礎介面與建立者合作，就可以傳入任何建立者的子類別。
+    public function main(): void
+    {
+        $this->initialize();
+        $this->dialog->render();
+    }
+}
+
+
+// 使用範例
+$app = new Application();
+$app->main();
+```
 
 ---
 

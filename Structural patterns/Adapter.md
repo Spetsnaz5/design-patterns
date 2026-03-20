@@ -60,6 +60,99 @@
 
 適配器將方釘的寬度轉換為圓孔所需的圓釘半徑。圓孔僅能接受實作了圓釘介面的物件，而方釘則具有完全不同的介面。透過建立一個適配器來封裝方釘物件，我們可以在不修改原始方釘或圓孔類別的情況下，讓它們協同工作。
 
+```php
+<?php
+
+// 假設你有兩個介面相容的類別：RoundHole 和 RoundPeg。
+class RoundHole
+{
+    private float $radius;
+
+    public function __construct(float $radius)
+    {
+        $this->radius = $radius;
+    }
+
+    public function getRadius(): float
+    {
+        // 回傳圓孔半徑。
+        return $this->radius;
+    }
+
+    public function fits(RoundPeg $peg): bool
+    {
+        return $this->getRadius() >= $peg->getRadius();
+    }
+}
+
+class RoundPeg
+{
+    private float $radius;
+
+    public function __construct(float $radius)
+    {
+        $this->radius = $radius;
+    }
+
+    public function getRadius(): float
+    {
+        // 回傳圓釘半徑。
+        return $this->radius;
+    }
+}
+
+// 但有一個不相容的類別：SquarePeg。
+class SquarePeg
+{
+    private float $width;
+
+    public function __construct(float $width)
+    {
+        $this->width = $width;
+    }
+
+    public function getWidth(): float
+    {
+        // 回傳方釘寬度。
+        return $this->width;
+    }
+}
+
+// 適配器類別讓你可以將方釘放入圓孔中。
+// 它繼承 RoundPeg 類別，讓適配器物件能作為圓釘使用。
+class SquarePegAdapter extends RoundPeg
+{
+    // 實際上，適配器內含一個 SquarePeg 類別的實例。
+    private SquarePeg $peg;
+
+    public function __construct(SquarePeg $peg)
+    {
+        $this->peg = $peg;
+    }
+
+    public function getRadius(): float
+    {
+        // 適配器偽裝成一個圓釘，
+        // 其半徑能夠容納被包裝的方釘。
+        return $this->peg->getWidth() * sqrt(2) / 2;
+    }
+}
+
+// 客戶端程式碼。
+$hole = new RoundHole(5);
+$rpeg = new RoundPeg(5);
+$hole->fits($rpeg); // true
+
+$smallSqpeg = new SquarePeg(5);
+$largeSqpeg = new SquarePeg(10);
+// $hole->fits($smallSqpeg); // 無法編譯（類型不相容）
+
+$smallSqpegAdapter = new SquarePegAdapter($smallSqpeg);
+$largeSqpegAdapter = new SquarePegAdapter($largeSqpeg);
+$hole->fits($smallSqpegAdapter); // true
+$hole->fits($largeSqpegAdapter); // false
+```
+
 ---
 
 ## 適用範圍 (Applicability)
