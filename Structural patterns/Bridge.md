@@ -443,6 +443,7 @@ echo $page->view();
 echo "\n\nJSON 渲染結果：\n";
 $page->changeRenderer($jsonRenderer);
 echo $page->view();
+echo "\n";
 ```
 
 #### Output.txt: 執行結果
