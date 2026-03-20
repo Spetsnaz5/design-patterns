@@ -129,12 +129,32 @@ interface Device
 // 所有裝置都遵循相同的介面。
 class Tv implements Device
 {
-    // ...
+    private bool $on = false;
+    private int $volume = 30;
+    private int $channel = 1;
+
+    public function isEnabled(): bool { return $this->on; }
+    public function enable(): void { $this->on = true; }
+    public function disable(): void { $this->on = false; }
+    public function getVolume(): int { return $this->volume; }
+    public function setVolume(int $percent): void { $this->volume = max(0, min(100, $percent)); }
+    public function getChannel(): int { return $this->channel; }
+    public function setChannel(int $channel): void { $this->channel = $channel; }
 }
 
 class Radio implements Device
 {
-    // ...
+    private bool $on = false;
+    private int $volume = 20;
+    private int $channel = 1;
+
+    public function isEnabled(): bool { return $this->on; }
+    public function enable(): void { $this->on = true; }
+    public function disable(): void { $this->on = false; }
+    public function getVolume(): int { return $this->volume; }
+    public function setVolume(int $percent): void { $this->volume = max(0, min(100, $percent)); }
+    public function getChannel(): int { return $this->channel; }
+    public function setChannel(int $channel): void { $this->channel = $channel; }
 }
 
 // 客戶端程式碼。
