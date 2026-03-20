@@ -307,7 +307,7 @@ class YouTubeDownloader
         $converter = new VideoConverter();
         $mp4File = $converter->convertToMp4($videoFile);
 
-        echo "完成！影片「$title」已存為：$mp4File\n";
+        echo "完成！影片「{$title}」已存為：{$mp4File}\n";
     }
 }
 
