@@ -144,6 +144,7 @@ $remote->togglePower();
 
 $radio = new Radio();
 $remote = new AdvancedRemoteControl($radio);
+$remote->mute();
 ```
 
 ---
