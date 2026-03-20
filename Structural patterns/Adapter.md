@@ -266,6 +266,7 @@ echo "\n\n";
 echo "Client: 但我可以透過 Adapter 與它協作：\n";
 $adapter = new Adapter($adaptee);
 clientCode($adapter);
+echo "\n";
 ```
 
 #### Output.txt: 執行結果
@@ -312,7 +313,7 @@ class EmailNotification implements Notification
 
     public function send(string $title, string $message): void
     {
-        echo "發送 Email 至 $this->adminEmail：$title - $message\n";
+        echo "發送 Email 至 {$this->adminEmail}：$title - $message\n";
     }
 }
 
@@ -337,7 +338,7 @@ class SlackApi
 
     public function sendMessage(string $chatId, string $message): void
     {
-        echo "發送訊息至 Slack 頻道 $chatId：$message\n";
+        echo "發送訊息至 Slack 頻道 {$chatId}：$message\n";
     }
 }
 
@@ -375,7 +376,7 @@ echo "使用 Email 通知：\n";
 $email = new EmailNotification("admin@example.com");
 clientCode($email);
 
-echo "\n\n使用 Slack 通知：\n";
+echo "\n使用 Slack 通知：\n";
 $slackApi = new SlackApi("example.com", "XXXXXX");
 $notification = new SlackNotification($slackApi, "dev-alerts");
 clientCode($notification);
