@@ -403,7 +403,7 @@ for ($i = 0; $i < strlen($text); $i++) {
 
 echo "渲染文件內容：\n";
 foreach ($document as $char) {
-    echo $char->render();
+    echo $char->render() . "\n";
 }
 
 echo "\n\n總共建立了 " . count($document) . " 個字元物件。\n";
