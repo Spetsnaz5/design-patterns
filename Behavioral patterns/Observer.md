@@ -16,7 +16,7 @@
 
 我們需要一種方式，讓商店（發布者）僅在感興趣的顧客（觀察者）需要的時通知他們。
 
-![問題示意圖](https://refactoring.guru/images/patterns/diagrams/observer/example.png)
+![問題示意圖](https://refactoring.guru/images/patterns/content/observer/observer-comic-1-en-1.5x.png)
 
 ---
 
@@ -229,8 +229,24 @@ $app->config();
 
 namespace RefactoringGuru\Observer\Conceptual;
 
-use SplSubject;
-use SplObserver;
+// http://php.net/manual/en/class.splsubject.php
+interface SplSubject
+{
+    // Attach an observer to the subject.
+    public function attach(SplObserver $observer);
+
+    // Detach an observer from the subject.
+    public function detach(SplObserver $observer);
+
+    // Notify all observers about an event.
+    public function notify();
+}
+
+// http://php.net/manual/en/class.splobserver.php
+interface SplObserver 
+{
+    public function update(SplSubject $subject);
+}
 
 /**
  * PHP 擁有內置的介面，可用於實作觀察者模式。

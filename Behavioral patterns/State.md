@@ -19,7 +19,7 @@
 
 如果狀態很多，你的類別中將充斥著大量的 `if-else` 或 `switch-case` 語句。
 
-![問題示意圖](https://refactoring.guru/images/patterns/diagrams/state/example.png)
+![問題示意圖](https://refactoring.guru/images/patterns/diagrams/state/problem2-en-1.5x.png?id=b434789130221879f4320d60fc0ceba8)
 
 ---
 

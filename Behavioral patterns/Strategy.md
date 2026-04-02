@@ -16,7 +16,7 @@
 
 每次新增一種路徑規劃演算法，導航類別的體積就會增加一倍。最終，該類別將變得非常臃腫且難以維護。而且，在開發過程中，對某個演算法的修改可能會影響到其他不相關的演算法。
 
-![問題示意圖](https://refactoring.guru/images/patterns/diagrams/strategy/example.png)
+![問題示意圖](https://refactoring.guru/images/patterns/content/strategy/strategy-comic-1-en-1.5x.png?id=b952bc8d43f5e4e0db81b8e3c62dc205)
 
 ---
 
