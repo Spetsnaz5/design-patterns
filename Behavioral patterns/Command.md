@@ -14,7 +14,9 @@
 
 如果你為每個按鈕都建立一個子類別（如 `SaveButton`、`PrintButton`），類別的數量會迅速膨脹。而且，如果你想在其他地方（如選單或快速鍵）複用這些功能，你必須再次重複這些邏輯。
 
-![問題示意圖](https://refactoring.guru/images/patterns/diagrams/command/example.png)
+![問題示意圖](https://refactoring.guru/images/patterns/diagrams/command/problem1-1.5x.png)
+
+![問題示意圖](https://refactoring.guru/images/patterns/diagrams/command/problem2-1.5x.png)
 
 ---
 
