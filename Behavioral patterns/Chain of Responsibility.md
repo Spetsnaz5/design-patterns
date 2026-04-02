@@ -17,6 +17,8 @@
 
 如果將所有檢查邏輯都寫在一個龐大的類別中，程式碼會變得難以維護。而且，如果你以後想在檢查流程中加入「快取」或「垃圾郵件過濾」，你必須修改整個類別。
 
+![問題示意圖](https://refactoring.guru/images/patterns/diagrams/chain-of-responsibility/problem2-en-1.5x.png)
+
 ---
 
 ## 解決方案 (Solution)

@@ -16,7 +16,7 @@
 
 如果你將遍歷邏輯直接放在集合類別中，當需要以多種方式遍歷（如深度優先、廣度優先）時，集合類別會變得臃腫且難以維護。
 
-![問題示意圖](https://refactoring.guru/images/patterns/diagrams/iterator/example.png)
+![問題示意圖](https://refactoring.guru/images/patterns/diagrams/iterator/problem2-1.5x.png)
 
 ---
 
@@ -233,8 +233,6 @@ $app->sendSpamToFriends($profile);
 <?php
 
 namespace RefactoringGuru\Iterator\Conceptual;
-
-use Iterator;
 
 /**
  * 具體疊代器 (Concrete Iterators) 實作特定遍歷演算法。
