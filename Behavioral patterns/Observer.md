@@ -230,39 +230,29 @@ $app->config();
 namespace RefactoringGuru\Observer\Conceptual;
 
 /**
- * PHP has a couple of built-in interfaces related to the Observer pattern.
- *
- * Here's what the Subject interface looks like:
- *
- * @link http://php.net/manual/en/class.splsubject.php
- *
- *     interface SplSubject
- *     {
- *         // Attach an observer to the subject.
- *         public function attach(SplObserver $observer);
- *
- *         // Detach an observer from the subject.
- *         public function detach(SplObserver $observer);
- *
- *         // Notify all observers about an event.
- *         public function notify();
- *     }
- *
- * There's also a built-in interface for Observers:
- *
- * @link http://php.net/manual/en/class.splobserver.php
- *
- *     interface SplObserver
- *     {
- *         public function update(SplSubject $subject);
- *     }
+ * 發布者介面：定義訂閱管理與通知的標準方法。
+ * （PHP 8.4 起 SplSubject 已棄用，改用自定義介面）
  */
+interface SubjectInterface
+{
+    public function attach(ObserverInterface $observer): void;
+    public function detach(ObserverInterface $observer): void;
+    public function notify(): void;
+}
 
 /**
- * PHP 擁有內置的介面，可用於實作觀察者模式。
- * 這是發布者 (Subject) 的實作。
+ * 觀察者介面：定義接收通知的標準方法。
+ * （PHP 8.4 起 SplObserver 已棄用，改用自定義介面）
  */
-class Subject implements SplSubject
+interface ObserverInterface
+{
+    public function update(SubjectInterface $subject): void;
+}
+
+/**
+ * 具體發布者實作。
+ */
+class Subject implements SubjectInterface
 {
     /**
      * @var int 為簡便起見，發布者的狀態（對所有觀察者都很重要）儲存在此變數中。
@@ -282,13 +272,13 @@ class Subject implements SplSubject
     /**
      * 管理訂閱的方法。
      */
-    public function attach(SplObserver $observer): void
+    public function attach(ObserverInterface $observer): void
     {
         echo "Subject: 已附加一個觀察者。\n";
         $this->observers->attach($observer);
     }
 
-    public function detach(SplObserver $observer): void
+    public function detach(ObserverInterface $observer): void
     {
         $this->observers->detach($observer);
         echo "Subject: 已卸載一個觀察者。\n";
@@ -321,9 +311,9 @@ class Subject implements SplSubject
 /**
  * 具體觀察者 (Concrete Observers) 對發布者發送的更新做出反應。
  */
-class ConcreteObserverA implements SplObserver
+class ConcreteObserverA implements ObserverInterface
 {
-    public function update(SplSubject $subject): void
+    public function update(SubjectInterface $subject): void
     {
         if ($subject->state < 3) {
             echo "ConcreteObserverA: 對事件做出了反應。\n";
@@ -331,9 +321,9 @@ class ConcreteObserverA implements SplObserver
     }
 }
 
-class ConcreteObserverB implements SplObserver
+class ConcreteObserverB implements ObserverInterface
 {
-    public function update(SplSubject $subject): void
+    public function update(SubjectInterface $subject): void
     {
         if ($subject->state == 0 || $subject->state >= 2) {
             echo "ConcreteObserverB: 對事件做出了反應。\n";
