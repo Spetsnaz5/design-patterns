@@ -260,14 +260,9 @@ class Subject implements SubjectInterface
     public $state;
 
     /**
-     * @var \SplObjectStorage 儲存所有訂閱者列表。
+     * @var ObserverInterface[] 儲存所有訂閱者列表。
      */
-    private $observers;
-
-    public function __construct()
-    {
-        $this->observers = new \SplObjectStorage();
-    }
+    private array $observers = [];
 
     /**
      * 管理訂閱的方法。
@@ -275,12 +270,12 @@ class Subject implements SubjectInterface
     public function attach(ObserverInterface $observer): void
     {
         echo "Subject: 已附加一個觀察者。\n";
-        $this->observers->attach($observer);
+        $this->observers[spl_object_id($observer)] = $observer;
     }
 
     public function detach(ObserverInterface $observer): void
     {
-        $this->observers->detach($observer);
+        unset($this->observers[spl_object_id($observer)]);
         echo "Subject: 已卸載一個觀察者。\n";
     }
 
@@ -384,17 +379,34 @@ Subject: 正在通知觀察者...
 namespace RefactoringGuru\Observer\RealWorld;
 
 /**
+ * 發布者介面（取代 PHP 8.4 已棄用的 \SplSubject）
+ */
+interface SubjectInterface
+{
+    public function attach(ObserverInterface $observer): void;
+    public function detach(ObserverInterface $observer): void;
+    public function notify(): void;
+}
+
+/**
+ * 觀察者介面（取代 PHP 8.4 已棄用的 \SplObserver）
+ */
+interface ObserverInterface
+{
+    public function update(SubjectInterface $subject): void;
+}
+
+/**
  * 具體發布者：用戶庫。
  */
-class UserRepository implements \SplSubject
+class UserRepository implements SubjectInterface
 {
-    private $observers;
-    private $users = [];
+    /** @var ObserverInterface[] */
+    private array $observers = [];
+    private array $users = [];
 
-    public function __construct() { $this->observers = new \SplObjectStorage(); }
-
-    public function attach(\SplObserver $observer): void { $this->observers->attach($observer); }
-    public function detach(\SplObserver $observer): void { $this->observers->detach($observer); }
+    public function attach(ObserverInterface $observer): void { $this->observers[spl_object_id($observer)] = $observer; }
+    public function detach(ObserverInterface $observer): void { unset($this->observers[spl_object_id($observer)]); }
 
     public function notify(): void
     {
@@ -414,9 +426,9 @@ class UserRepository implements \SplSubject
 /**
  * 具體觀察者 A：發送郵件。
  */
-class WelcomeEmailObserver implements \SplObserver
+class WelcomeEmailObserver implements ObserverInterface
 {
-    public function update(\SplSubject $subject): void
+    public function update(SubjectInterface $subject): void
     {
         echo "WelcomeEmailObserver: 已發送歡迎郵件。\n";
     }
@@ -425,9 +437,9 @@ class WelcomeEmailObserver implements \SplObserver
 /**
  * 具體觀察者 B：記錄日誌。
  */
-class LoggerObserver implements \SplObserver
+class LoggerObserver implements ObserverInterface
 {
-    public function update(\SplSubject $subject): void
+    public function update(SubjectInterface $subject): void
     {
         echo "LoggerObserver: 已記錄用戶建立日誌。\n";
     }
