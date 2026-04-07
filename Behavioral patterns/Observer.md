@@ -406,7 +406,7 @@ class UserRepository implements \SplSubject
     public function createUser(string $email): void
     {
         $this->users[] = $email;
-        echo "UserRepository: 已建立用戶 $email。\n";
+        echo "UserRepository: 已建立用戶 {$email}。\n";
         $this->notify();
     }
 }
